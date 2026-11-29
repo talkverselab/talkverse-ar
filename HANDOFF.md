@@ -3,6 +3,10 @@
 _2026-11-08 전체 다시 씀, 2026-11-09 가격·통합 앱·스토어 문서 반영(세션 종료). 앱 규칙 SSOT 는 `app/CLAUDE.md`, 회화 규칙은 `app/docs/DIALOGUE_RULES_ar.md`, 인물은 `CHARACTERS.md`._
 
 
+## 2026-11-29 임시 파일 정리(uk 전달, NOTICES 11-29)
+- 지운 것: `app/ios/Pods`(204KB)·`.wrangler/`·`app/.wrangler/`·`__pycache__` — 합 약 0.2MB(build·.dart_tool·android/.gradle 는 이미 없음). `~/tts_work/ar` 는 그대로(11-29 uk 가 끝 재생성 실행, 미달은 가장 나은 판 사용 = 사용자 결정 → 위 「참고 29·불합격 36 다시 만들기」는 닫힘).
+- 다시 열면 할 일: `~/talkverse/VI_STANDARD.md` 항목(L 표기·언어감각 S1~S10·무료 S5·열람 기록·결제 문구)과 NOTICES 11-29 「단계 이름 L」 을 이 앱 화면에 맞추기 — 아직 안 함.
+
 ## 2026-11-28 세션 닫음(uk: 사용자 지시 — 베트남어·일본어만 남김) — 다시 열면 `~/talkverse/CHANGES.md` 먼저
 - **하던 일**: 회화 음성. 65편 1204줄 서버에 있음(앱이 녹음 재생). 11-24 밤 3회째 재생성본 채점으로 불합격 61→36(cb5f2e9).
 - **다음 할 일(3090 차례를 uk 가 줄 때만, 새벽 원칙·idle 확인 `tools/tts/pc_idle.py`)**: 잡음 미달 참고 음성 29 + 불합격 조각 36 다시 만들기 —
