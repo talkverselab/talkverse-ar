@@ -3,6 +3,12 @@
 _2026-11-08 전체 다시 씀, 2026-11-09 가격·통합 앱·스토어 문서 반영(세션 종료). 앱 규칙 SSOT 는 `app/CLAUDE.md`, 회화 규칙은 `app/docs/DIALOGUE_RULES_ar.md`, 인물은 `CHARACTERS.md`._
 
 
+## 2026-12-01 절벽구간 분석 아티팩트(uk 전달, 사용자 「다른 세션도 아티팩트 만들어 놓으라고」) — 분석만, 앱 구간·키는 안 바꿈
+- 아티팩트 https://claude.ai/artifact/5saA5saNNvk8KVMh5Wu3hB (lab 계정, 비공개). 끝 순위 **67·100·622·2,340·3,204·4,765**(L0A·L0B·L1·L2·L3·L4), 전체 누적 54.9/59.9/82.0/92.8/94.6/96.4%. 값 `data/freq/cliff_levels_ar.json`.
+- 회화 65편 602줄(빈도표와 같은 낱말별 분석으로 접어 분리): 아는 낱말 누적 48.8/59.2/86.2/95.2/96.5/97.5%, 통째로 읽히는 줄 3.5/9.2/49.6/78.7/85.0/88.7%, 회화에 나온 구간 낱말 94/94/37/8/3/1%.
+- 지금 앱 값 68·101·216·512 는 「문턱에 처음 닿는 순위」라 새 방식(넘기 직전) 67·100 과 한 칸 다름 — 전 언어 적용 공지가 오면 함께 맞춤.
+- 다시 만들기: `~/corpus_work/ar_eg/.venv/bin/python tools/freq/dialogue_lemmas_ar.py <작업폴더>/dlg_lem.json` → `python3 tools/freq/cliff_levels_page_ar.py <작업폴더>`(→ ar_cliff_levels.html) → 같은 주소로 다시 게시.
+
 ## 2026-12-01 절벽구간 이름 L0A·L0B·L1·L2·L3 + VI_STANDARD §2·§3·§4(uk 전달, 사용자 12-01)
 - §1: 화면 글자만(`lib/core/cliff.dart` `kCliffNames`·`cliffLabel`), 내부 키 R1~R5 그대로. 회화 단계 화면은 R/L 번호 없이 이름(글자·소리 등)이라 바꾼 것 없음(결제 화면의 「(R2~R5)」만 뺌). 회화 편 옮기기·L4 까지 줄이기는 사용자 확정 뒤.
 - §2: 언어감각 급 이름 S1~S10(`SenseCourse.label`). §3: 무료 S5(앱 기본값·`curriculum_ar.json` rev 4, 서버 rev 3 도 5급). 결제 화면 「언어감각 S6부터」.
