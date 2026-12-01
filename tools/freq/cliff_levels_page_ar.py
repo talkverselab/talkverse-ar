@@ -1,16 +1,22 @@
 import csv,json,sys,html
 sys.path.insert(0,'/Users/talkverse/talkverse/vi/tools/freq'); import cliff_levels as CL
 S=sys.argv[1]
-rows=list(csv.DictReader(open('/Users/talkverse/corpus_work/ar_eg/lemma_eg.tsv',encoding='utf-8'),delimiter='\t'))
+import os,re
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import rules
+CW='/Users/talkverse/corpus_work/ar_eg'
+rows=list(csv.DictReader(open(CW+'/lemma_eg_clean.tsv',encoding='utf-8'),delimiter='\t'))
+DROP=json.load(open(S+'/drop.json'))
 f=[int(r['freq']) for r in rows]; words=[r['lemma'] for r in rows]; tot=sum(f); rank={w:i+1 for i,w in enumerate(words)}
 lv=CL.levels(f); ends=[e for _,e in lv]; names=[n for n,_ in lv]+['L4 밖']
-CAP=6000
+CAP=3500
 bounds=[0]+ends+[CAP]
+oldkey={int(r['rank']):rules.norm(r['lemma']) for r in csv.DictReader(open(CW+'/lemma_eg.tsv',encoding='utf-8'),delimiter='\t')}
 info={}
-for r in csv.DictReader(open('/Users/talkverse/talkverse/ar/app/assets/data/freq/lang_ar_cliff.csv',encoding='utf-8')): info[int(r['rank'])]=(r['word'],r['reading'],r['ko'])
-D=[x for x in json.load(open(S+'/dlg_lem.json')) if x['col']=='ar']
+for r in csv.DictReader(open('/Users/talkverse/talkverse/ar/app/assets/data/freq/lang_ar_cliff.csv',encoding='utf-8')): info.setdefault(oldkey[int(r['rank'])],(r['word'],r['reading'],r['ko']))
+D=json.load(open(S+'/dlg_lem.json'))
+dropped=sum(ls is None for x in D for _,ls in x['toks'])
 eps=len({x['ep'] for x in D})
-lines=[[rank.get(l,10**9) for _,ls in x['toks'] for l in ls] for x in D]
+lines=[l for l in [[rank.get(l,10**9) for _,ls in x['toks'] if ls for l in ls] for x in D] if l]
 alltok=[r for l in lines for r in l]; seen=set(alltok)
 cum=[0]
 for x in f: cum.append(cum[-1]+x)
@@ -20,7 +26,7 @@ for i,n in enumerate(names):
     T.append(dict(n=n,a=a+1,b=b,cnt=b-a,share=(cum[b]-cum[a])/tot*100,cum=cum[b]/tot*100,per=(cum[b]-cum[a])/tot*100/(b-a)*100,
       know=sum(r<=b for r in alltok)/len(alltok)*100,full=sum(all(r<=b for r in l) for l in lines)/len(lines)*100,
       has=sum((k in seen) for k in range(a+1,b+1))/(b-a)*100))
-json.dump({'ends':ends,'table':T,'lines':len(lines),'eps':eps,'tokens':len(alltok),'unknown':sum(r>len(f) for r in alltok)},open(S+'/ar_levels.json','w'),ensure_ascii=False,indent=1)
+json.dump({'ends':ends,'table':T,'lines':len(lines),'eps':eps,'tokens':len(alltok),'unknown':sum(r>len(f) for r in alltok),'dialogue_dropped':dropped,'dropped':DROP},open(S+'/ar_levels.json','w'),ensure_ascii=False,indent=1)
 N=lambda x:f'{x:,}'
 C=['c0','c1','c2','c3','c5','c6','c4']
 def chart(start,cuts,labels,xmax,aria):
@@ -47,18 +53,18 @@ def chart(start,cuts,labels,xmax,aria):
     return '<div class="fig">'+''.join(o)+'</div>'
 old=CL.ends(f,0,[55,60,70,80])
 ex=CL.ends(f,ends[1],[55,60,70,80])
-g1=chart(0,old,[('1구간','c0'),('2구간','c1'),('3구간','c2'),('4구간','c3'),('그 밖','c4')],2000,'L0 포함 누적 커버율')
+g1=chart(0,old,[('1구간','c0'),('2구간','c1'),('3구간','c2'),('4구간','c3'),('그 밖','c4')],1500,'L0 포함 누적 커버율')
 g2=chart(ends[1],ex,[('L1','c2'),('55~60%','c3'),('60~70%','c5'),('70~80%','c6'),('그 밖','c4')],CAP,'L0 제외 누적 커버율')
 g3=chart(ends[2],ends[3:],[('L2','c3'),('L3','c5'),('L4','c6'),('L4 밖','c4')],CAP,'L0·L1 제외 누적 커버율')
 bar1=''.join(f'<span class="{C[i]}" style="flex:{t["cnt"]}" title="{t["n"]} {N(t["cnt"])}개"></span>' for i,t in enumerate(T))
 bar2=''.join(f'<span class="{C[i]}" style="flex:{t["share"]:.1f}" title="{t["n"]} {t["share"]:.1f}%p"><b>{t["n"] if t["share"]>4 else ""}</b></span>' for i,t in enumerate(T))
 tr=''.join(f'<tr><th><span class="dot {C[i]}"></span>{t["n"]}</th><td>{N(t["a"])}~{N(t["b"])}위</td><td>{N(t["cnt"])}</td><td>{t["share"]:.1f}%p</td><td>{t["cum"]:.1f}%</td><td>{t["per"]:.2f}</td><td class="grp">{t["know"]:.1f}%</td><td>{t["full"]:.1f}%</td><td class="grp">{t["has"]:.0f}%</td></tr>' for i,t in enumerate(T))
-E=html.escape
+E=html.escape; DR=DROP['dropped']
 lists=[]
 for i,t in enumerate(T):
     li=[]
     for r in range(t['a'],t['b']+1):
-        w,rd,ko=info.get(r,(words[r-1],'',''))
+        w,rd,ko=info.get(words[r-1],(words[r-1],'',''))
         li.append(f'<li{"" if r in seen else " class=no"}><span class="rk">{r}</span><span class="ar" dir="rtl" lang="ar">{E(w)}</span>'+(f'<span class="rd">{E(rd)}</span><span class="ko">{E(ko)}</span>' if ko else '')+'</li>')
     lists.append(f'<details class="lv"><summary><span class="dot {C[i]}"></span><b>{t["n"]}</b><span class="sm">{N(t["a"])}~{N(t["b"])}위 · {N(t["cnt"])}개 · 회화에 나온 낱말 {t["has"]:.0f}%</span></summary><ul class="tiles">{"".join(li)}</ul></details>')
 e=ends
@@ -103,20 +109,22 @@ svg{{width:100%;height:auto;display:block}} .g{{stroke:var(--line);stroke-width:
 </style>
 <main>
 <header><h1>아랍어 절벽구간</h1>
-<p class="mut">이집트 구어 대사에 나오는 말을 자주 쓰는 순서로 세우면 앞쪽 몇십 개가 절반을 넘게 차지하고, 뒤로 갈수록 한 낱말이 보태는 몫이 급하게 줄어듭니다. 같은 끊는 법을 세 번 적용해 구간을 나눴습니다. 순위는 사전 표제어 단위이고, 관사 ال · 접속사 و · 전치사 · 대명 접미(ـي, ـه, ـها) · 부정 ـش 도 각각 한 낱말로 셉니다. 분석만 한 것이고 앱의 구간은 아직 바꾸지 않았습니다.</p></header>
+<p class="mut">이집트 구어 대사에 나오는 말을 자주 쓰는 순서로 세우면 앞쪽 몇십 개가 절반을 넘게 차지하고, 뒤로 갈수록 한 낱말이 보태는 몫이 급하게 줄어듭니다. 같은 끊는 법을 세 번 적용해 구간을 나눴습니다. 순위는 사전 표제어 단위이고, 관사 ال · 접속사 و · 전치사 · 대명 접미(ـي, ـه, ـها) · 부정 ـش 도 각각 한 낱말로 셉니다. 활용형과 복수형은 기본형 하나로 묶었습니다. 분석만 한 것이고 앱의 구간은 아직 바꾸지 않았습니다.</p></header>
 <section><h2>합친 안 — L0A · L0B · L1 · L2 · L3 · L4</h2>
 <p class="mut">끝 순위는 {N(e[0])} · {N(e[1])} · {N(e[2])} · {N(e[3])} · {N(e[4])} · {N(e[5])}위입니다. 회화 칸은 지금 앱의 회화 {eps}편 {N(len(lines))}줄을 빈도표와 같은 방법으로 원형 분석해 잰 값입니다.</p>
 <div class="bars"><span class="lab">낱말 수</span><div class="bar">{bar1}</div><span class="lab">덮는 몫</span><div class="bar">{bar2}</div></div>
 <div class="tw"><table><thead><tr><th>구간</th><th>빈도 순위</th><th>낱말 수</th><th>덮는 몫</th><th>전체 누적</th><th>낱말 100개당 %p</th><th class="grp">지금 회화 {eps}편에서 아는 낱말(누적)</th><th>통째로 읽히는 줄(누적)</th><th class="grp">회화에 나온 구간 낱말</th></tr></thead><tbody>{tr}</tbody></table></div>
-<p class="mut">「L4 밖」은 {N(e[5]+1)}~{N(CAP)}위까지만 셌습니다. 빈도표 전체는 {N(len(f))}낱말입니다. 회화 낱말 {N(len(alltok))}개 가운데 {N(sum(r>len(f) for r in alltok))}개는 빈도표에 없는 말(이름 등)입니다.</p></section>
+<p class="mut">「L4 밖」은 {N(e[5]+1)}~{N(CAP)}위까지만 셌습니다. 빈도표 전체는 {N(len(f))}낱말입니다. 회화 낱말 {N(len(alltok))}개 가운데 {N(sum(r>len(f) for r in alltok))}개는 빈도표에 없는 낱말입니다.</p>
+<h2>세지 않은 것</h2>
+<p class="mut">사전에 없는 형태 {DR['사전에 없음']['pct']}%({N(DR['사전에 없음']['types'])}종, 외국 이름 · 감탄 소리 · 오타가 대부분), 사람 이름 {DR['이름']['pct']}%({N(DR['이름']['types'])}종), 약어와 숫자 {DR['약어·숫자']['pct']}%를 뺐습니다. 합쳐 전체 대사 낱말의 {sum(v['pct'] for v in DR.values()):.1f}%입니다. 고유명사 가운데 الله · مصر 처럼 흔히 쓰는 말은 남겼습니다. 회화 쪽에서도 같은 기준으로 {N(dropped)}개(등장인물 이름, 웃음소리 등)를 뺐습니다.</p></section>
 <section><h2>L0 포함 — 전체 낱말로 끊기</h2>{g1}
-<p class="mut">전체 누적 55 · 60 · 70 · 80%를 넘기 직전 순위가 {N(old[0])} · {N(old[1])} · {N(old[2])} · {N(old[3])}위입니다. 앞의 두 구간(1~{N(old[1])}위)이 L0A · L0B입니다. 지금 앱은 문턱에 처음 닿는 순위로 끊어 68 · 101 · 216 · 512위를 쓰고 있어 한 칸씩 다릅니다.</p></section>
+<p class="mut">전체 누적 55 · 60 · 70 · 80%를 넘기 직전 순위가 {N(old[0])} · {N(old[1])} · {N(old[2])} · {N(old[3])}위입니다. 앞의 두 구간(1~{N(old[1])}위)이 L0A · L0B입니다. 지금 앱은 이름과 사전 밖 형태를 빼기 전 표로 68 · 101 · 216 · 512위를 쓰고 있습니다.</p></section>
 <section><h2>L0 제외 — {N(e[1]+1)}위부터 남은 낱말로 다시 끊기</h2>{g2}
 <p class="mut">L0를 뺀 나머지를 100%로 놓으면 55%를 넘기 직전이 {N(ex[0])}위이고, 여기가 L1 끝입니다. 같은 그래프의 60 · 70 · 80%는 {N(ex[1])} · {N(ex[2])} · {N(ex[3])}위입니다.</p></section>
 <section><h2>L0 · L1 제외 — {N(e[2]+1)}위부터 남은 낱말로 다시 끊기</h2>{g3}
 <p class="mut">L0와 L1을 뺀 나머지를 100%로 놓고 60 · 70 · 80%를 넘기 직전이 {N(e[3])} · {N(e[4])} · {N(e[5])}위입니다. 좁은 55~60% 구간은 L2에 합쳤습니다.</p></section>
 <section><h2>구간별 낱말</h2>
-<p class="mut">눌러서 펼칩니다. 독음과 뜻은 앱 단어장에 있는 2,000위 안 낱말에만 있습니다. 점선 칸은 지금 회화 {eps}편에 한 번도 나오지 않은 낱말입니다.</p>
+<p class="mut">눌러서 펼칩니다. 독음과 뜻은 앱 단어장에 있는 낱말에만 있습니다. 점선 칸은 지금 회화 {eps}편에 한 번도 나오지 않은 낱말입니다.</p>
 <div>{"".join(lists)}</div></section>
 </main>
 '''
