@@ -19,15 +19,15 @@ void main() {
     svc.plan = CurriculumPlan.parse(File('assets/curriculum_ar.json').readAsStringSync());
   });
 
-  test('묶음 JSON rev 2 — 1단계만 무료, 문법 2스텝·언어감각 1급 무료', () {
+  test('묶음 JSON rev 2 — 1단계만 무료, 문법 2스텝·언어감각 1~5급 무료', () {
     final p = CurriculumService.instance.plan!;
     expect(p.rev, greaterThanOrEqualTo(2));
     expect([for (final s in p.stages) s.free], [true, false, false, false, false]);
     expect(p.freeSteps, 2);
-    expect(p.freeSenseLevels, 1);
+    expect(p.freeSenseLevels, 5);
   });
 
-  test('이용권 없음 — 1단계·R0/R1 편·문법 1~2·언어감각 1급만 열림', () {
+  test('이용권 없음 — 1단계·R0/R1 편·문법 1~2·언어감각 1~5급만 열림', () {
     final ds = DialogueService.instance.list();
     final r0 = ds.firstWhere((d) => d.region == 'R0'), r3 = ds.firstWhere((d) => d.region == 'R3');
     expect(Entitlement.premium, isFalse);
@@ -37,8 +37,8 @@ void main() {
     expect(Access.open(Access.dialogueFree(r3)), isFalse);
     expect(Access.open(Access.grammarStepFree(2)), isTrue);
     expect(Access.open(Access.grammarStepFree(3)), isFalse);
-    expect(Access.open(Access.senseLevelFree(1)), isTrue);
-    expect(Access.open(Access.senseLevelFree(2)), isFalse);
+    expect(Access.open(Access.senseLevelFree(5)), isTrue);
+    expect(Access.open(Access.senseLevelFree(6)), isFalse);
   });
 
   test('이용권(언어 또는 종합) 있으면 전부 열림 · 기한 지나면 다시 잠김', () {
@@ -61,6 +61,6 @@ void main() {
     expect(Access.stageFree('1'), isTrue);
     expect(Access.stageFree('2'), isTrue);
     expect(Access.grammarStepFree(4), isTrue);
-    expect(Access.senseLevelFree(2), isFalse);
+    expect(Access.senseLevelFree(6), isFalse);
   });
 }

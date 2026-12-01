@@ -37,7 +37,7 @@ class Entitlement {
   }
 }
 
-/// 무료/유료 경계(PAYWALL_SPEC §2). 값은 커리큘럼 JSON(서버) — 없으면 기본: 1단계·R0·R1 회화·문법 1~2스텝·언어감각 1급 무료.
+/// 무료/유료 경계(PAYWALL_SPEC §2). 값은 커리큘럼 JSON(서버) — 없으면 기본: 1단계·R0·R1 회화·문법 1~2스텝·언어감각 1~5급 무료.
 class Access {
   Access._();
   static CurriculumPlan? get _plan => CurriculumService.instance.plan;
@@ -67,7 +67,7 @@ class Access {
 
   /// 문법 스텝(1부터) · 언어감각 급(1부터).
   static bool grammarStepFree(int step) => step <= (_plan?.freeSteps ?? 2);
-  static bool senseLevelFree(int level) => level <= (_plan?.freeSenseLevels ?? 1);
+  static bool senseLevelFree(int level) => level <= (_plan?.freeSenseLevels ?? 5);
 
   static bool open(bool free) => free || Entitlement.premium;
 }

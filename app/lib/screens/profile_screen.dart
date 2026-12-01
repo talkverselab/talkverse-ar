@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../widgets/usage_rate_tile.dart';
 import 'account_screen.dart';
 import 'about_screen.dart';
 import 'progress_screen.dart';
@@ -57,6 +58,7 @@ class ProfileScreen extends StatelessWidget {
                 subtitle: tr('Talkverse 로그인(선택) · 이용권'),
                 onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AccountScreen()))),
           ]),
+          const UsageRateTile(),
           const SizedBox(height: 18),
           _SectionTitle(tr('성과')),
           const SizedBox(height: 8),

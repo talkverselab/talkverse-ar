@@ -3,9 +3,16 @@
 _2026-11-08 전체 다시 씀, 2026-11-09 가격·통합 앱·스토어 문서 반영(세션 종료). 앱 규칙 SSOT 는 `app/CLAUDE.md`, 회화 규칙은 `app/docs/DIALOGUE_RULES_ar.md`, 인물은 `CHARACTERS.md`._
 
 
+## 2026-12-01 절벽구간 이름 L0A·L0B·L1·L2·L3 + VI_STANDARD §2·§3·§4(uk 전달, 사용자 12-01)
+- §1: 화면 글자만(`lib/core/cliff.dart` `kCliffNames`·`cliffLabel`), 내부 키 R1~R5 그대로. 회화 단계 화면은 R/L 번호 없이 이름(글자·소리 등)이라 바꾼 것 없음(결제 화면의 「(R2~R5)」만 뺌). 회화 편 옮기기·L4 까지 줄이기는 사용자 확정 뒤.
+- §2: 언어감각 급 이름 S1~S10(`SenseCourse.label`). §3: 무료 S5(앱 기본값·`curriculum_ar.json` rev 4, 서버 rev 3 도 5급). 결제 화면 「언어감각 S6부터」.
+- §4: 열람 기록(`lib/usage_log.dart`=공용 v2, `lib/services/usage.dart`, 내 정보 열람률, 결제 화면 한 줄). 화면 목록 `app/tool/usage_catalog.json` 86개(무료 41·유료 45) — `python3 app/tools/usage_catalog_ar.py` 로 다시 냄, 서버 올리기는 uk.
+- §5 해당: 음성 미달은 가장 나은 판(닫힘). §6: 맞춤 회화 메뉴 꺼져 있어 해당 없음(`kCustomScriptLive`).
+- 새 빌드 안 함(통합 앱은 uk). 메뉴 지도(NOTICES 11-30)는 아직 uk 에 안 보냄.
+
 ## 2026-11-29 임시 파일 정리(uk 전달, NOTICES 11-29)
 - 지운 것: `app/ios/Pods`(204KB)·`.wrangler/`·`app/.wrangler/`·`__pycache__` — 합 약 0.2MB(build·.dart_tool·android/.gradle 는 이미 없음). `~/tts_work/ar` 는 그대로(11-29 uk 가 끝 재생성 실행, 미달은 가장 나은 판 사용 = 사용자 결정 → 위 「참고 29·불합격 36 다시 만들기」는 닫힘).
-- 다시 열면 할 일: `~/talkverse/VI_STANDARD.md` 항목(L 표기·언어감각 S1~S10·무료 S5·열람 기록·결제 문구)과 NOTICES 11-29 「단계 이름 L」 을 이 앱 화면에 맞추기 — 아직 안 함.
+- (12-01 끝냄) `~/talkverse/VI_STANDARD.md` 항목(L 표기·언어감각 S1~S10·무료 S5·열람 기록·결제 문구)과 NOTICES 11-29 「단계 이름 L」 을 이 앱 화면에 맞추기.
 
 ## 2026-11-28 세션 닫음(uk: 사용자 지시 — 베트남어·일본어만 남김) — 다시 열면 `~/talkverse/CHANGES.md` 먼저
 - **하던 일**: 회화 음성. 65편 1204줄 서버에 있음(앱이 녹음 재생). 11-24 밤 3회째 재생성본 채점으로 불합격 61→36(cb5f2e9).

@@ -4,3 +4,10 @@ const List<int> kWordCliffs = [68, 101, 216, 512];
 const int kWordCap = 2000;
 const double kWordCapPct = 91.7;
 const int kWordUnit = 20;
+
+/// 화면 이름: 절벽 구간 R1~R5 → L0A·L0B·L1·L2·L3(사용자 12-01, VI_STANDARD §1 — 베트남어앱 579c4b4 와 같음). 내부 키는 R1~R5 그대로.
+const List<String> kCliffNames = ['L0A', 'L0B', 'L1', 'L2', 'L3'];
+String cliffLabel(String region) {
+  final i = RegExp(r'^R[1-5]$').hasMatch(region) ? int.parse(region.substring(1)) - 1 : -1;
+  return i < 0 ? region : kCliffNames[i];
+}

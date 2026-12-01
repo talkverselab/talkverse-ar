@@ -3,6 +3,7 @@ import 'dart:convert';
 import '../data/entitlement.dart';
 import 'package:flutter/material.dart';
 import '../services/script_sync.dart';
+import '../services/usage.dart';
 
 import '../core/l10n.dart';
 import '../core/pane.dart';
@@ -41,6 +42,9 @@ class SenseCourse {
     }
     return out;
   }
+
+  /// 화면 급 이름 S1~S10(S = 세션, VI_STANDARD §2). 내부 id·열람 기록·영상 주소는 `L1`~`L10` 그대로.
+  static String label(Object? id) => '$id'.replaceFirst(RegExp(r'^L(?=\d+$)'), 'S');
 
   static Future<Set<String>> done() async => ((await Prefs.getInstance()).getStringList(_kDoneKey) ?? const []).toSet();
 
@@ -115,11 +119,11 @@ class _SenseCourseScreenState extends State<SenseCourseScreen> {
     var lvNo = 0;
     for (final lv in (d['levels'] as List).cast<Map<String, dynamic>>()) {
       lvNo++;
-      // 무료 한도(freeSenseLevels, 기본 1급)를 넘는 급은 자물쇠 → 결제 화면(PAYWALL_SPEC §2)
+      // 무료 한도(freeSenseLevels, 기본 5급)를 넘는 급은 자물쇠 → 결제 화면(PAYWALL_SPEC §2)
       final open = Access.open(Access.senseLevelFree(lvNo));
       children.add(Padding(
         padding: const EdgeInsets.fromLTRB(2, 18, 2, 8),
-        child: Text('${lv['id']}  ${lv['title']}',
+        child: Text('${SenseCourse.label(lv['id'])}  ${lv['title']}',
             style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.sumi)),
       ));
       var n = 1;
@@ -205,7 +209,14 @@ class _SenseLessonScreenState extends State<SenseLessonScreen> {
   void initState() {
     super.initState();
     SenseCourse.load().then((d) {
-      if (mounted) setState(() => _all = SenseCourse.flat(d));
+      if (!mounted) return;
+      final all = SenseCourse.flat(d);
+      setState(() => _all = all);
+      if (widget.index < all.length) {
+        final (lv, ls) = all[widget.index];
+        final lvNo = (d['levels'] as List).indexOf(lv) + 1;
+        if (ls['open'] == null && Access.open(Access.senseLevelFree(lvNo))) Usage.sense('${ls['id']}');
+      }
     });
   }
 
@@ -253,7 +264,7 @@ class _SenseLessonScreenState extends State<SenseLessonScreen> {
     return Scaffold(
       backgroundColor: AppColors.washi,
       appBar: AppBar(
-        title: Text('${lv['id']} · ${isRef ? tr('참고') : trf('{0}회', [n])}  ${ls['title']}', overflow: TextOverflow.ellipsis),
+        title: Text('${SenseCourse.label(lv['id'])} · ${isRef ? tr('참고') : trf('{0}회', [n])}  ${ls['title']}', overflow: TextOverflow.ellipsis),
         actions: const [KoReadingToggleAction()],
       ),
       body: ListView(

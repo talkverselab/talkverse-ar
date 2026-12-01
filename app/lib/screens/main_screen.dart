@@ -410,7 +410,7 @@ class _MenuSections extends StatelessWidget {
           builder: (_) => const SentenceFlashcardScreen()),
       ]),
       (tr('단어'), [
-        _MenuItem(label: tr('절벽 단어 R1~R5'), sub: tr('빈도 2,000 · 20어 단원'), badge: 'F', color: AppColors.lusa,
+        _MenuItem(label: tr('절벽 단어 L0A~L3'), sub: tr('빈도 2,000 · 20어 단원'), badge: 'F', color: AppColors.lusa,
           builder: (_) => const WordFreqScreen()),
         _MenuItem(label: tr('주제별 단어'), sub: 'مفردات', badge: 'W', color: AppColors.oliva,
           builder: (_) => const TopicVocabScreen()),

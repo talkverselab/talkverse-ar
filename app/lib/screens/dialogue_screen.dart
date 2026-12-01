@@ -5,6 +5,7 @@ import '../core/l10n.dart';
 import '../core/platform.dart';
 import '../core/pane.dart';
 import '../core/theme.dart';
+import '../services/usage.dart';
 import '../services/dialogue_service.dart';
 import '../services/dialogue_audio.dart';
 import '../services/learner_prefs.dart';
@@ -202,6 +203,7 @@ class DialogueScreen extends StatefulWidget {
 
 class _DialogueScreenState extends State<DialogueScreen> {
   Dialogue get d => widget.dialogue;
+  bool _logged = false;
 
   @override
   void initState() {
@@ -240,6 +242,10 @@ class _DialogueScreenState extends State<DialogueScreen> {
 
   Widget _build(BuildContext context) {
     if (!Access.open(Access.dialogueFree(d))) return _locked(context);
+    if (!_logged) {
+      _logged = true;
+      Usage.dialogue(d.id); // 열람 기록 — 잠긴 편은 위에서 막혀 세지 않는다
+    }
     final wide = isWide(context);
     return Scaffold(
       backgroundColor: AppColors.washi,

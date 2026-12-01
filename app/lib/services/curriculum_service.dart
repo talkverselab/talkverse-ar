@@ -46,9 +46,9 @@ class CurriculumPlan {
   final int rev;
   final List<CurStage> stages;
   final List<Map<String, dynamic>> prep;
-  /// 무료 문법 스텝 수 · 무료 언어감각 급 수(서버 최상위 `freeSteps`·`freeSenseLevels`, 없으면 2 · 1 — PAYWALL_SPEC §2).
+  /// 무료 문법 스텝 수 · 무료 언어감각 급 수(서버 최상위 `freeSteps`·`freeSenseLevels`, 없으면 2 · 5 — PAYWALL_SPEC §2).
   final int freeSteps, freeSenseLevels;
-  const CurriculumPlan(this.rev, this.stages, this.prep, {this.freeSteps = 2, this.freeSenseLevels = 1});
+  const CurriculumPlan(this.rev, this.stages, this.prep, {this.freeSteps = 2, this.freeSenseLevels = 5});
 
   static CurriculumPlan? parse(String raw) {
     try {
@@ -63,7 +63,7 @@ class CurriculumPlan {
       ];
       if (st.isEmpty) return null;
       return CurriculumPlan((j['rev'] as num?)?.toInt() ?? 0, st, [for (final p in (j['prep'] as List?) ?? const []) Map<String, dynamic>.from(p as Map)],
-          freeSteps: (j['freeSteps'] as num?)?.toInt() ?? 2, freeSenseLevels: (j['freeSenseLevels'] as num?)?.toInt() ?? 1);
+          freeSteps: (j['freeSteps'] as num?)?.toInt() ?? 2, freeSenseLevels: (j['freeSenseLevels'] as num?)?.toInt() ?? 5);
     } catch (_) {
       return null;
     }

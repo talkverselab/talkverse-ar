@@ -29,7 +29,7 @@ class AboutScreen extends StatelessWidget {
       body: ListView(
         padding: EdgeInsets.fromLTRB(16, 12, 16, 24 + bottomInset(context)),
         children: [
-          _Lead(text: tr('이집트 영화·드라마 대사에서 자주 나오는 말은 아주 적습니다. 처음 68개 단어가 대사의 55%를 차지하고, 512개면 80%입니다. 그 뒤로는 단어를 아무리 더 외워도 들리는 비율이 조금씩만 오릅니다 — 이 급한 경사를 「절벽」이라 부르고, 절벽이 끝나는 자리마다 구간(R1~R5)을 나눕니다.')),
+          _Lead(text: tr('이집트 영화·드라마 대사에서 자주 나오는 말은 아주 적습니다. 처음 68개 단어가 대사의 55%를 차지하고, 512개면 80%입니다. 그 뒤로는 단어를 아무리 더 외워도 들리는 비율이 조금씩만 오릅니다 — 이 급한 경사를 「절벽」이라 부르고, 절벽이 끝나는 자리마다 구간(L0A·L0B·L1~L3)을 나눕니다.')),
           const SizedBox(height: 18),
           _H(tr('1. 단어 기준')),
           _CliffTable(
@@ -37,16 +37,16 @@ class AboutScreen extends StatelessWidget {
             cap: kWordCap,
             capPct: kWordCapPct,
             unit: tr('어'),
-            note: tr('사전 표제어 1개 = 단어 1개. 관사·접속사·전치사·대명 접미·부정 ـش 도 각각 1개로 셉니다. R5 는 2,000위에서 끊습니다(누적 91.7%).'),
+            note: tr('사전 표제어 1개 = 단어 1개. 관사·접속사·전치사·대명 접미·부정 ـش 도 각각 1개로 셉니다. L3 는 2,000위에서 끊습니다(누적 91.7%).'),
           ),
           const SizedBox(height: 18),
           _H(tr('2. 산출 방식')),
           _Para(tr('말뭉치 — 이집트 구어 영화·드라마의 대사 자막 108편(작품당 1판, 44만 어절). 어절을 관사·접미로 나누면 58만 토큰입니다.')),
           _Para(tr('빈도 — 각 단어의 등장 횟수 ÷ 전체 등장 횟수. 가중치 없음.')),
-          _Para(tr('구간 — 빈도순으로 누적해 55%·60%·70%·80%에 처음 닿는 순위가 R1·R2·R3·R4 의 끝. 80% 밖은 R5. 이 네 비율은 Talkverse 19개 언어 공통 기준입니다(2026-11-03).')),
+          _Para(tr('구간 — 빈도순으로 누적해 55%·60%·70%·80%에 처음 닿는 순위가 L0A·L0B·L1·L2 의 끝. 80% 밖은 L3. 이 네 비율은 Talkverse 19개 언어 공통 기준입니다(2026-11-03).')),
           const SizedBox(height: 18),
           _H(tr('3. 앱에서 쓰는 곳')),
-          _Para(tr('절벽 단어 — R1→R5 순서로 20어씩 한 단원. 「회화 단어 포함」을 누르면 이 앱의 회화에 나오는 단어가 「회화」 구간으로 뒤에 붙습니다.')),
+          _Para(tr('절벽 단어 — L0A→L3 순서로 20어씩 한 단원. 「회화 단어 포함」을 누르면 이 앱의 회화에 나오는 단어가 「회화」 구간으로 뒤에 붙습니다.')),
           _Para(tr('회화 — 문장의 낱말을 누르면 단어창이 열립니다. 길게 누르면 글자 돋보기입니다.')),
           const SizedBox(height: 24),
           const BrushDivider(),
@@ -114,10 +114,10 @@ class _CliffTable extends StatelessWidget {
     var prev = 0;
     for (var i = 0; i < 4; i++) {
       final end = cliffs[i];
-      rows.add(('R${i + 1}', '${prev + 1}-$end', '${end - prev}$unit', '${_pct[i]}%'));
+      rows.add((kCliffNames[i], '${prev + 1}-$end', '${end - prev}$unit', '${_pct[i]}%'));
       prev = end;
     }
-    rows.add(('R5', '${prev + 1}-$cap', '${cap - prev}$unit', '$capPct%'));
+    rows.add((kCliffNames[4], '${prev + 1}-$cap', '${cap - prev}$unit', '$capPct%'));
     return Container(
       decoration: BoxDecoration(border: Border.all(color: AppColors.line), borderRadius: BorderRadius.circular(8)),
       child: Column(
@@ -144,7 +144,7 @@ class _CliffTable extends StatelessWidget {
               child: Row(
                 children: [
                   Container(
-                    width: 30,
+                    width: 34,
                     padding: const EdgeInsets.symmetric(vertical: 2),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(color: _colors[i], borderRadius: BorderRadius.circular(2)),
