@@ -6,6 +6,7 @@ import glob, json, os, re
 R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 V = json.load(open(f'{R}/data/tts/voices.json', encoding='utf-8'))
 EP = {os.path.basename(p)[:-5]: p for p in glob.glob(f'{R}/app/assets/data/dialogues/R*/*/*.json')}
+EP.update({os.path.basename(p)[:-5]: p for p in glob.glob(f'{R}/data/tts/sense_ep/*.json')})   # L0 문장 편 l0_dayN(tools/tts/l0_ep.py)
 SIL = re.compile(r'[\s….,!?؟،«»"\-—]')
 
 
