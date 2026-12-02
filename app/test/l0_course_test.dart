@@ -27,7 +27,7 @@ void main() {
   test('여자판은 말하는 이가 여자일 때만 달라지는 문장만 바뀜', () {
     final m = L0Data.parse(raw), f = L0Data.parse(raw, female: true);
     final diff = [for (var i = 0; i < m.length; i++) if (m[i].ar != f[i].ar) i];
-    expect(diff.length, 16);
+    expect(diff.length, 17);
     expect(f[diff.first].ko, m[diff.first].ko);
   });
 }
