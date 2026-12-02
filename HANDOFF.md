@@ -7,6 +7,7 @@ _2026-11-08 전체 다시 씀, 2026-11-09 가격·통합 앱·스토어 문서 �
 - 원고 `data/review/l0/L0_ar_draft.txt`(아랍어 | 한글 독음 | 뜻, 200문장·20 × 10일, 남자가 말하는 판) + `L0_ar_f.txt`(여자가 말할 때 달라지는 16문장). Claude 글, 스스로 한 번 훑어 고침 — **원어민·Gemini·Grok 검수는 안 받음**.
 - 만들기: `~/corpus_work/ar_eg/.venv/bin/python tools/freq/l0_coverage_ar.py` → 앱 자산 `app/assets/data/sentences/ar_l0_sentences.json` + `data/review/l0/L0_ar_draft.json`(레마 포함). L0 낱말 82개 중 82개가 문장에 나옴(100%).
 - 화면 `app/lib/screens/l0_course_screen.dart`(메뉴 「정규과정 → L0 자주 쓰는 문장」): 날 목록 → 하루치(2일째부터 맨 위 누적 복습 플래시카드, 달성률·칭찬만) → 「오늘 마침」. 무료. 여자 학습자는 여자판. 열람 기록 `l0/day<날>`, 화면 목록 96개(무료 51·유료 45) 다시 냄.
+- **녹음 올림(12-03 07:40~08:31)**: `python3 tools/tts/l0_ep.py` 로 편 l0_day1~10 + 계획 → `TTS_TRIES=2 ~/.venvs/tts_zh/bin/python tools/tts/run_all.py ~/tts_work/ar 5`(참고 음성은 기존 am·af neutral, `--refs` 안 씀). 400조각(남·여 각 200, 여자판 17문장) 중 받아쓰기 미달 21조각은 가장 나은 판. 서버 음성 목록에 10편 × 40줄 올라감. 폰에서 들어 보는 확인은 아직.
 - **음성**: 녹음이 있으면 녹음, 없으면 기기 TTS(`speakL0` — 음성 목록 `https://auth.talkverse.uk/art/ar/audio/manifest?episode=l0_day<날>` 의 줄을 문장 글자 text 로 찾음, uk 12-02). 녹음은 uk 가 12-02 밤 음성 묶음에 넣음(200문장 + 여자판 16) — 올라온 뒤 실제로 녹음이 틀리는지는 아직 확인 못 함.
 - `data/tts/audio_ar.json` 31줄(21편) 변경 = uk 가 11-29 에 돌린 끝 재생성 결과(서버 매니페스트와 31줄 모두 일치, `~/tts_work/ar/wav/qa.json` 11-29 13:55). 파일 시각이 12-02 인 것은 내 `git pull --autostash` 가 다시 써서 그럼. 12-02 커밋함.
 - **그림**: 그리지 않음 — 사용자가 이 창에서 직접 말할 때까지.
