@@ -59,6 +59,7 @@ flutter:
 
   assets:
     - assets/alphabet/
+    - assets/alphabet/sagittal/
     - assets/data/audio_manifest.json
     - assets/data/version.json
     - assets/data/script_rev.json

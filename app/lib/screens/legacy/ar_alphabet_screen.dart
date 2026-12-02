@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'ar_alphabet_data.dart';
 import 'legacy_shim.dart';
+import 'sagittal.dart';
 
 /// AR 알파벳 메뉴 — 사알투무니하 (10 자) 학습 화면.
 ///
@@ -23,6 +24,12 @@ class _ArAlphabetScreenState extends State<ArAlphabetScreen> {
   int _selectedIndex = 0;
 
   ArAffixLetter get _letter => ArAlphabetData.saal[_selectedIndex];
+
+  // 글자별 대표 소리(IPA) — 입 단면 그림을 고르는 데 쓴다.
+  static const _ipa = {
+    'س': '/s/', 'أ': '/ʔ/', 'ل': '/l/', 'ت': '/t/', 'م': '/m/',
+    'و': '/w/', 'ن': '/n/', 'ي': '/j/', 'ه': '/h/', 'ا': '/aː/',
+  };
 
   void _onSelect(int i) {
     setState(() => _selectedIndex = i);
@@ -58,6 +65,11 @@ class _ArAlphabetScreenState extends State<ArAlphabetScreen> {
                     _buildHeader(),
                     const SizedBox(height: 14),
                     _buildFourCells(),
+                    const SizedBox(height: 16),
+                    Directionality(
+                      textDirection: TextDirection.ltr,
+                      child: SagittalCard(ipa: _ipa[_letter.letter] ?? '', accent: LegacyColors.brandAr),
+                    ),
                     const SizedBox(height: 16),
                     _buildUsageCard(),
                   ],

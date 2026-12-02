@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'my_alphabet_data.dart';
 import 'legacy_shim.dart';
+import 'sagittal.dart';
 
 /// 미얀마 자음 33자 학습 화면.
 ///
@@ -79,6 +80,10 @@ class _MyAlphabetConsonantsScreenState
                   _buildBigLetterCell(selected),
                   const SizedBox(height: 12),
                   _buildSoundCard(selected),
+                  if (sagittalFor(selected.ipa) != null) ...[
+                    const SizedBox(height: 12),
+                    SagittalCard(ipa: selected.ipa, accent: selected.isPaliOnly ? const Color(0xFF9E9E9E) : const Color(0xFF5E35B1)),
+                  ],
                   const SizedBox(height: 10),
                   if (selected.isPaliOnly) _buildPaliCard(selected),
                   if (selected.commonWords.isNotEmpty) ...[
