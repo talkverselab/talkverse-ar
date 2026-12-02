@@ -26,6 +26,10 @@ for i, lv in enumerate(levels):
             continue   # 다른 메뉴로 가는 버튼
         add(f"sense/{ls['id']}", 'free' if i < cur.get('freeSenseLevels', 5) else 'pro', f"S{lv['id'][1:]} {ls.get('title', '')}".strip())
 
+sents = [x for s in J(f'{A}/sentences/ar_l0_sentences.json')['sets'] for x in s['sentences']]
+for d in range(1, (len(sents) + 19) // 20 + 1):   # L0 자주 쓰는 문장 — 하루 20문장, 전부 무료
+    add(f'l0/day{d}', 'free', f'L0 자주 쓰는 문장 {d}일째')
+
 ls = sorted((J(f) for f in glob.glob(f'{A}/grammar/lesson*.json')), key=lambda x: int(x['lesson']))
 for i, g in enumerate(ls):
     add(f"grammar/lesson{int(g['lesson'])}", 'free' if i < cur.get('freeSteps', 2) else 'pro', g.get('title', ''))

@@ -10,6 +10,7 @@ import 'curriculum_screen.dart';
 import 'sense_course_screen.dart';
 import 'custom_script_screen.dart';
 import 'about_screen.dart';
+import 'l0_course_screen.dart';
 import 'letter_chart_screen.dart';
 import 'dialogue_screen.dart';
 import 'episode_screen.dart';
@@ -386,6 +387,8 @@ class _MenuSections extends StatelessWidget {
   Widget build(BuildContext context) {
     final sections = <(String, List<_MenuItem>)>[
       (tr('정규과정'), [
+        _MenuItem(label: tr('L0 자주 쓰는 문장'), sub: tr('하루 20문장 · 누적 복습'), badge: 'L0', color: AppColors.beni, // 사용자 12-02, 무료
+          builder: (_) => const L0CourseScreen()),
         _MenuItem(label: tr('언어감각 익히기'), sub: 'حس اللغة', badge: 'L', color: AppColors.ai, // 일본어앱 정규과정 꼴(2026-11-22, Claude 원고)
           builder: (_) => const SenseCourseScreen()),
       ]),

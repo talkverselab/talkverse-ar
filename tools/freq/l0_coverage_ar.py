@@ -14,7 +14,16 @@ for l in open(R+'/data/review/l0/L0_ar_draft.txt',encoding='utf-8'):
         if sets[-1]: sets.append([])
         continue
     ar,rd,ko=[x.strip() for x in l.split('|')]; sets[-1].append({'ar':ar,'rd':rd,'ko':ko})
-sets=[s for s in sets if s]; n=0; cnt=collections.Counter()
+F={}
+for l in open(R+'/data/review/l0/L0_ar_f.txt',encoding='utf-8'):
+    if l.strip() and not l.startswith('#'):
+        m,f,rf=[x.strip() for x in l.split('|')]; F[m]=(f,rf)
+sets=[s for s in sets if s]; n=0; used=set()
+for s in sets:
+    for x in s:
+        if x['ar'] in F: x['ar_f'],x['rd_f']=F[x['ar']]; used.add(x['ar'])
+assert used==set(F),set(F)-used
+cnt=collections.Counter()
 for s in sets:
     for x in s:
         n+=1; x['id']=f's{n:03d}'; lem=[]
@@ -26,5 +35,8 @@ for s in sets:
 json.dump({'_meta':'L0 자주 쓰는 문장 — 이집트 아랍어 Claude 초안(검수 전). 원고 L0_ar_draft.txt, 만들기 tools/freq/l0_coverage_ar.py','sets':[{'id':f'l0_{i+1:02d}','title':f'자주 쓰는 문장 {i+1}','sentences':s} for i,s in enumerate(sets)]},
           open(R+'/data/review/l0/L0_ar_draft.json','w',encoding='utf-8'),ensure_ascii=False,indent=1)
 miss=[w for w in top if not cnt[w]]
-print('문장',n,'세트',[len(s) for s in sets],'L0 낱말',N,'담음',N-len(miss),f'{(N-len(miss))/N*100:.1f}%','빠짐',miss)
+# 앱 자산(레마 빼고) — assets/data/sentences/ar_l0_sentences.json
+json.dump({'_meta':'L0 자주 쓰는 문장(이집트 아랍어, Claude 글 2026-12-02). 원고 data/review/l0/, 만들기 tools/freq/l0_coverage_ar.py','sets':[{'id':f'l0_{i+1:02d}','sentences':[{k:v for k,v in x.items() if k!='lemmas'} for x in s]} for i,s in enumerate(sets)]},
+          open(R+'/app/assets/data/sentences/ar_l0_sentences.json','w',encoding='utf-8'),ensure_ascii=False,indent=0)
+print('문장',n,'여자판',len(F),'세트',[len(s) for s in sets],'L0 낱말',N,'담음',N-len(miss),f'{(N-len(miss))/N*100:.1f}%','빠짐',miss)
 print('적게 나온 낱말',[(w,cnt[w]) for w in top if 0<cnt[w]<3])
