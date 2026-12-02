@@ -1,5 +1,22 @@
 import csv,json,sys,html
-sys.path.insert(0,'/Users/talkverse/talkverse/vi/tools/freq'); import cliff_levels as CL
+import math
+class CL:
+    """끊는 법 두 가지(끝 순위 = 문턱을 넘기 직전 순위). A = 12-01: 나머지의 60·70·80%. B = vi 12-02: 나머지의 30·60% + 그 뒤 1,200개."""
+    @staticmethod
+    def ends(f, start, targets):
+        base, s, out, ti = sum(f[start:]), 0, [], 0
+        for i in range(start, len(f)):
+            s += f[i]
+            while ti < len(targets) and s / base * 100 >= targets[ti]:
+                out.append(i); ti += 1
+        return out
+    @staticmethod
+    def levels(f, how='A'):
+        a, b = CL.ends(f, 0, [55, 60]); (l1,) = CL.ends(f, b, [55])
+        if how == 'A': l2, l3, l4 = CL.ends(f, l1, [60, 70, 80])
+        else:
+            l2, l3 = CL.ends(f, l1, [30, 60]); l4 = min(l3 + 1200, len(f))
+        return list(zip(['L0A', 'L0B', 'L1', 'L2', 'L3', 'L4'], [a, b, l1, l2, l3, l4]))
 S=sys.argv[1]
 import os,re
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import rules
@@ -51,6 +68,25 @@ def chart(start,cuts,labels,xmax,aria):
         o.append(f'<text x="{X(r if k else start):.1f}" y="288" class="ax" text-anchor="{"start" if k==0 else "end" if k==4 else "middle"}">{N(r)}위</text>')
     o.append('</svg><div class="leg">'+''.join(f'<span><span class="dot {c}"></span>{n}</span>' for n,c in labels)+'</div>')
     return '<div class="fig">'+''.join(o)+'</div>'
+# 모집단(상위 N개를 100%로) × 끊는 법 — 사용자가 고를 표
+cmp=[]
+for pop in (len(f),5000,3000,2000):
+    for how,label in (('A','나머지의 60 · 70 · 80%'),('B','나머지의 30 · 60% + 1,200개')):
+        ee=[x for _,x in CL.levels(f[:pop],how)]; b=ee[-1]
+        cmp.append(dict(pop=pop,how=how,label=label,ends=ee,cum=cum[b]/tot*100,know=sum(r<=b for r in alltok)/len(alltok)*100,full=sum(all(r<=b for r in l) for l in lines)/len(lines)*100))
+json.dump({**json.load(open(S+'/ar_levels.json')),'compare':cmp},open(S+'/ar_levels.json','w'),ensure_ascii=False,indent=1)
+ctr=''.join(f'<tr{" class=cur" if c["pop"]==len(f) and c["how"]=="A" else ""}><th>{"전체 "+N(c["pop"]) if c["pop"]==len(f) else "상위 "+N(c["pop"])}</th><td class="l">{c["label"]}</td>'+''.join(f'<td>{N(x)}</td>' for x in c['ends'])+f'<td class="grp">{c["cum"]:.1f}%</td><td>{c["know"]:.1f}%</td><td>{c["full"]:.1f}%</td></tr>' for c in cmp)
+def slope():
+    W,H,L,R,Tp,B=720,260,44,706,14,226; xmax=3500; bins=[(a,a+50) for a in range(0,xmax,50)]
+    v=[(cum[b]-cum[a])/tot*100*2 for a,b in bins]; lo,hi=math.log10(0.05),math.log10(200)
+    X=lambda r:L+r/xmax*(R-L); Y=lambda p:B-(math.log10(max(p,0.05))-lo)/(hi-lo)*(B-Tp)
+    o=[f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="낱말 100개당 덮는 몫">']
+    for p in (0.1,1,10,100): o.append(f'<line x1="{L}" x2="{R}" y1="{Y(p):.1f}" y2="{Y(p):.1f}" class="g"/><text x="{L-6}" y="{Y(p)+4:.1f}" class="ax" text-anchor="end">{p:g}</text>')
+    for i,c in enumerate(ends): o.append(f'<line x1="{X(c):.1f}" x2="{X(c):.1f}" y1="{Tp}" y2="{B}" class="cut"/><text x="{X(c)+3:.1f}" y="{Tp+10+(i%3)*12}" class="ax lb">{names[i]} 끝</text>')
+    o.append('<polyline points="'+' '.join(f'{X((a+b)/2):.1f},{Y(x):.1f}' for (a,b),x in zip(bins,v))+'" fill="none" stroke="var(--c0)" stroke-width="2"/>')
+    for k in range(0,xmax+1,500): o.append(f'<text x="{X(k):.1f}" y="{B+18}" class="ax" text-anchor="{"start" if k==0 else "end" if k==xmax else "middle"}">{N(max(k,1))}위</text>')
+    return '<div class="fig">'+''.join(o)+'</svg></div>'
+gs=slope()
 old=CL.ends(f,0,[55,60,70,80])
 ex=CL.ends(f,ends[1],[55,60,70,80])
 g1=chart(0,old,[('1구간','c0'),('2구간','c1'),('3구간','c2'),('4구간','c3'),('그 밖','c4')],1500,'L0 포함 누적 커버율')
@@ -93,7 +129,7 @@ p{{margin:0;max-width:64ch}} .mut{{color:var(--mut)}}
 table{{border-collapse:collapse;width:100%;min-width:760px;font-variant-numeric:tabular-nums}}
 th,td{{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}}
 thead th{{font-size:12px;color:var(--mut);font-weight:500;vertical-align:bottom;white-space:normal}}
-tbody th,th:first-child{{text-align:left}} tbody th{{font-weight:700}} .grp{{border-left:1px solid var(--line)}}
+tbody th,th:first-child,.l{{text-align:left}} tr.cur td,tr.cur th{{font-weight:900;background:var(--card)}} tbody th{{font-weight:700}} .grp{{border-left:1px solid var(--line)}}
 .lv{{border-top:1px solid var(--line);padding:10px 0}}
 summary{{cursor:pointer;font-size:16px}} summary:focus-visible{{outline:2px solid var(--c3);outline-offset:3px}}
 .sm{{font-size:13px;color:var(--mut);margin-left:10px}}
@@ -117,6 +153,12 @@ svg{{width:100%;height:auto;display:block}} .g{{stroke:var(--line);stroke-width:
 <p class="mut">「L4 밖」은 {N(e[5]+1)}~{N(CAP)}위까지만 셌습니다. 빈도표 전체는 {N(len(f))}낱말입니다. 회화 낱말 {N(len(alltok))}개 가운데 {N(sum(r>len(f) for r in alltok))}개는 빈도표에 없는 낱말입니다.</p>
 <h2>세지 않은 것</h2>
 <p class="mut">사전에 없는 형태 {DR['사전에 없음']['pct']}%({N(DR['사전에 없음']['types'])}종, 외국 이름 · 감탄 소리 · 오타가 대부분), 사람 이름 {DR['이름']['pct']}%({N(DR['이름']['types'])}종), 약어와 숫자 {DR['약어·숫자']['pct']}%를 뺐습니다. 합쳐 전체 대사 낱말의 {sum(v['pct'] for v in DR.values()):.1f}%입니다. 고유명사 가운데 الله · مصر 처럼 흔히 쓰는 말은 남겼습니다. 회화 쪽에서도 같은 기준으로 {N(dropped)}개(등장인물 이름, 웃음소리 등)를 뺐습니다.</p></section>
+<section><h2>모집단과 끊는 법에 따른 끝 순위</h2>
+<p class="mut">100%로 놓는 표의 길이(모집단)와 L2 뒤를 끊는 법을 바꿔 가며 낸 값입니다. 아직 정해지지 않았습니다. 진한 줄이 이 페이지의 나머지 표와 그래프에 쓴 값입니다. 누적과 회화 칸은 L4 끝까지 외웠을 때의 값이고, 누적은 전체 {N(len(f))}낱말 기준입니다.</p>
+<div class="tw"><table><thead><tr><th>모집단</th><th class="l">L2 뒤 끊는 법</th><th>L0A 끝</th><th>L0B 끝</th><th>L1 끝</th><th>L2 끝</th><th>L3 끝</th><th>L4 끝</th><th class="grp">전체 누적</th><th>회화에서 아는 낱말</th><th>통째로 읽히는 줄</th></tr></thead><tbody>{ctr}</tbody></table></div>
+<p class="mut">L0A · L0B · L1 끝은 끊는 법과 상관없이 모집단에 따라서만 달라집니다. 둘째 끊는 법은 L2와 L3을 덮는 몫이 같게 둘로 나누고, L4는 그 뒤 1,200개로 잡습니다.</p></section>
+<section><h2>기울기 — 낱말 100개가 덮는 몫</h2>{gs}
+<p class="mut">세로축은 그 자리의 낱말 100개가 전체 대사에서 덮는 몫(%p)이고 로그 눈금입니다. 세로 점선은 위 합친 안의 구간 끝입니다. 선이 급하게 꺾이는 자리와 구간 끝이 맞는지 볼 수 있습니다.</p></section>
 <section><h2>L0 포함 — 전체 낱말로 끊기</h2>{g1}
 <p class="mut">전체 누적 55 · 60 · 70 · 80%를 넘기 직전 순위가 {N(old[0])} · {N(old[1])} · {N(old[2])} · {N(old[3])}위입니다. 앞의 두 구간(1~{N(old[1])}위)이 L0A · L0B입니다. 지금 앱은 이름과 사전 밖 형태를 빼기 전 표로 68 · 101 · 216 · 512위를 쓰고 있습니다.</p></section>
 <section><h2>L0 제외 — {N(e[1]+1)}위부터 남은 낱말로 다시 끊기</h2>{g2}
