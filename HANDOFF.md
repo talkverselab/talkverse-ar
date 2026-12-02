@@ -55,7 +55,7 @@ _2026-11-08 전체 다시 씀, 2026-11-09 가격·통합 앱·스토어 문서 �
 
 ## 2026-11-28 세션 닫음(uk: 사용자 지시 — 베트남어·일본어만 남김) — 다시 열면 `~/talkverse/CHANGES.md` 먼저
 - **하던 일**: 회화 음성. 65편 1204줄 서버에 있음(앱이 녹음 재생). 11-24 밤 3회째 재생성본 채점으로 불합격 61→36(cb5f2e9).
-- **다음 할 일(3090 차례를 uk 가 줄 때만, 새벽 원칙·idle 확인 `tools/tts/pc_idle.py`)**: 잡음 미달 참고 음성 29 + 불합격 조각 36 다시 만들기 —
+- **다음 할 일(3090 차례를 uk 가 줄 때만, idle 확인 `tools/tts/pc_idle.py` — 시간 제한 없음)**: 잡음 미달 참고 음성 29 + 불합격 조각 36 다시 만들기 —
   `TTS_TRIES=6 ~/.venvs/tts_zh/bin/python tools/tts/run_all.py ~/tts_work/ar 3 --refs --redo`(97e029a, **아직 실제로 돌려 보지 않음**). tries 를 0 으로 돌리지 말 것.
   끝나도 불합격이면 그 줄을 서버 목록에서 빼면 앱이 TTS 로 읽음(사용자/uk 결정).
 - **돌고 있는 백그라운드 작업**: 없음(음성·그림·빌드·Grok·크롬·루프 모두 꺼짐 확인).
@@ -125,7 +125,7 @@ _2026-11-08 전체 다시 씀, 2026-11-09 가격·통합 앱·스토어 문서 �
 - **11-22 18:33 「PC재가동」(uk 전달)**: PC 멈춤 풀림. ar 음성은 그대로 11-26 새벽 pt 65편(01:00~) 「GPU 끝」 뒤. 시작 직전 3090 빈 메모리 확인(부팅 때 :8002 vLLM 이 22.9GB 를 쥘 수 있음 — 남의 프로세스는 끄지 않고, 모자라면 uk 에 한 줄). vox_jobs.json·moss_jobs.json 은 공용 — 앞 세션 「GPU 끝」 뒤에만 덮어씀.
 - **3090 우선순위(사용자 11-22 18:41 「3090 짐프리 - 문법 - 사운드 순이야」, uk 전달)**: Gym-free → 문법 영상 → 음성. 겹치면 음성 줄이 밀림. 시작 직전 3090 사용 중 8GB 넘으면 시작하지 않음. :8002 vLLM 은 내려짐(재부팅하면 다시 뜸).
 - **11-22 19:5x(uk 전달)**: 상태가 바뀌면 `~/bin/tv-progress ar <stop|wait|user|run|done> "<멈춘 것>" "<이유>" "<필요한 것>" ["<보고>"]` 로 체크리스트 페이지(talkverse.uk/talkverse/review/release/) 갱신(지금 wait 올림). 3090 순서 「한자 → 짐프리 → 문법 → 음성」, 음성은 낮에도 넘김(문법 창에서 사용자 확정이라고 전달됨 — 전역 CLAUDE.md 「TTS 01~07시」와 다름) → uk 「지금 시작」 받으면 시작, 앞 순서가 달라면 묶음 경계에서 멈추고 비움. 회화 소리는 녹음 우선·없으면 TTS(9805e25, `lib/services/dialogue_audio.dart`).
-- **순서 확정(uk 11-22)**: ① 장면 컷 — 그림 줄 ru → ar → hi → kk → my → pt. **러시아어앱의 「Grok 끝」= 「ar 시작」**(uk 기다리지 않음, 빠른, 크롬 하나·켜기 전 부하/스왑). 끝나면 크롬 끄고 터널 닫고 「Grok 끝」을 uk·힌디어앱에 같이. 한도 경고 → 멈추고 uk 에. ② 음성 약 700조각(2~2.5시간) — **11-26 새벽, 포르투갈어(00:01~, 4시간 30분) 「GPU 끝」 받고 3090 빈 것 확인 뒤 시작**, 06:30 이후 새 묶음 금지·06:55 까지 비움, 못 끝내면 11-27 이어서, 끝나면 「GPU 끝」을 uk 에. 참고 음성(2060)은 미리 만들어도 되지만 TTS 라 01~07시 안에서만.
+- **순서 확정(uk 11-22)**: ① 장면 컷 — 그림 줄 ru → ar → hi → kk → my → pt. **러시아어앱의 「Grok 끝」= 「ar 시작」**(uk 기다리지 않음, 빠른, 크롬 하나·켜기 전 부하/스왑). 끝나면 크롬 끄고 터널 닫고 「Grok 끝」을 uk·힌디어앱에 같이. 한도 경고 → 멈추고 uk 에. ② 음성 약 700조각(2~2.5시간) — **11-26 새벽, 포르투갈어(00:01~, 4시간 30분) 「GPU 끝」 받고 3090 빈 것 확인 뒤 시작**, 06:30 이후 새 묶음 금지·06:55 까지 비움, 못 끝내면 11-27 이어서, 끝나면 「GPU 끝」을 uk 에. 참고 음성(2060)은 미리 만들어도 됨.
 
 ## 2026-11-19 새벽 Grok 회화 65편 받음(리뷰 대기)
 - uk 「ar 시작」(11-19 02:3x) → PC 9248 빠른 모드, 방 4개(R0 12 · R1 18 · R2 14 · R3~R5 21), TIMEOUT·한도 0. 사용자 결정 「Grok으로 다시 써」로 나간 7편도 새로 씀(초안 끝 「다시 쓰기 7편」). uk 에 「Grok 끝」 알림.
@@ -159,7 +159,7 @@ _2026-11-08 전체 다시 씀, 2026-11-09 가격·통합 앱·스토어 문서 �
 - 마지막 커밋 `9c45e02`(Grok 3분 상한). 진행 중 작업·루프·예약 작업 없음, PC 크롬 9248 Grok 탭 닫음(크롬도 같이 꺼짐 — 다시 쓸 때 PC 예약 작업 `Grok-Chrome-ar-9248`).
 - DB 업로드 확인(uk 전달 사용자 지시): ar 은 새로 올릴 것 0 — `art_words` ar 2,554 는 이미 있음, 음성·장면 컷은 아직 안 만듦, 회화 JSON 은 앱 에셋+저장소가 정본(uk 확인).
 - 정리: `app/build`·`.dart_tool`·`android/.gradle`·`ios/Pods`·`.wrangler`·`__pycache__`·`run_device.log` 삭제(약 3.9GB). **다음 빌드 전 `flutter pub get`(iOS 는 `pod install` 자동)** — 첫 빌드가 오래 걸림.
-- uk 전언: 「음성 새벽 원칙은 사용자가 폐기(11/10)」 — 사용자 직접 확인 전이라 전역 CLAUDE.md 원칙(01~07시)대로 둠.
+- 음성 시간 제한 없음(12-02 사용자 지시로 「새벽 01~07시만」 원칙 폐지, 전역 CLAUDE.md 에도 반영됨). 남는 규칙: 3090 순서 짐프리 → 문법 영상 → 음성.
 - 다음: 아래 「다음 할 일」 그대로(음성 → 장면 컷 → `seed_loader.dart` 새 편 이전).
 
 ## 2026-11-07~08 한 일
@@ -170,7 +170,7 @@ _2026-11-08 전체 다시 씀, 2026-11-09 가격·통합 앱·스토어 문서 �
 - **회화 규칙 확정**(`app/docs/DIALOGUE_RULES_ar.md`): 굴절어 공통안 + 아랍어 대안 3개(사용자 동의) — 존댓말 활용 없음 → 가게 장면 R1 허용·حضرتك 만 그래머2 / 회화 어휘 상한 = 상위 512위, 밖 단어 턴당 R1 1·R2 2·R3 3 / 본문 타슈킬 없음. 시샤 소재 금지.
 
 ## 다음 할 일(순서)
-- **회화 7편 통과(2026-11-09 사용자 「좀더 일상대화처럼 하고 그냥 진행」)** — 5편 일부를 실제 일상 흐름으로 고치고(`sample.md` 맨 위 표) 앱 에셋 연결: `app/assets/data/dialogues/R0~R5/<주제>/<id>.json`(`python3 tools/sync_dialogues.py ../data/review/write/samples_20261107/r*.json` — `approved` 편만, 그 뒤 `~/corpus_work/ar_eg/.venv/bin/python tools/add_lemmas.py`, `python3 tools/build_cliff_words.py …` 로 회화 단어 갱신). 로더 `dialogue_service.dart` 가 편 파일을 읽고(없을 때만 옛 L1), 학습자 성별이 여성이면 `ar_f`·`rd_f`·`ko_f`. 문장 카드·말하기 DB 시딩(`seed_loader.dart`)은 아직 옛 L1. 리뷰 Artifact https://claude.ai/artifact/5ttchBXSuh4vKs9V5dMQFZ (db `reviews`). **다음: 음성(새벽 01~07시만 — `~/talkverse/ja/docs/DIALOGUE_AUDIO.md`, 감정 열로 계획 생성) → 장면 컷 → 레벨별 추가 편(사용자 지시 뒤).** PC Grok = 크롬 9248(`Grok-Chrome-ar-9248`, 터널 `ssh -fN -L 9248:127.0.0.1:9248 pc`), 회차 `zsh tools/grok_rewrite_run.sh <편id>...`, 원고 `python3 tools/grok_src.py <json>...`.
+- **회화 7편 통과(2026-11-09 사용자 「좀더 일상대화처럼 하고 그냥 진행」)** — 5편 일부를 실제 일상 흐름으로 고치고(`sample.md` 맨 위 표) 앱 에셋 연결: `app/assets/data/dialogues/R0~R5/<주제>/<id>.json`(`python3 tools/sync_dialogues.py ../data/review/write/samples_20261107/r*.json` — `approved` 편만, 그 뒤 `~/corpus_work/ar_eg/.venv/bin/python tools/add_lemmas.py`, `python3 tools/build_cliff_words.py …` 로 회화 단어 갱신). 로더 `dialogue_service.dart` 가 편 파일을 읽고(없을 때만 옛 L1), 학습자 성별이 여성이면 `ar_f`·`rd_f`·`ko_f`. 문장 카드·말하기 DB 시딩(`seed_loader.dart`)은 아직 옛 L1. 리뷰 Artifact https://claude.ai/artifact/5ttchBXSuh4vKs9V5dMQFZ (db `reviews`). **다음: 음성(`~/talkverse/ja/docs/DIALOGUE_AUDIO.md`, 감정 열로 계획 생성) → 장면 컷 → 레벨별 추가 편(사용자 지시 뒤).** PC Grok = 크롬 9248(`Grok-Chrome-ar-9248`, 터널 `ssh -fN -L 9248:127.0.0.1:9248 pc`), 회차 `zsh tools/grok_rewrite_run.sh <편id>...`, 원고 `python3 tools/grok_src.py <json>...`.
 0. **빌드 15 확인**: 저장 이름 `ar_` 이전 첫 판 — 폰·아이패드에서 덮어 설치 뒤 학습 기록·이름·성과가 남는지 확인.
 1. 미얀마어앱 사알투무니하 좌우 반전판 — 사용자 지시로 2026-11-08 빌드 12 뒤 미얀마어 세션(`my-f6`)에 요청 보냄(만드는 것은 그 세션 몫).
 2. **아이패드 스크린샷 확인**: `python3 app/tools/pane_shots.py F3FF452D-C5CF-4782-83DB-3DCF252451D9 <폴더>` — 11-08 실행이 앱 빌드 뒤 멈춰 중단함(원인 미확인, 재부팅 직후). 흐름 `integration_test/dialogue_pane_test.dart` 에 절벽 단어·앱 소개·글자와 발음 단계 추가돼 있음. 호스트 테스트(`test/menu_words_test.dart`, 폰·아이패드 칸·전체 크기)는 넘침 없이 통과.
