@@ -7,7 +7,9 @@ H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H); import ru
 R = os.path.dirname(os.path.dirname(H)); S = sys.argv[1]; CW = os.path.expanduser('~/corpus_work/ar_eg')
 POP, HOW = 3000, 'B'                      # 임시 안: 상위 3,000 · 베트남어 방식
 EXCL = {'صوت': '음향 자막으로 제외', 'موسيقي': '음향 자막으로 제외'}
-GOAL = {'L1': 40, 'L2': 30, 'L3': 40}     # 새로 쓰는 회화 목표 편 수(전 언어 기준, NOTICES 12-02)
+GOAL = {'L1': 40, 'L2': 30, 'L3': 40}
+REVIEW = []   # 새 회화 리뷰 페이지 [(이름, 주소)] — 아직 없음(새 회화 초안 0편, Grok 쓰기 대기)
+DRAFT = {'L1': 0, 'L2': 0, 'L3': 0}; REVIEWED = {'L1': 0, 'L2': 0, 'L3': 0}; INAPP = {'L1': 0, 'L2': 0, 'L3': 0}     # 새로 쓰는 회화 목표 편 수(전 언어 기준, NOTICES 12-02)
 N = lambda x: f'{x:,}'; E = html.escape
 
 def ends(f, start, targets):
@@ -151,6 +153,9 @@ page = f'''<title>아랍어 절벽구간과 진행률</title>
 <section><h2>레벨의 뜻과 회화 목표</h2>
 <div class="tw"><table><thead><tr><th>레벨</th><th style="text-align:left">뜻</th><th style="text-align:left">형식</th><th>지금 있는 것</th><th style="text-align:left">새로 쓰는 회화 / 목표</th></tr></thead><tbody>{"".join(r1)}</tbody></table></div>
 <p class="mut" style="margin-top:10px">확정 전 임시 분류입니다. 옛 회화 {len(eps)}편은 장면(여행·생활·연애 등)을 먼저 정하고 쓴 것이라 대부분 L4에 두었습니다. 그중 쓸 만한 편만 L1~L3에 남겼습니다. 낱말의 90% 이상을 알고 그 레벨 밖 낱말이 4종류 이하이면서, 그 레벨 구간의 낱말을 L2는 3종류 이상, L3는 4종류 이상 쓰는 편입니다. L1~L3의 나머지는 절벽구간 낱말에 맞춰 새로 씁니다. 새 회화는 아직 쓰기 시작하지 않았습니다. 목표 편 수(L1 40 · L2 30 · L3 40)는 기준일 뿐이라 조금 적거나 많아도 됩니다. L0 문장 {l0n}개는 앱에 들어갔고 음성은 기기 음성입니다. 아랍어는 방언판을 따로 두지 않아 북부 칸이 없습니다.</p></section>
+<section><h2>새 회화 리뷰 진행</h2>
+<div class="tw"><table><thead><tr><th>레벨</th><th>목표</th><th style="text-align:left">쓴 편 / 목표</th><th>사용자 리뷰를 마친 편</th><th>앱에 넣은 편</th></tr></thead><tbody>{"".join(f'<tr><th><span class="dot {c}"></span>{lv}</th><td>{GOAL[lv]}편</td><td class="m">{meter(c, DRAFT[lv], GOAL[lv])}</td><td>{REVIEWED[lv]}</td><td>{INAPP[lv]}</td></tr>' for lv, c in (("L1", "c2"), ("L2", "c3"), ("L3", "c5")))}<tr><th><span class="dot c0"></span>L0</th><td>문장 {l0n}개</td><td class="m">{meter("c0", l0n, l0n)}</td><td class="tx">리뷰 없이 게시(사용자 12-02)</td><td>{l0n}문장</td></tr></tbody></table></div>
+<p class="mut" style="margin-top:10px">{"리뷰 페이지: " + " · ".join(f'<a href="{u}">{E(n)}</a>' for n, u in REVIEW) if REVIEW else f"리뷰 페이지 없음 — 초안 {sum(DRAFT.values())}편."} 새 회화는 Grok이 초안을 쓰고 이 세션이 고친 뒤 리뷰 페이지에 올립니다(편마다 판정 · 메모 칸). 언어 세션의 Grok 사용이 멈춰 있어 아직 쓰기 시작하지 않았습니다. L0 「자주 쓰는 문장」은 사용자 지시로 리뷰 없이 앱에 넣었고, 학습자 이름은 알렉스(남) · 스텔라(여)입니다.</p></section>
 <section><h2>레벨별 낱말 목표</h2>
 <div class="tw"><table><thead><tr><th>레벨</th><th>회화 편 수(지금)</th><th>회화 편 수(예정)</th><th>학습 낱말</th><th>제외</th><th>목표(95%)</th><th style="text-align:left">그 레벨까지 배우면서 만나는 낱말 / 목표</th><th>더 넣을 낱말</th><th style="text-align:left">전체 회화 어디에든 나오는 낱말</th></tr></thead><tbody>{"".join(r2)}</tbody></table></div>
 <p class="mut" style="margin-top:10px">「그 레벨까지 배우면서 만나는 낱말」은 이런 뜻입니다. 예를 들어 L1 줄은, L0 문장과 L1 회화를 모두 공부한 사람이 L1 낱말 {N(stat["L1"]["learn"])}개 가운데 실제로 한 번이라도 본 낱말 수입니다. 목표는 학습 낱말의 95%입니다. 「더 넣을 낱말」이 목표까지 남은 수이고, 새 회화로 채웁니다. L4는 주제별로 골라 배우는 단계라 낱말 목표를 두지 않습니다. 오른쪽 칸은 레벨과 상관없이 앱의 어느 회화나 L0 문장에든 나오는 낱말 수입니다. 뜻풀이와 독음은 앱 단어장에 있는 낱말에만 붙어 있고, 학습 범위 안에서 {N(nogloss)}개가 아직 비어 있습니다.</p></section>
@@ -175,6 +180,9 @@ page = f'''<title>아랍어 절벽구간과 진행률</title>
 <div style="margin-top:14px">{"".join(lst)}</div></section>
 </main>
 '''
+head, body = page.split('<main>', 1)
+page = ('<!DOCTYPE html>\n<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
+        + head + '</head><body>\n<main>' + body + '</body></html>\n')
 open(S + '/ar_cliff_levels.html', 'w', encoding='utf-8').write(page)
 json.dump({'provisional': True, 'pop': POP, 'how': HOW, 'ends': e, 'levels': stat, 'classified': cls, 'l0_sentences': l0n, 'compare': cmp, 'dropped': DROP}, open(R + '/data/freq/cliff_levels_ar.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 print(e, cnt, len(page) // 1024, 'KB'); [print(k, v) for k, v in stat.items()]
