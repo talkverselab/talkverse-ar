@@ -12,6 +12,8 @@ import 'custom_script_screen.dart';
 import 'about_screen.dart';
 import 'l0_course_screen.dart';
 import 'letter_chart_screen.dart';
+import 'legacy/ar_alphabet_screen.dart';
+import 'legacy/my_alphabet_screen.dart';
 import 'dialogue_screen.dart';
 import 'episode_screen.dart';
 import 'grammar_lesson_screen.dart';
@@ -395,6 +397,10 @@ class _MenuSections extends StatelessWidget {
       (tr('기초'), [
         _MenuItem(label: tr('글자와 발음'), sub: tr('28자 · 소리 · 입 모양'), badge: 'أ', color: AppColors.beniDeep,
           builder: (_) => const LetterChartScreen()),
+        _MenuItem(label: tr('사알투무니하'), sub: tr('옛 글자 화면 · 글자 띠에서 골라 익히기'), badge: 'س', color: AppColors.rojoDeep, // 사용자 12-02: 옛 빌드의 글자 가르치는 화면을 되살림
+          builder: (_) => const ArAlphabetScreen()),
+        _MenuItem(label: tr('미얀마 알파벳'), sub: tr('옛 글자 화면 · 자음 · 모음 · 톤 · 결합'), badge: 'က', color: AppColors.ai, // 사용자 12-02: 사알투무니하 화면 위에 얹은 미얀마 글자
+          builder: (_) => const MyAlphabetScreen()),
       ]),
       (tr('문법'), [
         _MenuItem(label: tr('문법'), sub: 'قواعد', badge: 'G', color: AppColors.rojoDeep,
