@@ -11,16 +11,17 @@ import '../core/prefs.dart';
 import '../core/theme.dart';
 import '../services/ko_reading.dart';
 import '../services/learner_prefs.dart';
-import '../services/tts_service.dart';
+import '../services/dialogue_audio.dart';
 import '../services/usage.dart';
 
 /// L0 — 자주 쓰는 문장 200개, 하루 20문장 × 10일(사용자 12-02 「L0는 리뷰없이 바로 게시」, 베트남어앱 L0 과정과 같은 틀).
 /// 2일째부터 맨 위에 **누적 복습**(전날까지 배운 문장 플래시카드: 한국어 뜻 → 뒤집기 → 아는 문장만 체크).
-/// 달성률은 낮아도 그대로 보여 주고 칭찬만 한다. 무료. 녹음이 없어 기기 TTS 로 읽는다.
+/// 달성률은 낮아도 그대로 보여 주고 칭찬만 한다. 무료. 소리 = 녹음(음성 목록 `l0_day<날>` 을 문장 글자로 찾음)이 있으면 녹음, 없으면 기기 TTS.
 /// 자료 `assets/data/sentences/ar_l0_sentences.json`(원고 ../data/review/l0/, 만들기 ../tools/freq/l0_coverage_ar.py).
 class L0Item {
   final String id, ar, rd, ko;
-  const L0Item(this.id, this.ar, this.rd, this.ko);
+  final int day; // 1부터 — 녹음 찾기(음성 목록 episode `l0_day<날>`)
+  const L0Item(this.id, this.ar, this.rd, this.ko, this.day);
 }
 
 class L0Data {
@@ -30,10 +31,12 @@ class L0Data {
 
   /// [female] 이면 말하는 이가 여자일 때 달라지는 문장을 여자판(`ar_f`·`rd_f`)으로.
   static List<L0Item> parse(String raw, {bool female = false}) => [
-        for (final s in (jsonDecode(raw) as Map<String, dynamic>)['sets'] as List)
-          for (final x in ((s as Map<String, dynamic>)['sentences'] as List).cast<Map<String, dynamic>>())
-            L0Item(x['id'] as String, (female ? x['ar_f'] : null) as String? ?? x['ar'] as String,
-                (female ? x['rd_f'] : null) as String? ?? x['rd'] as String? ?? '', x['ko'] as String? ?? ''),
+        for (final (i, x) in [
+          for (final s in (jsonDecode(raw) as Map<String, dynamic>)['sets'] as List)
+            ...((s as Map<String, dynamic>)['sentences'] as List).cast<Map<String, dynamic>>()
+        ].indexed)
+          L0Item(x['id'] as String, (female ? x['ar_f'] : null) as String? ?? x['ar'] as String,
+              (female ? x['rd_f'] : null) as String? ?? x['rd'] as String? ?? '', x['ko'] as String? ?? '', i ~/ perDay + 1),
       ];
 
   static Future<List<L0Item>> load() async =>
@@ -248,7 +251,7 @@ class _SentenceCard extends StatelessWidget {
               Text(item.ko, style: const TextStyle(fontSize: 13.5, color: AppColors.ai, fontWeight: FontWeight.w600)),
             ]),
           ),
-          IconButton(tooltip: tr('듣기'), icon: const Icon(Icons.volume_up, color: AppColors.beni, size: 22), onPressed: () => TtsService.instance.speak(item.ar)),
+          IconButton(tooltip: tr('듣기'), icon: const Icon(Icons.volume_up, color: AppColors.beni, size: 22), onPressed: () => speakL0(item.day, item.ar)),
         ]),
       );
 }
@@ -308,7 +311,7 @@ class _L0ReviewScreenState extends State<L0ReviewScreen> {
             borderRadius: BorderRadius.circular(16),
             onTap: () {
               setState(() => _flipped = !_flipped);
-              if (_flipped) TtsService.instance.speak(x.ar);
+              if (_flipped) speakL0(x.day, x.ar);
             },
             child: Container(
               padding: const EdgeInsets.all(20),

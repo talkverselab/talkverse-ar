@@ -80,6 +80,28 @@ class DialogueAudio {
     if (my != _gen) return true; // 그새 다른 줄을 눌렀다 — 이 줄은 읽지 않는다
     final l = _lines[d.id]?['${t.num}:${LearnerPrefs.isFemale ? 'f' : 'm'}'];
     if (l == null || !_same(t.tl, (l['text'] as String?) ?? '')) return false;
+    return _playItem(l, my, rate, '${d.id}/${t.num}');
+  }
+
+  /// 글자로 찾기(L0 문장 등 — uk 12-02: 음성 목록의 episode `l0_day<N>` 줄을 문장 글자 text 로 찾는다).
+  /// 학습자 성별 판이 먼저, 없으면 아무 판. 없으면 false(부르는 쪽이 TTS 로).
+  Future<bool> playText(String episode, String text, {double rate = 1.0}) async {
+    final my = ++_gen;
+    await _load(episode);
+    if (my != _gen) return true;
+    String n(String x) => x.replaceAll(RegExp(r'[\sً-ْـ.,!?؟،…«»"]+'), '');
+    final want = n(text), v = LearnerPrefs.isFemale ? 'f' : 'm';
+    Map<String, dynamic>? hit;
+    for (final it in (_lines[episode] ?? const <String, Map<String, dynamic>>{}).values) {
+      if (n((it['text'] as String?) ?? '') != want) continue;
+      if (it['voice'] == v) { hit = it; break; }
+      hit ??= it;
+    }
+    if (hit == null) return false;
+    return _playItem(hit, my, rate, '$episode/$text');
+  }
+
+  Future<bool> _playItem(Map<String, dynamic> l, int my, double rate, String tag) async {
     try {
       await TtsService.instance.stop();
       final p = _player ??= AudioPlayer();
@@ -101,7 +123,7 @@ class DialogueAudio {
       }
       return true;
     } catch (e) {
-      debugPrint('DialogueAudio: 재생 실패 ${d.id}/${t.num} $e');
+      debugPrint('DialogueAudio: 재생 실패 $tag $e');
       return false;
     }
   }
@@ -123,4 +145,10 @@ Future<void> speakTurn(Dialogue d, DialogueTurn t, {double rate = 1.0, double? t
   if (await DialogueAudio.instance.play(d, t, rate: rate)) return;
   final s = t.tl.replaceAll(RegExp(r'\([^)]*\)'), '').replaceAll(RegExp(r'\{[a-z_]+\}'), '').trim();
   await TtsService.instance.speakAs(s, gender: d.voiceGender(t.speaker), rate: ttsRate);
+}
+
+/// L0 문장 읽기: 녹음(음성 목록 `l0_day<날>`)이 있으면 녹음, 없으면 기기 음성.
+Future<void> speakL0(int day, String ar) async {
+  if (await DialogueAudio.instance.playText('l0_day$day', ar)) return;
+  await TtsService.instance.speak(ar);
 }
