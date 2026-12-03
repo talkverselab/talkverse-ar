@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import '../core/prefs.dart';
+import 'achievements.dart';
 
 /// 외우기 모드: 전체 보기 / 아랍어·독음 가림 / 뜻 가림.
 enum StudyMode { all, hideTx, hideKo }
@@ -28,11 +29,13 @@ class MemorizedStore {
   }
 
   static bool contains(String key) => _set.contains(key);
+  static int get count => _set.length;
 
   static Future<void> toggle(String key) async {
     if (!_set.remove(key)) _set.add(key);
     version.value++;
     final p = await Prefs.getInstance();
     await p.setStringList(_key, _set.toList());
+    Achieve.touch(); // 달성률 — 오늘 공부한 날
   }
 }

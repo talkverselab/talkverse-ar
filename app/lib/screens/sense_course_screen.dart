@@ -12,6 +12,7 @@ import '../core/pane.dart';
 import '../core/platform.dart';
 import '../core/prefs.dart';
 import '../core/theme.dart';
+import '../services/achievements.dart';
 import '../services/ko_reading.dart';
 import '../services/tts_service.dart';
 
@@ -63,6 +64,7 @@ class SenseCourse {
     final p = await Prefs.getInstance();
     final s = (p.getStringList(_kDoneKey) ?? <String>[]).toSet()..add(id);
     await p.setStringList(_kDoneKey, s.toList());
+    Achieve.changed(); // 달성률
   }
 
   /// 모든 회차를 순서대로 (레벨, 회차) 쌍으로.

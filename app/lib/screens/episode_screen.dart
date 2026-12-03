@@ -8,6 +8,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import '../core/theme.dart';
 import '../data/db/app_database.dart';
 import '../embed.dart';
+import '../services/achievements.dart';
 import '../services/tts_service.dart';
 import '../services/ko_reading.dart';
 import '../widgets/spanish_decor.dart';
@@ -140,6 +141,7 @@ class _EpisodeScreenState extends State<EpisodeScreen> {
             lastReviewed: Value(DateTime.now()),
           ),
         );
+    Achieve.changed(); // 달성률
     setState(() {
       if (now) {
         _learned.add(t.id);

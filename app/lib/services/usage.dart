@@ -7,6 +7,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import '../core/l10n.dart';
 import '../data/account.dart';
 import '../usage_log.dart';
+import 'achievements.dart';
 
 /// 화면 열람 기록(~/talkverse/_shared/talkverse_usage/USAGE_LOG.md, 2026-11-28 — 독일어앱 71076b4 를 옮김, 2026-12-01).
 /// 학습 화면 한 단위를 열 때 한 줄. 화면 ID 는 `tools/usage_catalog_ar.py` 가 내보내는 목록(tool/usage_catalog.json)과 글자까지 같아야 한다.
@@ -38,10 +39,16 @@ class Usage {
     WidgetsBinding.instance.addObserver(_Flush());
   }
 
-  static void dialogue(String id) => UsageLog.view(id);
-  static void sense(String lessonId) => UsageLog.view('sense/$lessonId');
-  static void l0Day(int day) => UsageLog.view('l0/day$day');
-  static void grammar(int number) => UsageLog.view('grammar/lesson$number');
+  // 학습 화면을 열면 그날을 공부한 날로 센다(달성률의 연속 일수, 2026-12-03).
+  static void dialogue(String id) => _open(id);
+  static void sense(String lessonId) => _open('sense/$lessonId');
+  static void l0Day(int day) => _open('l0/day$day');
+  static void grammar(int number) => _open('grammar/lesson$number');
+
+  static void _open(String page) {
+    UsageLog.view(page);
+    Achieve.touch();
+  }
 
   /// 유료 화면 중 연 수·전체(로그인했고 서버가 답할 때만). 못 받으면 null.
   static Future<({int viewed, int total, int cut})?> summary() async {

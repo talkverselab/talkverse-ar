@@ -5,6 +5,7 @@ import '../core/prefs.dart';
 import '../core/theme.dart';
 import '../data/db/app_database.dart';
 import '../embed.dart';
+import '../services/achievements.dart';
 import '../services/ko_reading.dart';
 import '../services/tts_service.dart';
 import '../widgets/spanish_decor.dart';
@@ -95,6 +96,7 @@ class _SentenceFlashcardScreenState extends State<SentenceFlashcardScreen> {
             lastReviewed: Value(DateTime.now()),
           ),
         );
+    Achieve.changed(); // 달성률
     setState(() => _state[t.id] = s);
     _go(1);
   }

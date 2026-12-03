@@ -6,6 +6,7 @@ import 'package:flutter/services.dart' show AssetManifest, rootBundle;
 
 import '../core/embed_env.dart';
 import '../services/script_sync.dart';
+import '../services/achievements.dart';
 import '../services/usage.dart';
 
 import '../core/theme.dart';
@@ -129,6 +130,7 @@ class _GrammarHubScreenState extends State<GrammarHubScreen> {
                                   icon: const Icon(Icons.quiz, color: AppColors.rojo),
                                   onPressed: () {
                                     Usage.grammar(l.number);
+                                    Achieve.mark('grammar', '${l.number}'); // 달성률 — 연 스텝
                                     Navigator.push(context, MaterialPageRoute(builder: (_) => GrammarTestScreen(lesson: l)));
                                   },
                                 ),
@@ -138,6 +140,7 @@ class _GrammarHubScreenState extends State<GrammarHubScreen> {
                               return;
                             }
                             Usage.grammar(l.number);
+                            Achieve.mark('grammar', '${l.number}'); // 달성률 — 연 스텝
                             Navigator.push(context, MaterialPageRoute(builder: (_) => GrammarLessonScreen(lesson: l)));
                           },
                         ),
