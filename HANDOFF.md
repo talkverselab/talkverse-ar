@@ -263,3 +263,12 @@ _2026-11-08 전체 다시 씀, 2026-11-09 가격·통합 앱·스토어 문서 �
 
 - 모든 작업 멈춤. 다음 지시가 올 때까지 새 작업·하위 에이전트·빌드·올리기를 시작하지 않는다. 뒤에서 도는 것 없음(음성·번역 에이전트·올리기 모두 끝난 상태에서 멈춤).
 - 멈춘 자리: 위 「12-03 밤」 항목 그대로 — 메뉴 Fable 재번역 2/21(en·ja), 새 회화 110편 확정본은 리뷰 전(독음·이름 표기 통일과 리뷰 페이지는 시작 전), iOS 빌드 전, 서버 원고 rev 6 까지 올림·커밋됨.
+
+## 2026-12-03 밤(2) — 새 회화 110편 앱 반영·빌드 89 (사용자, uk 전달 「회화만 쓰고 마무리하라고 해」)
+
+- **앱 반영**: `python3 tools/shadow_to_app.py`(확정본 → `app/assets/data/dialogues/R<1~3>/<주제>/l<n>_<nn>.json`, 주제는 편 주문서 첫 줄 갈래: 인사·만남 survival · 친구 friends · 연애 love · 쇼핑·맛집 life · 취미·관심 culture · 학교·직장 work) → app 폴더에서 `~/corpus_work/ar_eg/.venv/bin/python tools/add_lemmas.py`(5분쯤) → `script_publish.py --publish`(서버 rev 7, 30분쯤 — 뒤에서). 앱 묶음에는 pubspec 에 적힌 폴더 것만 들어가고 나머지는 서버에서 받는다.
+- **무료**: 새 회화는 id 로 판정(`Access.dialogueFree` — L1 앞 20편 · L2~L4 앞 5편). 옛 65편은 종전대로(1단계 무료) — PAYWALL_SPEC §2 에 맞추려면 옛 회화를 L4 로 묶고 다섯 편만 무료로 바꾸는 일이 남음(무료였던 편이 잠기므로 사용자 확인).
+- **빌드 89**(b7766da, CI APK → Zealot https://apps.talkverse.uk/yCwOQ/957). `~/talkverse/CONV_DONE.tsv`·`BUILD_DONE.tsv` 에 적음. iOS 는 아직(디스크 여유 16GB).
+- **음성**: 새 회화는 녹음 없음 → 기기 음성. 나중에 한꺼번에 녹음할 줄 `~/talkverse/train/moss_pending/ar.tsv`(2,186줄, new) — uk 가 모아서 돌림. 기준 미달 조각 39개(low)는 아직 그 파일에 안 넣음.
+- **남은 것**: 새 회화를 정규과정(커리큘럼 단계)에 넣기(잠긴 편이 코스·시험에 섞이지 않게 하는 처리 필요 — vi cec7ff7c 참고) · 새 회화 뜻풀이 번역(영어 포함, `extract_content.py` 다시) · 구역 이름(R1 「활용 골격」 등)과 L 단계 뜻 맞추기 · 회화 낱말표(`conv_words_ar.json`) 다시 만들기 · 리뷰 전에 손볼 것(위 항목) · 단어장에 없는 낱말 574개(`data/review/write/missing_lemmas.csv`).
+- 사용자 알림(Push)은 보내지 않는다(uk 전달) — 진행률 아티팩트 맨 위 두 줄(`TOP2`·`BUILD`)과 두 tsv 로 알림.
