@@ -1,5 +1,7 @@
 {
 "files": {
+"cliff/levels_ar.json": "eeeab2732541",
+"cliff/words_ar.json": "300814caeccb",
 "dialogues/R0/culture/r0_culture_a1.json": "a8c2adf9ecbe",
 "dialogues/R0/friends/r0_friends_a1.json": "c821fe942c5e",
 "dialogues/R0/friends/r0_friends_a2.json": "624612bf287c",
@@ -66,7 +68,29 @@
 "dialogues/R5/study/r5_study_b1.json": "24de10b3a424",
 "dialogues/R5/work/r5_work_b1.json": "cf4d4d923aaf",
 "grammar/lesson1.json": "78ed7fc747dc",
-"grammar/sense_course.json": "51b9bdb19eff"
+"grammar/sense_course.json": "51b9bdb19eff",
+"i18n/de.json": "d00486398dd2",
+"i18n/en.json": "7d1855e4e7be",
+"i18n/es.json": "8f79344baa59",
+"i18n/fil.json": "7758b9a8f9cd",
+"i18n/fr.json": "5b0e075dcdcc",
+"i18n/hi.json": "98abe895bbec",
+"i18n/id.json": "7926f8bc6095",
+"i18n/it.json": "496c37eda1be",
+"i18n/ja.json": "43ba6b866381",
+"i18n/kk.json": "813796efbf2f",
+"i18n/km.json": "4aaa20004c01",
+"i18n/lo.json": "b351cf535bbe",
+"i18n/mn.json": "196ac1b4ead1",
+"i18n/ms.json": "926ae028483a",
+"i18n/my.json": "749de88406d6",
+"i18n/nl.json": "25590d539be2",
+"i18n/pt.json": "d6a07a60b727",
+"i18n/th.json": "135921248988",
+"i18n/uz.json": "1703a491ea59",
+"i18n/vi.json": "88cc077c9d2c",
+"i18n/zh-Hant.json": "fd754090faa9",
+"sentences/ar_l0_sentences.json": "ef6c1a815aa1"
 },
-"rev": 3
+"rev": 4
 }
