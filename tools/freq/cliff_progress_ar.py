@@ -144,6 +144,20 @@ OUTN = len(FULL) - e[5]
 lst.append(f'<details class="lv"><summary><span class="dot c4"></span><b>학습범위 밖</b><span class="sm">{N(e[5] + 1)}위~ · {N(OUTN)}개 · 지우지 않고 둠(앞 400개만 보임)</span></summary><ul class="tiles">{tiles(e[5] + 1, e[5] + 400)}</ul></details>')
 nogloss = sum(1 for r in range(1, e[5] + 1) if words[r - 1] not in info and words[r - 1] not in EXCL)
 now = datetime.datetime.now()
+# 앱 전체 진행(12-03 uk 전달 — 구간·회화 밖의 것). 수치는 손으로 고친다: 값이 바뀌면 여기만.
+ST = [
+    ('회화', f'앱에 든 것 {len(eps)}편(602턴). 새로 쓴 밑글 {sum(DRAFT.values())}편 가운데 문장을 확정한 것 {sum(FINAL.values())}편, 사용자 리뷰 0편, 앱에 넣은 것 0편.'),
+    ('무료 범위', 'L0 자주 쓰는 문장 전부 · 커리큘럼 1단계 · 문법 1~2스텝 · 언어감각 1급. 새 규칙(L0 전부 · L1 절반 · L2~L4 다섯 편씩)은 새 회화가 앱에 들어올 때 적용.'),
+    ('화면 목록', '96개(무료 51 · 유료 45).'),
+    ('화면 언어 — 문구', '22개 언어(한국어 + 번역 21개). 화면 문구 943개를 21개 언어 모두 번역해 서버에 올림(자동 검사 통과, 원어민 검수 전). 새 빌드부터 보임.'),
+    ('화면 언어 — 뜻풀이', '회화 뜻·낱말 뜻·문법 설명 3,822문장. 영어 끝(서버에 올림), 나머지 20개 언어 대기.'),
+    ('음성', '녹음 있는 줄 1,604줄(회화 65편 1,204줄 · L0 문장 400줄, 남·여 목소리). 받아쓰기 기준에 못 미쳐 가장 나은 판을 쓴 조각 39개. 기기 음성: 언어감각 예문 140줄 · 절벽 단어 · 주제 낱말. 녹음 대기 0줄.'),
+    ('낱말 그림', '학습 낱말 1,441개 가운데 그림 있음 1,123개 · 없음 318개(서버 낱말 그림 전체 1,827장). 회화 장면 그림 10장.'),
+    ('마지막 빌드', '안드로이드 빌드 59(12월 3일 오전). 그 뒤 바뀐 것(새 구간 표 · 달성률 탭과 배지 · 언어감각 영상 칸 · 부록 · 화면 언어)은 아직 빌드 전 — 빌드 기계의 디스크 여유가 모자라 미룸. iOS 는 다음 빌드부터 함께.'),
+    ('사용자가 정할 것', '① 번역 언어에서 한글 독음을 로마자 독음으로 바꿀지 ② 부록에 더 넣을 것 ③ 기준에 못 미친 음성 조각 39개를 기기 음성으로 돌릴지 ④ 새 회화 리뷰(문장 확정이 더 모인 뒤).'),
+]
+STATUS = '<section><h2>앱 전체 진행 상황</h2><div class="tw"><table><tbody>' + ''.join(f'<tr><th style="text-align:left;white-space:nowrap">{E(k)}</th><td style="text-align:left">{E(v)}</td></tr>' for k, v in ST) + '</tbody></table></div></section>'
+
 css = open(H + '/cliff_progress.css', encoding='utf-8').read()
 page = f'''<title>아랍어 절벽구간과 진행률</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -154,12 +168,13 @@ page = f'''<title>아랍어 절벽구간과 진행률</title>
 <main>
 <header><h1>아랍어 절벽구간과 진행률</h1>
 <p class="mut">{now.year}년 {now.month}월 {now.day}일 {now:%H:%M} 기준입니다. 절벽구간을 다시 확정했습니다(12월 3일, 학습 범위 끝을 2,340위에서 1,544위로 줄임): 학습 범위는 1~{N(POP)}위이고 그 뒤는 학습범위 밖입니다. 다섯 단계는 L0 1~{N(e[1])}위 · L1 ~{N(e[2])} · L2 ~{N(e[3])} · L3 ~{N(e[4])} · L4 ~{N(e[5])}위이고, 낱말은 사전 표제어 단위입니다. 회화는 이집트 구어 {len(eps)}편입니다.</p></header>
+{STATUS}
 <section><h2>레벨의 뜻과 회화 목표</h2>
 <div class="tw"><table><thead><tr><th>레벨</th><th style="text-align:left">뜻</th><th style="text-align:left">형식</th><th>지금 있는 것</th><th style="text-align:left">새로 쓰는 회화 / 목표</th></tr></thead><tbody>{"".join(r1)}</tbody></table></div>
 <p class="mut" style="margin-top:10px">옛 회화 {len(eps)}편은 장면(여행·생활·연애 등)을 먼저 정하고 쓴 것이라 대부분 L4에 두었습니다. 그중 쓸 만한 편만 L1~L3에 남겼습니다. 낱말의 90% 이상을 알고 그 레벨 밖 낱말이 4종류 이하이면서, 그 레벨 구간의 낱말을 L2는 3종류 이상, L3는 4종류 이상 쓰는 편입니다. L1~L3의 나머지는 절벽구간 낱말에 맞춰 새로 씁니다. 새 회화는 밑글 {sum(DRAFT.values())}편을 썼고, 그중 {sum(FINAL.values())}편은 바꿔 말하기 변형까지 검토해 문장을 확정했습니다. 목표 편 수(L1 40 · L2 30 · L3 40)는 기준일 뿐이라 조금 적거나 많아도 됩니다. L0 문장 {l0n}개는 앱에 들어갔고 음성은 기기 음성입니다. 아랍어는 방언판을 따로 두지 않아 북부 칸이 없습니다.</p></section>
 <section><h2>새 회화 리뷰 진행</h2>
 <div class="tw"><table><thead><tr><th>레벨</th><th>목표</th><th style="text-align:left">밑글을 쓴 편 / 목표</th><th>문장을 확정한 편</th><th>사용자 리뷰를 마친 편</th><th>앱에 넣은 편</th></tr></thead><tbody>{"".join(f'<tr><th><span class="dot {c}"></span>{lv}</th><td>{GOAL[lv]}편</td><td class="m">{meter(c, DRAFT[lv], GOAL[lv])}</td><td>{FINAL[lv]}</td><td>{REVIEWED[lv]}</td><td>{INAPP[lv]}</td></tr>' for lv, c in (("L1", "c2"), ("L2", "c3"), ("L3", "c5")))}<tr><th><span class="dot c0"></span>L0</th><td>문장 {l0n}개</td><td class="m">{meter("c0", l0n, l0n)}</td><td>{l0n}문장</td><td class="tx">리뷰 없이 게시(사용자 12-02)</td><td>{l0n}문장</td></tr></tbody></table></div>
-<p class="mut" style="margin-top:10px">{"리뷰 페이지: " + " · ".join(f'<a href="{u}">{E(n)}</a>' for n, u in REVIEW) if REVIEW else f"리뷰 페이지 없음 — 초안 {sum(DRAFT.values())}편."} 새 회화는 Claude가 밑글을 쓰고, 로컬 모델이 바꿔 말한 변형을 받아 Claude가 검토해 문장을 확정합니다. 변형은 차례를 기다리는 중이라 {sum(FINAL.values())}편만 확정했고, 원어민 검수는 아직 거치지 않았습니다. 확정이 끝나면 리뷰 페이지에 올립니다(편마다 판정 · 메모 칸). 앱 · 음성에는 아직 넣지 않았습니다. L0 「자주 쓰는 문장」은 사용자 지시로 리뷰 없이 앱에 넣었고, 학습자 이름은 알렉스(남) · 스텔라(여)입니다.</p></section>
+<p class="mut" style="margin-top:10px">{"리뷰 페이지: " + " · ".join(f'<a href="{u}">{E(n)}</a>' for n, u in REVIEW) if REVIEW else f"리뷰 페이지 없음 — 초안 {sum(DRAFT.values())}편."} 새 회화는 밑글을 쓰고, 바꿔쓰기 모델이 바꿔 말한 변형을 받아 검수 모델이 검토해 문장을 확정합니다. 변형은 차례를 기다리는 중이라 {sum(FINAL.values())}편만 확정했고, 원어민 검수는 아직 거치지 않았습니다. 확정이 끝나면 리뷰 페이지에 올립니다(편마다 판정 · 메모 칸). 앱 · 음성에는 아직 넣지 않았습니다. L0 「자주 쓰는 문장」은 사용자 지시로 리뷰 없이 앱에 넣었고, 학습자 이름은 알렉스(남) · 스텔라(여)입니다.</p></section>
 <section><h2>새 회화까지 넣은 구간별 커버률</h2>
 <div class="tw"><table><thead><tr><th>구간</th><th>학습 낱말</th><th>새 회화 전에 만나던 낱말</th><th style="text-align:left">새 회화까지 넣으면 만나는 낱말 / 학습 낱말</th><th>커버률</th><th>새 회화 편 수</th></tr></thead><tbody>{"".join(f'<tr><th><span class="dot {dict(L0="c0", L1="c2", L2="c3", L3="c5")[x["level"]]}"></span>{x["level"]}</th><td>{N(x["words"])}</td><td>{N(x["before"])}</td><td class="m">{meter(dict(L0="c0", L1="c2", L2="c3", L3="c5")[x["level"]], x["now"], x["words"])}</td><td>{x["pct"]}%</td><td>{x["new_eps"] or "문장 " + str(l0n) + "개"}</td></tr>' for x in COV)}</tbody></table></div>
 <p class="mut" style="margin-top:10px">그 구간의 학습 낱말 가운데 L0 문장, 그 레벨까지 남긴 옛 회화, 그 레벨까지의 새 회화에 한 번이라도 나온 낱말의 비율입니다. 문장을 확정한 편은 확정본으로, 나머지는 밑글로 셌습니다. 목표는 95%입니다. 아직 못 넣은 낱말에는 욕설 · 표준아랍어 꼴 · 뜻 모를 조각이 섞여 있어, 구간 낱말에 「제외」 표시를 한 뒤 남는 낱말을 보충 편으로 채웁니다.</p></section>
