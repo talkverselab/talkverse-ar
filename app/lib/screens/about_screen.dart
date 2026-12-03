@@ -29,30 +29,30 @@ class AboutScreen extends StatelessWidget {
       body: ListView(
         padding: EdgeInsets.fromLTRB(16, 12, 16, 24 + bottomInset(context)),
         children: [
-          _Lead(text: tr('이집트 영화·드라마 대사에서 자주 나오는 말은 아주 적습니다. 처음 68개 단어가 대사의 55%를 차지하고, 512개면 80%입니다. 그 뒤로는 단어를 아무리 더 외워도 들리는 비율이 조금씩만 오릅니다 — 이 급한 경사를 「절벽」이라 부르고, 절벽이 끝나는 자리마다 구간(L0A·L0B·L1~L3)을 나눕니다.')),
+          _Lead(text: tr('이집트 영화·드라마 대사에서 자주 나오는 말은 아주 적습니다. 처음 60개 단어가 대사의 56%를 차지하고, 420개면 81%입니다. 그 뒤로는 단어를 아무리 더 외워도 들리는 비율이 조금씩만 오릅니다 — 이 급한 경사를 「절벽」이라 부르고, 절벽이 꺾이는 자리마다 단계(L0~L4)를 나눕니다.')),
           const SizedBox(height: 18),
           _H(tr('1. 단어 기준')),
           _CliffTable(
             cliffs: kWordCliffs,
             cap: kWordCap,
-            capPct: kWordCapPct,
+            pcts: [...kWordCliffPcts, kWordCapPct],
             unit: tr('어'),
-            note: tr('사전 표제어 1개 = 단어 1개. 관사·접속사·전치사·대명 접미·부정 ـش 도 각각 1개로 셉니다. L3 는 2,000위에서 끊습니다(누적 91.7%).'),
+            note: tr('사전 표제어 1개 = 단어 1개. 관사·접속사·전치사·대명 접미·부정 ـش 도 각각 1개로 셉니다. L4 는 1,544위에서 끊습니다(누적 92.8%).'),
           ),
           const SizedBox(height: 18),
           _H(tr('2. 산출 방식')),
           _Para(tr('말뭉치 — 이집트 구어 영화·드라마의 대사 자막 108편(작품당 1판, 44만 어절). 어절을 관사·접미로 나누면 58만 토큰입니다.')),
           _Para(tr('빈도 — 각 단어의 등장 횟수 ÷ 전체 등장 횟수. 가중치 없음.')),
-          _Para(tr('구간 — 빈도순으로 누적해 55%·60%·70%·80%에 처음 닿는 순위가 L0A·L0B·L1·L2 의 끝. 80% 밖은 L3. 이 네 비율은 Talkverse 19개 언어 공통 기준입니다(2026-11-03).')),
+          _Para(tr('단계 — 빈도순 누적 곡선이 꺾이는 자리(60·278·420·692위)가 L0~L3 의 끝이고, 그 뒤 1,544위까지가 L4 입니다(2026-12-03).')),
           const SizedBox(height: 18),
           _H(tr('3. 앱에서 쓰는 곳')),
-          _Para(tr('절벽 단어 — L0A→L3 순서로 20어씩 한 단원. 「회화 단어 포함」을 누르면 이 앱의 회화에 나오는 단어가 「회화」 구간으로 뒤에 붙습니다.')),
+          _Para(tr('절벽 단어 — L0→L4 순서로 20어씩 한 단원. 욕설·사람 이름·표준아랍어 꼴처럼 가르치지 않는 낱말은 흐리게 「제외」로 남깁니다. 「회화 단어 포함」을 누르면 이 앱의 회화에 나오는 단어가 「회화」 구간으로 뒤에 붙습니다.')),
           _Para(tr('회화 — 문장의 낱말을 누르면 단어창이 열립니다. 길게 누르면 글자 돋보기입니다.')),
           const SizedBox(height: 24),
           const BrushDivider(),
           const SizedBox(height: 10),
           Center(
-            child: Text(tr('절벽 v2 · 단어 2026-11-03'),
+            child: Text(tr('절벽 v3 · 단어 2026-12-03'),
                 style: const TextStyle(color: AppColors.sumiLight, fontSize: 11, letterSpacing: 2)),
           ),
         ],
@@ -96,16 +96,15 @@ class _Para extends StatelessWidget {
       );
 }
 
-/// 구간표 — 5줄(R1~R5): 순위 범위 · 개수 · 누적 %. 막대는 구간 4칸 등폭(성과 데스크와 같은 방식) + R5.
+/// 단계표 — 5줄(L0~L4): 순위 범위 · 개수 · 누적 %. 막대는 단계 5칸 등폭.
 class _CliffTable extends StatelessWidget {
-  final List<int> cliffs; // R1~R4 끝 순위
-  final int cap; // R5 끝
-  final double capPct; // cap 위 누적 %
+  final List<int> cliffs; // L0~L3 끝 순위
+  final int cap; // L4 끝
+  final List<double> pcts; // L0~L4 끝의 누적 %
   final String unit;
   final String note;
-  const _CliffTable({required this.cliffs, required this.cap, required this.capPct, required this.unit, required this.note});
+  const _CliffTable({required this.cliffs, required this.cap, required this.pcts, required this.unit, required this.note});
 
-  static const _pct = [55, 60, 70, 80];
   static const _colors = [AppColors.beni, AppColors.beniLight, AppColors.kinDeep, AppColors.matcha, AppColors.muted];
 
   @override
@@ -114,10 +113,10 @@ class _CliffTable extends StatelessWidget {
     var prev = 0;
     for (var i = 0; i < 4; i++) {
       final end = cliffs[i];
-      rows.add((kCliffNames[i], '${prev + 1}-$end', '${end - prev}$unit', '${_pct[i]}%'));
+      rows.add((kCliffNames[i], '${prev + 1}-$end', '${end - prev}$unit', '${pcts[i]}%'));
       prev = end;
     }
-    rows.add((kCliffNames[4], '${prev + 1}-$cap', '${cap - prev}$unit', '$capPct%'));
+    rows.add((kCliffNames[4], '${prev + 1}-$cap', '${cap - prev}$unit', '${pcts[4]}%'));
     return Container(
       decoration: BoxDecoration(border: Border.all(color: AppColors.line), borderRadius: BorderRadius.circular(8)),
       child: Column(

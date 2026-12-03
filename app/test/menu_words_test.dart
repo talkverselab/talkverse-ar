@@ -54,7 +54,7 @@ void main() {
     testWidgets('앱 소개 · ${e.key}', (t) async {
       await show(t, e.value, const AboutScreen());
       expect(find.text('1. 단어 기준'), findsOneWidget);
-      expect(find.text('513-2000'), findsOneWidget);
+      expect(find.text('693-1544'), findsOneWidget);
     });
 
     testWidgets('프로필 · ${e.key}', (t) async {

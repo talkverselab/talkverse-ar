@@ -30,7 +30,8 @@ PREFIX = 'script/ar'
 
 def current():
     paths = sorted(glob.glob(str(DATA / 'dialogues/R[0-5]/*/*.json')) + glob.glob(str(DATA / 'grammar/lesson*.json'))
-                   + glob.glob(str(DATA / 'grammar/sense_course.json')) + glob.glob(str(DATA / 'sentences/*.json')))   # L0 자주 쓰는 문장도 서버 원고로(12-03)
+                   + glob.glob(str(DATA / 'grammar/sense_course.json')) + glob.glob(str(DATA / 'sentences/*.json'))   # L0 자주 쓰는 문장도 서버 원고로(12-03)
+                   + glob.glob(str(DATA / 'cliff/*.json')))   # 절벽 단어 표(12-03)
     out = {}
     for p in paths:
         b = Path(p).read_bytes()

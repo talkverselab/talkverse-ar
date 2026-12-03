@@ -72,6 +72,7 @@ flutter:
     - assets/data/dialogues/R3/life/
     - assets/data/dialogues/R4/love/
     - assets/data/dialogues/R5/friends/
+    - assets/data/cliff/
     - assets/data/freq/
     - assets/data/grammar/
     - assets/data/sentences/
