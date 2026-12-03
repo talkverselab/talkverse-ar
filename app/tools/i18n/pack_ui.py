@@ -18,6 +18,7 @@ PH = re.compile(r'\{\d+\}')
 
 
 def main():
+    EXTRA = json.loads((ROOT / 'data/i18n/extra.json').read_text(encoding='utf-8'))
     src = json.loads((ROOT / 'data/i18n/ui_src.json').read_text(encoding='utf-8'))
     S, T = set(src['s']), set(src['t'])
     out_dir = ROOT / 'assets/data/i18n'
@@ -28,6 +29,8 @@ def main():
         # 문장에도 자리표가 있다(trf 틀) — 원문과 다르면 뺀다
         s = {k: v for k, v in d.get('s', {}).items()
              if k in S and v and not HAN.search(v) and v != k and sorted(PH.findall(k)) == sorted(PH.findall(v))}
+        for k, m in EXTRA.items():   # 코드 식 안에 있어 뽑히지 않는 문구(data/i18n/extra.json)
+            if code in m: s[k] = m[code]
         badp = sum(1 for k, v in d.get('s', {}).items() if k in S and v and sorted(PH.findall(k)) != sorted(PH.findall(v)))
         t, bad = [], 0
         for k, v in d.get('t', {}).items():
