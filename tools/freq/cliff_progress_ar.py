@@ -14,7 +14,7 @@ SH = R + '/data/review/write/shadow_20261203'     # 새 회화: json/ = Claude �
 DRAFT = {lv: len(glob.glob(f'{SH}/json/{lv.lower()}_*.json')) for lv in ('L1', 'L2', 'L3')}
 FINAL = {lv: len(glob.glob(f'{SH}/final/{lv.lower()}_*.json')) for lv in ('L1', 'L2', 'L3')}
 COV = json.load(open(SH + '/coverage.json', encoding='utf-8')) if os.path.exists(SH + '/coverage.json') else []   # shadow_coverage_ar.py 를 먼저 돌린다
-REVIEWED = {'L1': 0, 'L2': 0, 'L3': 0}; INAPP = {'L1': 0, 'L2': 0, 'L3': 0}     # 새로 쓰는 회화 목표 편 수(전 언어 기준, NOTICES 12-02)
+REVIEWED = {'L1': 0, 'L2': 0, 'L3': 0}; INAPP = {'L1': 40, 'L2': 30, 'L3': 40}     # 새로 쓰는 회화 목표 편 수(전 언어 기준, NOTICES 12-02)
 N = lambda x: f'{x:,}'; E = html.escape
 
 def ends(f, start, targets):
@@ -156,6 +156,9 @@ ST = [
     ('마지막 빌드', '안드로이드 빌드 85(12월 3일 저녁 — 화면 언어 · 새 구간 표 · 달성률 탭과 배지 · 언어감각 영상 칸 · 부록). iOS 는 빌드 기계의 디스크 여유가 모자라 아직.'),
     ('사용자가 정할 것', '① 화면 문구 번역을 더 좋은 모델로 다시 볼지 ② 부록에 더 넣을 것 ③ 기준에 못 미친 음성 조각 39개를 기기 음성으로 돌릴지 ④ 새 회화 110편 리뷰.'),
 ]
+BUILD = ''   # 새 회화가 든 빌드: '빌드 n 끝(설치 주소)' — 비어 있으면 「아직」
+TOP2 = (f'<p style="font-weight:700;margin:6px 0 2px">회화: 다 씀 {sum(FINAL.values())}편(L1 40 · L2 30 · L3 40) — 앱 · 서버에 넣음</p>'
+        f'<p style="font-weight:700;margin:2px 0 10px">빌드: {BUILD or "아직(새 회화가 든 판을 만드는 중 — 지금 판은 빌드 85)"}</p>')
 STATUS = '<section><h2>앱 전체 진행 상황</h2><div class="tw"><table><tbody>' + ''.join(f'<tr><th style="text-align:left;white-space:nowrap">{E(k)}</th><td style="text-align:left">{E(v)}</td></tr>' for k, v in ST) + '</tbody></table></div></section>'
 
 css = open(H + '/cliff_progress.css', encoding='utf-8').read()
@@ -167,6 +170,7 @@ page = f'''<title>아랍어 절벽구간과 진행률</title>
 </style>
 <main>
 <header><h1>아랍어 절벽구간과 진행률</h1>
+{TOP2}
 <p class="mut">{now.year}년 {now.month}월 {now.day}일 {now:%H:%M} 기준입니다. 절벽구간을 다시 확정했습니다(12월 3일, 학습 범위 끝을 2,340위에서 1,544위로 줄임): 학습 범위는 1~{N(POP)}위이고 그 뒤는 학습범위 밖입니다. 다섯 단계는 L0 1~{N(e[1])}위 · L1 ~{N(e[2])} · L2 ~{N(e[3])} · L3 ~{N(e[4])} · L4 ~{N(e[5])}위이고, 낱말은 사전 표제어 단위입니다. 회화는 이집트 구어 {len(eps)}편입니다.</p></header>
 {STATUS}
 <section><h2>레벨의 뜻과 회화 목표</h2>
@@ -174,7 +178,7 @@ page = f'''<title>아랍어 절벽구간과 진행률</title>
 <p class="mut" style="margin-top:10px">옛 회화 {len(eps)}편은 장면(여행·생활·연애 등)을 먼저 정하고 쓴 것이라 대부분 L4에 두었습니다. 그중 쓸 만한 편만 L1~L3에 남겼습니다. 낱말의 90% 이상을 알고 그 레벨 밖 낱말이 4종류 이하이면서, 그 레벨 구간의 낱말을 L2는 3종류 이상, L3는 4종류 이상 쓰는 편입니다. L1~L3의 나머지는 절벽구간 낱말에 맞춰 새로 씁니다. 새 회화는 밑글 {sum(DRAFT.values())}편을 썼고, 그중 {sum(FINAL.values())}편은 바꿔 말하기 변형까지 검토해 문장을 확정했습니다. 목표 편 수(L1 40 · L2 30 · L3 40)는 기준일 뿐이라 조금 적거나 많아도 됩니다. L0 문장 {l0n}개는 앱에 들어갔고 음성은 기기 음성입니다. 아랍어는 방언판을 따로 두지 않아 북부 칸이 없습니다.</p></section>
 <section><h2>새 회화 리뷰 진행</h2>
 <div class="tw"><table><thead><tr><th>레벨</th><th>목표</th><th style="text-align:left">밑글을 쓴 편 / 목표</th><th>밑글을 확정한 편</th><th>사용자 리뷰를 마친 편</th><th>앱에 넣은 편</th></tr></thead><tbody>{"".join(f'<tr><th><span class="dot {c}"></span>{lv}</th><td>{GOAL[lv]}편</td><td class="m">{meter(c, DRAFT[lv], GOAL[lv])}</td><td>{FINAL[lv]}</td><td>{REVIEWED[lv]}</td><td>{INAPP[lv]}</td></tr>' for lv, c in (("L1", "c2"), ("L2", "c3"), ("L3", "c5")))}<tr><th><span class="dot c0"></span>L0</th><td>문장 {l0n}개</td><td class="m">{meter("c0", l0n, l0n)}</td><td>{l0n}문장</td><td class="tx">리뷰 없이 게시(사용자 12-02)</td><td>{l0n}문장</td></tr></tbody></table></div>
-<p class="mut" style="margin-top:10px">{"리뷰 페이지: " + " · ".join(f'<a href="{u}">{E(n)}</a>' for n, u in REVIEW) if REVIEW else f"리뷰 페이지 없음 — 초안 {sum(DRAFT.values())}편."} 새 회화는 밑글이 곧 본문입니다(12월 3일 밤 결정). 한 번 더 읽어 어색한 줄만 고쳐 {sum(FINAL.values())}편을 확정했습니다 — 1,280줄 가운데 51줄을 고쳤고, 먼저 확정한 6편만 바꿔쓰기 모델을 거쳤습니다. 원어민 검수는 아직 거치지 않았습니다. 이제 리뷰 페이지에 올립니다(편마다 판정 · 메모 칸). 앱 · 음성에는 아직 넣지 않았습니다. L0 「자주 쓰는 문장」은 사용자 지시로 리뷰 없이 앱에 넣었고, 학습자 이름은 알렉스(남) · 스텔라(여)입니다.</p></section>
+<p class="mut" style="margin-top:10px">{"리뷰 페이지: " + " · ".join(f'<a href="{u}">{E(n)}</a>' for n, u in REVIEW) if REVIEW else f"리뷰 페이지 없음 — 초안 {sum(DRAFT.values())}편."} 새 회화는 밑글이 곧 본문입니다(12월 3일 밤 결정). 한 번 더 읽어 어색한 줄만 고쳐 {sum(FINAL.values())}편을 확정했습니다 — 1,280줄 가운데 51줄을 고쳤고, 먼저 확정한 6편만 바꿔쓰기 모델을 거쳤습니다. 원어민 검수는 아직 거치지 않았습니다. 12월 3일 밤 앱 · 서버에 넣었습니다(회화 탭 1~3구역, 무료는 L1 앞 20편 · L2~L3 앞 5편씩). 녹음은 아직이라 기기 음성으로 나옵니다. L0 「자주 쓰는 문장」은 사용자 지시로 리뷰 없이 앱에 넣었고, 학습자 이름은 알렉스(남) · 스텔라(여)입니다.</p></section>
 <section><h2>새 회화까지 넣은 구간별 커버률</h2>
 <div class="tw"><table><thead><tr><th>구간</th><th>학습 낱말</th><th>새 회화 전에 만나던 낱말</th><th style="text-align:left">새 회화까지 넣으면 만나는 낱말 / 학습 낱말</th><th>커버률</th><th>새 회화 편 수</th></tr></thead><tbody>{"".join(f'<tr><th><span class="dot {dict(L0="c0", L1="c2", L2="c3", L3="c5")[x["level"]]}"></span>{x["level"]}</th><td>{N(x["words"])}</td><td>{N(x["before"])}</td><td class="m">{meter(dict(L0="c0", L1="c2", L2="c3", L3="c5")[x["level"]], x["now"], x["words"])}</td><td>{x["pct"]}%</td><td>{x["new_eps"] or "문장 " + str(l0n) + "개"}</td></tr>' for x in COV)}</tbody></table></div>
 <p class="mut" style="margin-top:10px">그 구간의 학습 낱말 가운데 L0 문장, 그 레벨까지 남긴 옛 회화, 그 레벨까지의 새 회화에 한 번이라도 나온 낱말의 비율입니다. 확정본으로 셌습니다. 목표는 95%입니다. 아직 못 넣은 낱말에는 욕설 · 표준아랍어 꼴 · 뜻 모를 조각이 섞여 있어, 구간 낱말에 「제외」 표시를 한 뒤 남는 낱말을 보충 편으로 채웁니다.</p></section>
