@@ -1,4 +1,5 @@
 #!/bin/zsh
+# ※ 12-03: 이 회차가 쓰던 규칙 rewrite_grok_ar.md 는 지웠다(회화 프롬프트를 섀도잉 꼴로 처음부터 새로 씀 — tools/prompts/shadow_rules_ar.md). 옛 회화 다시 쓰기는 더 하지 않는다.
 # 회화 Grok 재작성 회차(PC 크롬 9248, 빠른 모드). 방 하나에 N편 — 첫 메시지만 규칙 첨부, 이후 파일 이름 한 줄.
 #   zsh tools/grok_rewrite_run.sh <편id>...      결과 data/review/grok/out/<id>.md, 로그 data/review/grok/run.log
 cd "$(dirname "$0")/.."

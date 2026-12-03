@@ -5,6 +5,12 @@ _2026-11-08 전체 다시 씀, 2026-11-09 가격·통합 앱·스토어 문서 �
 
 - **출시국 43개국 — `~/talkverse/LAUNCH_COUNTRIES.md`**(사용자 12-02 확정, uk 12-03 전달). 첫 출시는 한국 1개국, 중국 본토 제외, 스토어 등록 때 이 43개국만, 인도는 현지 가격. **아랍어에 걸리는 점: 아랍어권 나라(이집트·사우디 등)는 출시국에 없다** — 가르치는 언어와 파는 나라는 별개. 스토어 설명문·등록 문서에 판매 나라를 적을 때는 이 목록대로(지금 `app/docs/STORE_PRODUCTS.md`·`app/docs/store/` 에는 판매 나라 목록이 없음 — 「이집트 구어」는 가르치는 말 설명이라 그대로).
 
+## 2026-12-03 회화 프롬프트를 섀도잉 꼴로 처음부터 새로 씀(전자책 세션 전달 — 사용자 지시: 섀도잉 학습서 한 권의 구성을 기준으로 대화 프롬프트를 새로, 기존 것은 지우고)
+- 지움: `tools/prompts/write_grok_ar.md`·`rewrite_grok_ar.md`(git 기록에 있음). 새로: **`tools/prompts/shadow_rules_ar.md`**(방 규칙 한 번) + **`tools/prompts/episodes_ar.tsv`**(새 회화 110편 상황 — L1 40 채팅 8줄 · L2 30 연애 위주 8~12줄 · L3 40 장면 12~16줄) + **`tools/prompts/ep/<id>.md`**(편마다 보내는 주문 몇 줄, `build_prompts_ar.py` 가 만듦).
+- 책에서 가져온 것은 구성뿐(본문은 옮기지 않음, 소장본): 한 편 = 한 상황(제목이 상황 한 줄) · 한 줄 한 호흡(따라 말하기) · 통째로 쓰는 표현 `key:`(L1 3·L2 4·L3 5개, 쓰임 풀이) · 받아쓰기 문장 `dict:` 둘 · 묶음 여섯(인사·만남/연애/친구/취미·관심/학교·직장/쇼핑·맛집). 술집 장면은 찻집·주스 가게로. 학습자 이름 `{name}`·나라 말하지 않음·여자판 `f |`·감정 열은 그대로.
+- 넣을 낱말: `~/corpus_work/ar_eg/.venv/bin/python tools/prompts/build_prompts_ar.py <작업폴더(dlg_lem.json)>` — 그 레벨 학습 낱말 중 L0 문장·남긴 옛 회화에 아직 안 나온 것(L1 158 · L2 168 · L3 375)을 편마다 고르게 나눔. **학습 범위·구간이 바뀌면 다시 돌린다**(지금은 끝 순위 48·67·331·524·919 기준).
+- **아직**: Grok 정지라 한 편도 안 씀. 편 id 는 `l1_01`~`l3_40`(옛 `r*_` 와 다름). `tools/grok_write_run.sh` 는 새 주문을 보내게 고쳤지만 **`tools/grok_write_to_json.py` 는 옛 답 형식(note 칸, r*_ 편 목록)** 그대로 — 첫 답을 받으면 새 형식(`key:`·`dict:`·`skip:`, 대사 5칸)에 맞춰 고친다.
+
 ## 2026-12-02 L0 「자주 쓰는 문장」 앱에 넣음(uk 전달, 사용자 「L0는 리뷰없이 바로 게시, 음성도 바로 반영」)
 - 원고 `data/review/l0/L0_ar_draft.txt`(아랍어 | 한글 독음 | 뜻, 200문장·20 × 10일, 남자가 말하는 판) + `L0_ar_f.txt`(여자가 말할 때 달라지는 16문장). Claude 글, 스스로 한 번 훑어 고침 — **원어민·Gemini·Grok 검수는 안 받음**.
 - 만들기: `~/corpus_work/ar_eg/.venv/bin/python tools/freq/l0_coverage_ar.py` → 앱 자산 `app/assets/data/sentences/ar_l0_sentences.json` + `data/review/l0/L0_ar_draft.json`(레마 포함). L0 낱말 82개 중 82개가 문장에 나옴(100%).

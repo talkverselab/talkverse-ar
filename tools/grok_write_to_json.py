@@ -11,7 +11,8 @@ SRC = ROOT / 'data/review/grok/write'
 OUT = ROOT / 'data/review/write/grok_20261118'
 EMO = set('neutral polite stiff cheerful amused teasing excited surprised shout tsukkomi annoyed sad worried flustered shy gentle'.split())
 KIND = {'short': 'short', 'long': 'long', 'chat': 'chat'}
-DOC = (ROOT / 'tools/prompts/write_grok_ar.md').read_text(encoding='utf-8')
+_OLD = ROOT / 'tools/prompts/write_grok_ar.md'   # 옛 프롬프트(12-03 지움, git 기록에 있음) — 옛 r*_ 편 목록을 여기서 읽었다
+DOC = _OLD.read_text(encoding='utf-8') if _OLD.exists() else ''
 SPEC = {l.split(' | ')[0]: [x.strip() for x in l.split(' | ')] for l in DOC.splitlines() if re.match(r'^r[0-5]_\w+ \| ', l)}
 ISL = {'서바이벌': 'survival', '친구': 'friends', '사랑': 'love', '생활': 'life', '여행': 'travel', '문화': 'culture', '일': 'work', '학업': 'study'}
 
