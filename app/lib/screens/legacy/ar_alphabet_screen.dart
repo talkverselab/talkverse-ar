@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import '../../core/tr_text.dart';
 
 import 'ar_alphabet_data.dart';
 import 'legacy_shim.dart';
@@ -165,7 +166,7 @@ class _ArAlphabetScreenState extends State<ArAlphabetScreen> {
           IconButton(
             icon: const Icon(Icons.volume_up_rounded),
             color: LegacyColors.brandAr,
-            tooltip: '발음 듣기',
+            tooltip: UiLang.tr('발음 듣기'),
             onPressed: () => _speak(_letter.letter),
           ),
         ],

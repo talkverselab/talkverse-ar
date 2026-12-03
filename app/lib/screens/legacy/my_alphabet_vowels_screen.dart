@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import '../../core/tr_text.dart';
 
 import 'my_alphabet_data.dart';
 import 'legacy_shim.dart';
@@ -324,7 +325,7 @@ class _MyAlphabetVowelsScreenState extends State<MyAlphabetVowelsScreen>
           IconButton(
             icon: const Icon(Icons.volume_up_rounded),
             color: color,
-            tooltip: '발음 듣기',
+            tooltip: UiLang.tr('발음 듣기'),
             onPressed: onPlay,
           ),
         ],

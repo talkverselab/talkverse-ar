@@ -12,6 +12,7 @@ import 'data/db/seed_loader.dart';
 import 'data/entitlement.dart';
 import 'data/purchase.dart';
 import 'screens/main_screen.dart';
+import 'screens/ui_lang_select_screen.dart';
 import 'screens/sync_screen.dart';
 import 'services/achievement_service.dart';
 import 'services/content_sync.dart';
@@ -40,7 +41,6 @@ Future<void> embedInit({bool standalone = false}) async {
   appDb = AppDatabase();
   await SeedLoader(appDb).seedIfNeeded();
   await KoReadingPrefs.load();
-  await AppLangPrefs.load();
   await LearnerPrefs.load();
   await AchievementService.instance.load();
   Usage.init().ignore(); // 화면 열람 기록(환불 규정의 열람률) — 실패해도 앱에는 영향 없음
@@ -56,6 +56,7 @@ Future<void> embedInit({bool standalone = false}) async {
   try {
     await ScriptSync.instance.refresh().timeout(ScriptSync.startupWait);
   } catch (_) {}
+  await UiLang.init(); // 화면 언어(설명 언어) — 번역 묶음은 서버 원고로도 받으므로 원고 확인 뒤에 읽는다
   // 그림(장면 컷·단어 그림) 기기 내려받기: 버전이 다르면 로딩 화면에서 받고 시작(사용자 지시 2026-11-04)
   final v = WidgetsBinding.instance.platformDispatcher.views.first;
   final wide = v.physicalSize.shortestSide / v.devicePixelRatio >= 600;
@@ -76,11 +77,11 @@ class ArabicUniverseApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // 표시 언어가 바뀌면 key 가 바뀌어 앱 전체가 새로 그려진다 (홈으로 돌아감).
-    return ValueListenableBuilder<AppLang>(
-      valueListenable: AppLangPrefs.lang,
-      builder: (context, lang, _) => MaterialApp(
-        key: ValueKey(lang),
+    // 화면 언어를 고르면 key 가 바뀌어 앱 전체가 새로 그려진다 (홈으로 돌아감).
+    return ValueListenableBuilder<int>(
+      valueListenable: UiLang.epoch,
+      builder: (context, epoch, _) => MaterialApp(
+        key: ValueKey('app-$epoch'),
         title: tr('아랍어유니버스'),
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light(),
@@ -95,7 +96,12 @@ class ArabicUniverseApp extends StatelessWidget {
             child: child ?? const SizedBox.shrink(),
           );
         },
-        home: syncFirst ? const SyncScreen(next: MainScreen()) : const MainScreen(),
+        // 처음 열면 화면 언어부터 고른다(43개국 출시, 2026-12-03) — 고르면 위 key 가 바뀌어 홈으로 넘어간다.
+        home: !UiLang.chosen
+            ? UiLangSelectScreen(onDone: () {})
+            : syncFirst
+                ? const SyncScreen(next: MainScreen())
+                : const MainScreen(),
       ),
     );
   }

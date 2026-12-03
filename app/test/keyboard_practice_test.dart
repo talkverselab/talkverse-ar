@@ -1,7 +1,8 @@
 import 'dart:io';
 
 import 'package:arabic_universe/screens/keyboard_practice_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'package:arabic_universe/core/tr_text.dart' show Text;
 import 'package:flutter/services.dart' show MethodChannel, rootBundle;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

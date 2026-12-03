@@ -76,6 +76,7 @@ flutter:
     - assets/data/cliff/
     - assets/data/freq/
     - assets/data/grammar/
+    - assets/data/i18n/
     - assets/data/sentences/
     - assets/data/vocab/
     - assets/images/ipa/
