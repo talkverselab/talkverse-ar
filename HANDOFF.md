@@ -274,3 +274,12 @@ _2026-11-08 전체 다시 씀, 2026-11-09 가격·통합 앱·스토어 문서 �
 - 사용자 알림(Push)은 보내지 않는다(uk 전달) — 진행률 아티팩트 맨 위 두 줄(`TOP2`·`BUILD`)과 두 tsv 로 알림.
 - **12-03 22시 iOS(사용자 「IOS빌드해」)**: TestFlight 2611… → **2612032211** 업로드 끝(새 회화 110편, 안드로이드 89 와 같은 앱 코드). 번들 ID `com.talkverse.arabicUniverse`, `bash app/tools/ios_release.sh`. 세션 셸이 `LC_ALL=C` 면 CocoaPods 가 인코딩 오류로 죽음 → `export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8` 뒤 실행.
 - **12-03 22시 묶음 수정**: `pubspec.yaml` 에 회화 폴더가 7곳만 있어 빌드 89·iOS 2612032211 에는 175편 중 56편만 묶였음(나머지는 서버에서 받음) → 폴더 34곳 추가(dd4b2a4), `test/dialogue_bundle_test.dart` 로 막음. **안드로이드 90 · iOS TestFlight 2612032214 에 175편 전부**. 새 주제 폴더를 만들면 pubspec 에 등록할 것.
+
+## 2026-12-03 밤(3) — uk 화면 문구 번역표 반영 · 뜻풀이 번역 중간에 멈춤(사용자, uk 전달 「지금 에이전트만 마무리하고 추가 작업은 중지.... 토큰 없음」)
+- **다시 시작은 사용자가 말할 때.** 그 전에는 하위 에이전트·번역 묶음·빌드를 시작하지 않는다.
+- 번역표(NOTICES 12-04): 반영 끝. 도구 `app/tools/i18n/apply_menu.py` → `pack_ui.py` → `script_publish.py --publish`(서버 rev 9 까지 올림). `MENU_DONE.tsv` 에 적음. 표가 또 바뀌면 같은 차례로. 공용에서 뺀 키는 apply_menu 가 되돌리지 않으므로 손으로 되돌려야 한다(`removed_shared.json`).
+- 뜻풀이 번역: 원문 5,798줄(새 회화 포함). **en·ja 끝**, **zh-Hant 2,000줄**(남음 3,798), 나머지 18개 언어는 시작 전.
+- **서버에 안 올린 것**: 올라가 있는 것은 en 전부 + ja 앞 2,000줄까지. ja 나머지와 zh-Hant 는 저장소에만 있다 → `cd app && python3 tools/i18n/pack_content.py --upload`.
+- 이어 하는 법: `python3 tools/i18n/content_jobs.py split <코드>` → Sonnet 하위 에이전트(지침 `data/i18n/TRANSLATE_CONTENT_BRIEF.md`, 한 에이전트 5묶음=2,000줄, 동시에 2개) → `merge <코드>`. `content_chunks/` 는 커밋하지 않음(다시 split 하면 빠진 것만 나온다). 중국어 번체 인물 이름은 라틴 표기(Alex·Nour·Karim…), 기존 `content_tr/zh-Hant` 에 맞출 것.
+- 뜻풀이가 다 끝난 뒤: 서버 올리기 → 빌드(안드로이드·iOS) → Zealot → `~/talkverse/TR_DONE.tsv` 에 `ar<TAB>빌드<TAB>commit<TAB>시각` → uk 에 한 줄.
+- 번역 담당이 짚은 원문 확인거리: 욕설·성적 낱말이 절벽 단어 뜻풀이에 남아 있음(ja 묶음 1097·1118·1186·1285 근처), 「한국인 학습자(남)」·「M(약자)」·「이름의 일부」 같은 어색한 낱말 뜻, 회화 몇 줄은 한국어와 아랍어가 다름(예: 「내가 켜지 말라고 했던 사람이야」).
