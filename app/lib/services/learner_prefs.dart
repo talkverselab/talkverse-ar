@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import '../core/prefs.dart';
+import '../core/ui_lang.dart';
 
 /// 학습자 프로필(「나」) — 2026-11-02 사용자 지시 "성별이 정해지면 나가 나오는 거니까".
 /// 회화의 화자 A = 학습자. 성별 → A 의 목소리(나중엔 장면 그림의 A 도), 이름 → `{name}` 자리.
@@ -40,7 +41,11 @@ class LearnerPrefs {
   static bool get isFemale => gender.value == 'female';
 
   /// 기본 학습자 이름 — 아랍어 본문에는 아랍 글자, 한국어 뜻에는 한글.
-  static String defaultName({bool ko = false}) => isFemale ? (ko ? '스텔라' : 'ستيلا') : (ko ? '알렉스' : 'أليكس');
+  static String defaultName({bool ko = false}) {
+    // 뜻풀이가 번역돼 나오는 화면 언어에서는 한글 이름을 쓰지 않는다
+    if (ko && UiLang.code != 'ko') return isFemale ? 'Stella' : 'Alex';
+    return isFemale ? (ko ? '스텔라' : 'ستيلا') : (ko ? '알렉스' : 'أليكس');
+  }
 
   /// 화자 코드 → 목소리 성별. A = 학습자(프로필), C = 남성 조연, 그 밖(B·D) = 여성.
   static String voiceGender(String speaker) => speaker == 'A' ? gender.value : (speaker == 'C' ? 'male' : 'female');
