@@ -11,24 +11,24 @@
   "level": "L1",
   "words": 216,
   "before": 93,
-  "now": 193,
-  "pct": 89.4,
+  "now": 192,
+  "pct": 88.9,
   "new_eps": 40
  },
  {
   "level": "L2",
   "words": 142,
   "before": 26,
-  "now": 126,
-  "pct": 88.7,
+  "now": 124,
+  "pct": 87.3,
   "new_eps": 30
  },
  {
   "level": "L3",
   "words": 272,
   "before": 19,
-  "now": 204,
-  "pct": 75.0,
+  "now": 198,
+  "pct": 72.8,
   "new_eps": 40
  }
 ]
