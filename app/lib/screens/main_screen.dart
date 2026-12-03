@@ -10,6 +10,7 @@ import 'curriculum_screen.dart';
 import 'sense_course_screen.dart';
 import 'custom_script_screen.dart';
 import 'about_screen.dart';
+import 'appendix_screen.dart';
 import 'l0_course_screen.dart';
 import 'letter_chart_screen.dart';
 import 'legacy/ar_alphabet_screen.dart';
@@ -389,10 +390,13 @@ class _MenuSections extends StatelessWidget {
   Widget build(BuildContext context) {
     final sections = <(String, List<_MenuItem>)>[
       (tr('정규과정'), [
-        _MenuItem(label: tr('L0 자주 쓰는 문장'), sub: tr('하루 20문장 · 누적 복습'), badge: 'L0', color: AppColors.beni, // 사용자 12-02, 무료
-          builder: (_) => const L0CourseScreen()),
+        // 차례 = 언어감각 → L0 문장 → 절벽 단어(베트남어앱과 같게, 2026-12-03)
         _MenuItem(label: tr('언어감각 익히기'), sub: 'حس اللغة', badge: 'L', color: AppColors.ai, // 일본어앱 정규과정 꼴(2026-11-22, Claude 원고)
           builder: (_) => const SenseCourseScreen()),
+        _MenuItem(label: tr('L0 자주 쓰는 문장'), sub: tr('하루 20문장 · 누적 복습'), badge: 'L0', color: AppColors.beni, // 사용자 12-02, 무료
+          builder: (_) => const L0CourseScreen()),
+        _MenuItem(label: tr('절벽 단어 L0A~L3'), sub: tr('빈도 2,000 · 20어 단원'), badge: 'F', color: AppColors.lusa,
+          builder: (_) => const WordFreqScreen()),
       ]),
       (tr('기초'), [
         _MenuItem(label: tr('글자와 발음'), sub: tr('28자 · 소리 · 입 모양'), badge: 'أ', color: AppColors.beniDeep,
@@ -419,8 +423,6 @@ class _MenuSections extends StatelessWidget {
           builder: (_) => const SentenceFlashcardScreen()),
       ]),
       (tr('단어'), [
-        _MenuItem(label: tr('절벽 단어 L0A~L3'), sub: tr('빈도 2,000 · 20어 단원'), badge: 'F', color: AppColors.lusa,
-          builder: (_) => const WordFreqScreen()),
         _MenuItem(label: tr('주제별 단어'), sub: 'مفردات', badge: 'W', color: AppColors.oliva,
           builder: (_) => const TopicVocabScreen()),
         _MenuItem(label: tr('표현'), sub: 'تعبيرات', badge: 'E', color: AppColors.rojoLight,
@@ -433,6 +435,11 @@ class _MenuSections extends StatelessWidget {
       (tr('참고'), [
         _MenuItem(label: tr('청크 검색'), sub: 'بحث', badge: '🔍', color: AppColors.gualdaDeep,
           builder: (_) => const ChunkSearchScreen()),
+      ]),
+      // 부록 — 정규과정 밖의 자료(배우기 맨 아래, 2026-12-03). 지금은 키보드 연습 하나
+      (tr('부록'), [
+        _MenuItem(label: tr('부록'), sub: tr('키보드 연습'), badge: '⌨', color: AppColors.tintaLight,
+          builder: (_) => const AppendixScreen()),
       ]),
     ];
     return Column(
@@ -465,6 +472,10 @@ class _MenuSections extends StatelessWidget {
     );
   }
 }
+
+/// 시험용 — 배우기 메뉴만 따로 띄운다(묶음·항목 차례 확인).
+@visibleForTesting
+Widget homeMenuForTest() => const _MenuSections();
 
 class _MenuItem {
   final String label;

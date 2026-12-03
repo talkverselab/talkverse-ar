@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import '../data/entitlement.dart';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'package:video_player/video_player.dart';
 import '../services/script_sync.dart';
 import '../services/usage.dart';
 
@@ -15,7 +17,7 @@ import '../services/tts_service.dart';
 
 /// 언어감각 익히기 — 일본어앱 `sense_course_screen.dart`(빌드 96~112) 꼴, 헝가리어앱 판을 옮김(2026-11-22). L1~L10, 급마다 외울 대화 1회 + 참고.
 /// 문장 칸: ar = 이집트 아랍어(`{낱말|번호}` = 익힐 꼴이 든 낱말, 오른쪽에서 왼쪽), rd = 한글 독음(독음 토글), ko = 한국어.
-/// 원고 = `tools/sense_course_ar.py`(Claude 글, 사용자 지시 11-22 「언어감각 10급은 클로드로만」). 영상은 아직 없어 영상 칸·플러그인은 넣지 않음.
+/// 원고 = `tools/sense_course_ar.py`(Claude 글, 사용자 지시 11-22 「언어감각 10급은 클로드로만」). 영상은 서버의 정해진 자리에 올리면 외울 대화 위에 나온다(없으면 칸이 없다, 2026-12-03).
 /// 회차 = 문법 짧은 설명(points.tip) → 감 익히는 문장(points.sentences). 데이터 `assets/data/grammar/sense_course.json`.
 /// 내용은 간단하게 시작해 차차 늘린다 — 회차를 늘리려면 JSON 에 lessons 만 더하면 된다.
 const _kDoneKey = 'sense_course_done';
@@ -43,8 +45,17 @@ class SenseCourse {
     return out;
   }
 
-  /// 화면 급 이름 S1~S10(S = 세션, VI_STANDARD §2). 내부 id·열람 기록·영상 주소는 `L1`~`L10` 그대로.
-  static String label(Object? id) => '$id'.replaceFirst(RegExp(r'^L(?=\d+$)'), 'S');
+  /// 화면 급 이름 S1, S2 …(S = 세션, VI_STANDARD §2) = 원고에 놓인 차례(1부터). id 에서 만들지 않는다 —
+  /// 서버 원고에 세션이 늘거나 차례가 바뀌어도 번호가 차례대로 붙는다. 내부 id·열람 기록·영상 주소는 원고의 id 그대로.
+  static int pos(List<(Map<String, dynamic>, Map<String, dynamic>)> all, Map<String, dynamic> lv) {
+    final ids = <Object?>[];
+    for (final e in all) {
+      if (!ids.contains(e.$1['id'])) ids.add(e.$1['id']);
+    }
+    return ids.indexOf(lv['id']) + 1;
+  }
+
+  static String label(int pos) => 'S$pos';
 
   static Future<Set<String>> done() async => ((await Prefs.getInstance()).getStringList(_kDoneKey) ?? const []).toSet();
 
@@ -123,7 +134,7 @@ class _SenseCourseScreenState extends State<SenseCourseScreen> {
       final open = Access.open(Access.senseLevelFree(lvNo));
       children.add(Padding(
         padding: const EdgeInsets.fromLTRB(2, 18, 2, 8),
-        child: Text('${SenseCourse.label(lv['id'])}  ${lv['title']}',
+        child: Text('${SenseCourse.label(lvNo)}  ${lv['title']}',
             style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.sumi)),
       ));
       var n = 1;
@@ -264,7 +275,7 @@ class _SenseLessonScreenState extends State<SenseLessonScreen> {
     return Scaffold(
       backgroundColor: AppColors.washi,
       appBar: AppBar(
-        title: Text('${SenseCourse.label(lv['id'])} · ${isRef ? tr('참고') : trf('{0}회', [n])}  ${ls['title']}', overflow: TextOverflow.ellipsis),
+        title: Text('${SenseCourse.label(SenseCourse.pos(all, lv))} · ${isRef ? tr('참고') : trf('{0}회', [n])}  ${ls['title']}', overflow: TextOverflow.ellipsis),
         actions: const [KoReadingToggleAction()],
       ),
       body: ListView(
@@ -376,7 +387,11 @@ class _Memorize extends StatelessWidget {
     final sentences = (lesson['sentences'] as List).cast<Map<String, dynamic>>();
     const arStyle = TextStyle(fontSize: 21, fontWeight: FontWeight.w800, color: AppColors.sumi, height: 1.45);
     const koStyle = TextStyle(fontSize: 14, color: AppColors.sumi, height: 1.45);
+    final video = (lesson['video'] as String?) ?? '';
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      // 영상 자리 = 원고의 video(서버 파일 이름 「sense_L3」 또는 전체 주소)가 먼저, 없으면 회차 id 에서(sense_L<급>.mp4).
+      // 서버에 올리기만 하면 보이고, 없으면 칸째 없다(빈 자리·안내 글자 없음).
+      SenseLessonVideo(key: ValueKey('sense-video-${lesson['id']}-$video'), lessonId: '${lesson['id'] ?? ''}', video: video),
       Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(color: AppColors.washiDeep, borderRadius: BorderRadius.circular(10)),
@@ -423,5 +438,118 @@ class _Memorize extends StatelessWidget {
           ),
       ],
     ]);
+  }
+}
+
+/// 회차 영상 — 서버의 정해진 자리(`…/art/video/ar/sense_L<n>.mp4`)에 있으면 외울 대화 위에 보여 준다(앱에 넣지 않는다).
+/// 서버에 없거나, 물어보지 못했거나, 틀지 못하면 아무것도 그리지 않는다 — 빈 칸·오류 글자·돌아가는 표시를 남기지 않는다.
+class SenseLessonVideo extends StatefulWidget {
+  final String lessonId; // 'L3-talk'
+  final String video; // 원고의 video — 서버 파일 이름 또는 전체 주소(비면 id 에서)
+  const SenseLessonVideo({super.key, required this.lessonId, this.video = ''});
+
+  static const root = 'https://auth.talkverse.uk/art/video/ar/';
+
+  /// 영상이 있을 자리. 외울 대화 회차(`L<n>-talk`)가 아니고 원고에 video 도 없으면 null.
+  static String? urlFor(String lessonId, [String video = '']) {
+    if (video.startsWith('http')) return video;
+    if (video.isNotEmpty) return '$root${video.endsWith('.mp4') ? video : '$video.mp4'}';
+    final m = RegExp(r'^L(\d+)-talk$').firstMatch(lessonId);
+    return m == null ? null : '${root}sense_L${m.group(1)}.mp4';
+  }
+
+  /// 틀 주소 = 자리 주소 + 파일 지문. 지문은 서버가 HEAD 답에 주는 `etag`(없으면 `content-length`)의 글자·숫자 앞 12자.
+  /// 서버가 영상을 1년 캐시로 내려 주므로, 영상을 바꿔 올리면 지문이 달라져 주소가 바뀌고 옛 영상이 캐시에서 나오지 않는다.
+  static String playUrl(String url, Map<String, String> headers) {
+    final tag = (headers['etag'] ?? headers['content-length'] ?? '').replaceAll(RegExp(r'[^A-Za-z0-9]'), '');
+    return tag.isEmpty ? url : '$url?v=${tag.length > 12 ? tag.substring(0, 12) : tag}';
+  }
+
+  /// 서버에 그 파일이 있는지 묻는다(HEAD). 있으면(200) 답 머리글, 없으면 null. 물을 때는 분 단위 시각을 붙여 캐시된 답을 피한다.
+  static Future<Map<String, String>?> _head(String url) async {
+    final r = await http.head(Uri.parse('$url?t=${DateTime.now().millisecondsSinceEpoch ~/ 60000}')).timeout(const Duration(seconds: 6));
+    return r.statusCode == 200 ? r.headers : null;
+  }
+
+  /// 시험용 — 서버에 묻는 일을 바꿔 끼운다.
+  @visibleForTesting
+  static Future<Map<String, String>?> Function(String url) probe = _head;
+
+  @override
+  State<SenseLessonVideo> createState() => _SenseLessonVideoState();
+}
+
+class _SenseLessonVideoState extends State<SenseLessonVideo> {
+  VideoPlayerController? _c;
+
+  @override
+  void initState() {
+    super.initState();
+    final base = SenseLessonVideo.urlFor(widget.lessonId, widget.video);
+    if (base != null) _find(base);
+  }
+
+  Future<void> _find(String base) async {
+    try {
+      final h = await SenseLessonVideo.probe(base);
+      if (h == null || !mounted) return;
+      final c = VideoPlayerController.networkUrl(Uri.parse(SenseLessonVideo.playUrl(base, h)));
+      try {
+        await c.initialize();
+      } catch (e) {
+        debugPrint('SenseLessonVideo: $e');
+        c.dispose();
+        return;
+      }
+      if (!mounted) {
+        c.dispose();
+        return;
+      }
+      c.addListener(_tick);
+      setState(() => _c = c);
+    } catch (_) {
+      // 서버에 묻지 못했다(오프라인·시간 초과) — 칸 없이 둔다
+    }
+  }
+
+  void _tick() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _c?.removeListener(_tick);
+    _c?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = _c;
+    // 틀 준비가 끝난 뒤에만 칸을 그린다 — 그 전과 실패했을 때는 자리도 차지하지 않는다.
+    if (c == null || !c.value.isInitialized || c.value.hasError) return const SizedBox.shrink();
+    final v = c.value;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: AspectRatio(
+        aspectRatio: v.aspectRatio,
+        child: GestureDetector(
+          onTap: () {
+            if (v.position >= v.duration) c.seekTo(Duration.zero);
+            v.isPlaying ? c.pause() : c.play();
+          },
+          child: Container(
+            key: const ValueKey('memorize-video'),
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(color: AppColors.washiDeep, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.line)),
+            child: Stack(fit: StackFit.expand, children: [
+              VideoPlayer(c),
+              if (!v.isPlaying) const Center(child: Icon(Icons.play_circle_fill, size: 64, color: Colors.white70)),
+              Align(alignment: Alignment.bottomCenter, child: VideoProgressIndicator(c, allowScrubbing: true)),
+            ]),
+          ),
+        ),
+      ),
+    );
   }
 }
