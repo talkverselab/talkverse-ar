@@ -3,6 +3,8 @@
 _2026-11-08 전체 다시 씀, 2026-11-09 가격·통합 앱·스토어 문서 반영(세션 종료). 앱 규칙 SSOT 는 `app/CLAUDE.md`, 회화 규칙은 `app/docs/DIALOGUE_RULES_ar.md`, 인물은 `CHARACTERS.md`._
 
 
+- **출시국 43개국 — `~/talkverse/LAUNCH_COUNTRIES.md`**(사용자 12-02 확정, uk 12-03 전달). 첫 출시는 한국 1개국, 중국 본토 제외, 스토어 등록 때 이 43개국만, 인도는 현지 가격. **아랍어에 걸리는 점: 아랍어권 나라(이집트·사우디 등)는 출시국에 없다** — 가르치는 언어와 파는 나라는 별개. 스토어 설명문·등록 문서에 판매 나라를 적을 때는 이 목록대로(지금 `app/docs/STORE_PRODUCTS.md`·`app/docs/store/` 에는 판매 나라 목록이 없음 — 「이집트 구어」는 가르치는 말 설명이라 그대로).
+
 ## 2026-12-02 L0 「자주 쓰는 문장」 앱에 넣음(uk 전달, 사용자 「L0는 리뷰없이 바로 게시, 음성도 바로 반영」)
 - 원고 `data/review/l0/L0_ar_draft.txt`(아랍어 | 한글 독음 | 뜻, 200문장·20 × 10일, 남자가 말하는 판) + `L0_ar_f.txt`(여자가 말할 때 달라지는 16문장). Claude 글, 스스로 한 번 훑어 고침 — **원어민·Gemini·Grok 검수는 안 받음**.
 - 만들기: `~/corpus_work/ar_eg/.venv/bin/python tools/freq/l0_coverage_ar.py` → 앱 자산 `app/assets/data/sentences/ar_l0_sentences.json` + `data/review/l0/L0_ar_draft.json`(레마 포함). L0 낱말 82개 중 82개가 문장에 나옴(100%).
