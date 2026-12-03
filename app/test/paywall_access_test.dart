@@ -35,6 +35,14 @@ void main() {
     expect(Access.open(Access.stageFree('2')), isFalse);
     expect(Access.open(Access.dialogueFree(r0)), isTrue);
     expect(Access.open(Access.dialogueFree(r3)), isFalse);
+    // 새 회화(12-03): L1 절반 · L2~L3 다섯 편씩 무료
+    Dialogue ep(String id) => Dialogue.fromJson({'id': id, 'region': 'R${id[1]}'});
+    expect(Access.dialogueFree(ep('l1_20')), isTrue);
+    expect(Access.dialogueFree(ep('l1_21')), isFalse);
+    expect(Access.dialogueFree(ep('l2_05')), isTrue);
+    expect(Access.dialogueFree(ep('l2_06')), isFalse);
+    expect(Access.dialogueFree(ep('l3_05')), isTrue);
+    expect(Access.dialogueFree(ep('l3_40')), isFalse);
     expect(Access.open(Access.grammarStepFree(2)), isTrue);
     expect(Access.open(Access.grammarStepFree(3)), isFalse);
     expect(Access.open(Access.senseLevelFree(5)), isTrue);

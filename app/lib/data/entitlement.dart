@@ -49,8 +49,14 @@ class Access {
     return key == '1';
   }
 
-  /// 회화 편 — 무료 단계에 든 편, 어느 단계에도 없으면 R0·R1.
+  /// 새 회화(id `l<레벨>_<번호>`, 2026-12-03)의 무료 범위 — PAYWALL_SPEC §2: L1 절반 · L2~L4 다섯 편씩(앞 번호부터).
+  static const kFreeNewL1 = 20, kFreeNewRest = 5;
+  static final _newEp = RegExp(r'^l([1-4])_(\d+)$');
+
+  /// 회화 편 — 새 회화는 위 범위, 옛 회화는 무료 단계에 든 편(어느 단계에도 없으면 R0·R1).
   static bool dialogueFree(Dialogue d) {
+    final n = _newEp.firstMatch(d.id);
+    if (n != null) return int.parse(n.group(2)!) <= (n.group(1) == '1' ? kFreeNewL1 : kFreeNewRest);
     final p = _plan;
     if (p != null) {
       var inAny = false;
