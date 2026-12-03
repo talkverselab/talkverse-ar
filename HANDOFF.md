@@ -1,9 +1,22 @@
 # HANDOFF — talkverse-ar (아랍어유니버스)
 
-_2026-11-08 전체 다시 씀, 2026-11-09 가격·통합 앱·스토어 문서 반영(세션 종료). 앱 규칙 SSOT 는 `app/CLAUDE.md`, 회화 규칙은 `app/docs/DIALOGUE_RULES_ar.md`, 인물은 `CHARACTERS.md`._
+_2026-11-08 전체 다시 씀, 2026-11-09 가격·통합 앱·스토어 문서 반영(세션 종료). 앱 운영 사실은 아래 「운영 사실」 절(옛 `app/CLAUDE.md` 는 2026-12-03 사용자 지시로 지움), 회화 규칙은 `app/docs/DIALOGUE_RULES_ar.md`, 인물은 `CHARACTERS.md`._
 
 
 - **출시국 43개국 — `~/talkverse/LAUNCH_COUNTRIES.md`**(사용자 12-02 확정, uk 12-03 전달). 첫 출시는 한국 1개국, 중국 본토 제외, 스토어 등록 때 이 43개국만, 인도는 현지 가격. **아랍어에 걸리는 점: 아랍어권 나라(이집트·사우디 등)는 출시국에 없다** — 가르치는 언어와 파는 나라는 별개. 스토어 설명문·등록 문서에 판매 나라를 적을 때는 이 목록대로(지금 `app/docs/STORE_PRODUCTS.md`·`app/docs/store/` 에는 판매 나라 목록이 없음 — 「이집트 구어」는 가르치는 말 설명이라 그대로).
+
+
+## 운영 사실(옛 app/CLAUDE.md 에서 지금도 맞는 것만 옮김, 2026-12-03)
+
+- **서명 키를 새로 만들지 않는다.** 폰에 깔린 앱과 같은 키로만 덮어 설치된다(키가 바뀌면 앱을 지우고 다시 깔아야 해서 학습 기록이 사라짐). 쓰는 키 = `app/android/key.properties` + `app/android/app/signing-key.jks`(둘 다 커밋 금지, .gitignore), SHA-1 `9C:C4:BC:93:26:38:BE:43:A3:98:2D:F2:0B:71:C4:75:02:88:47:6B`. **맥미니의 `~/.android/debug.keystore` 는 다른 키**이니 그것으로 덮어쓰지 않는다. 키 원본은 Doppler `keys/prd` 의 `SIGNKEY_*`(경로표 `SIGNKEY_INDEX`), CI 는 저장소 시크릿 `ANDROID_DEBUG_KEYSTORE_BASE64` 를 복원해 서명한다. CI 의 `Restore signing key` 단계와 `build.gradle.kts` 의 release 서명 설정을 되돌리지 않는다.
+- 설치가 `INSTALL_FAILED_UPDATE_INCOMPATIBLE` 로 실패하면 앱을 지우지 말고 서명부터 확인: `apksigner verify --print-certs <apk> | grep SHA-1`.
+- **빌드·올리기**: `cd app && flutter build apk --release --build-number=<N>` → `bash tools/zealot_push.sh "변경 한 줄"`(서명이 다르면 올리지 않음). N 은 CI 실행 번호와 직전 Zealot 빌드보다 커야 덮어 설치된다(12-03 현재 59 까지 씀). **Zealot 앱 이름 = 「아랍어유니버스」**(바꾸면 다른 앱이 새로 생김). `main` 푸시는 GitHub Actions(`.github/workflows/release.yml`)가 빌드하고, `**.md`·`ios/**`·`docs/**`·`tools/**` 만 바뀐 푸시는 건너뛴다.
+- **iOS**: 12-03 사용자 지시로 다시 안드로이드와 함께 올린다(TestFlight). 번들 ID `com.talkverse.ar`, 올릴 때마다 빌드 번호를 올린다. `ios/Runner/Info.plist` 의 마이크·음성 인식 권한 문구를 지우지 않는다(말하기 연습이 죽음). `flutter_launcher_icons` 를 돌린 뒤에는 `ios/Runner.xcodeproj/project.pbxproj` 를 되돌린다.
+- **폰에 케이블로 깔 때**는 기본 프로필만: `adb install --user 0 -r <apk>`(안 그러면 듀얼 메신저 프로필에도 깔려 아이콘이 둘).
+- **공개 저장소**다. 자료 제공처·말뭉치·책·드라마 이름과 저작물 원문을 코드·자료·문서·파일 이름·커밋에 남기지 않는다. 단어·빈도 통계만 쓰고 문장은 직접 만든다.
+- **화면 문구**는 `tr('한국어')`/`trf('{0}개',[n])` 로 감싸고 `app/lib/core/l10n_dict.dart` 의 영어·일본어·중국어 사전에 한 줄씩 넣는다(`tr()` 은 const 가 아님). 회화·단어·문법 내용은 번역 대상이 아니다.
+- **갤럭시·아이폰 공용**: 플랫폼 판단은 `app/lib/core/platform.dart` 의 `isIOS`/`isAndroid` 만(`dart:io` 직접 호출 금지). 화면 아래 고정 버튼·목록 바닥 여백에 `bottomInset(context)` 를 더한다. 글자 확대 상한 1.2배. iOS 에서 `TtsService`·`AudioService` 가 재생 카테고리를 잡는 코드를 지우지 않는다(무음 스위치에서도 소리).
+- **자료 칸 이름**: 대상어 문장 칸은 템플릿 그대로 `es` 다(「대상어」로 읽는다). 표기 = 아랍어 원문(모음 부호 없음)·한글 독음 `rd`·한국어 뜻 `ko`, 로마자 없음, 오른쪽에서 왼쪽. 기본 변이 = 이집트 구어. 2인칭·동사 꼴이 상대 성별로 바뀌므로 여자판은 `ar_f`·`rd_f`.
 
 ## 2026-12-03 회화 프롬프트를 섀도잉 꼴로 처음부터 새로 씀(전자책 세션 전달 — 사용자 지시: 섀도잉 학습서 한 권의 구성을 기준으로 대화 프롬프트를 새로, 기존 것은 지우고)
 - 지움: `tools/prompts/write_grok_ar.md`·`rewrite_grok_ar.md`(git 기록에 있음). 새로: **`tools/prompts/shadow_rules_ar.md`**(방 규칙 한 번) + **`tools/prompts/episodes_ar.tsv`**(새 회화 110편 상황 — L1 40 채팅 8줄 · L2 30 연애 위주 8~12줄 · L3 40 장면 12~16줄) + **`tools/prompts/ep/<id>.md`**(편마다 보내는 주문 몇 줄, `build_prompts_ar.py` 가 만듦).
