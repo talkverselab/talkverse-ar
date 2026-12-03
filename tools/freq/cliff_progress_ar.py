@@ -1,15 +1,20 @@
 #!/usr/bin/env python3
 """「아랍어 절벽구간과 진행률」 페이지(베트남어 페이지와 같은 차례·칸 — 본보기 ~/talkverse/_shared/cliff_progress_sample_vi.html).
   python3 tools/freq/cliff_progress_ar.py <작업폴더>      작업폴더에 dlg_lem.json(dialogue_lemmas_ar.py)·drop.json(lemma_table_ar.py)이 있어야 한다.
-구간 확정(사용자 12-02 「2,340에서 끊자 그 이후는 학습범위 제외로 둬」): 모집단 = 상위 2,340 · 베트남어 끊는 법, L4 는 L3 다음부터 2,340위까지. 2,341위부터 학습범위 밖."""
+구간 확정(사용자 12-03 「1,544위」 — 12-02 의 2,340 을 고침): 모집단 = 상위 1,544 · 베트남어 끊는 법, L4 는 L3 다음부터 1,544위까지. 1,545위부터 학습범위 밖."""
 import csv, json, sys, os, html, datetime
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H); import rules
 R = os.path.dirname(os.path.dirname(H)); S = sys.argv[1]; CW = os.path.expanduser('~/corpus_work/ar_eg')
-POP, HOW = 2340, 'B'                      # 확정(12-02): 상위 2,340 · 베트남어 방식, L4 끝 = 2,340
+POP, HOW = 1544, 'B'                      # 확정(12-03): 상위 1,544 · 베트남어 방식, L4 끝 = 1,544
 EXCL = {'صوت': '음향 자막으로 제외', 'موسيقي': '음향 자막으로 제외'}
 GOAL = {'L1': 40, 'L2': 30, 'L3': 40}
-REVIEW = []   # 새 회화 리뷰 페이지 [(이름, 주소)] — 아직 없음(새 회화 초안 0편, Grok 쓰기 대기)
-DRAFT = {'L1': 0, 'L2': 0, 'L3': 0}; REVIEWED = {'L1': 0, 'L2': 0, 'L3': 0}; INAPP = {'L1': 0, 'L2': 0, 'L3': 0}     # 새로 쓰는 회화 목표 편 수(전 언어 기준, NOTICES 12-02)
+REVIEW = []   # 새 회화 리뷰 페이지 [(이름, 주소)] — 아직 없음(밑글·젬마 변형 확정이 끝난 뒤)
+import glob
+SH = R + '/data/review/write/shadow_20261203'     # 새 회화: json/ = Claude 밑글, final/ = 젬마 변형을 검토해 확정한 편
+DRAFT = {lv: len(glob.glob(f'{SH}/json/{lv.lower()}_*.json')) for lv in ('L1', 'L2', 'L3')}
+FINAL = {lv: len(glob.glob(f'{SH}/final/{lv.lower()}_*.json')) for lv in ('L1', 'L2', 'L3')}
+COV = json.load(open(SH + '/coverage.json', encoding='utf-8')) if os.path.exists(SH + '/coverage.json') else []   # shadow_coverage_ar.py 를 먼저 돌린다
+REVIEWED = {'L1': 0, 'L2': 0, 'L3': 0}; INAPP = {'L1': 0, 'L2': 0, 'L3': 0}     # 새로 쓰는 회화 목표 편 수(전 언어 기준, NOTICES 12-02)
 N = lambda x: f'{x:,}'; E = html.escape
 
 def ends(f, start, targets):
@@ -30,7 +35,7 @@ def levels(f, how):
 
 rows = list(csv.DictReader(open(CW + '/lemma_eg_clean.tsv', encoding='utf-8'), delimiter='\t'))
 FULL = [int(r['freq']) for r in rows]; words = [r['lemma'] for r in rows]; rank = {w: i + 1 for i, w in enumerate(words)}
-f = FULL[:POP]; tot = sum(f); e = levels(f, HOW); e[5] = POP   # L4 = L3 다음 ~ 2,340위(사용자 확정)
+f = FULL[:POP]; tot = sum(f); e = levels(f, HOW); e[5] = POP   # L4 = L3 다음 ~ 학습 범위 끝(사용자 확정)
 cum = [0]
 for x in f: cum.append(cum[-1] + x)
 oldkey = {int(r['rank']): rules.norm(r['lemma']) for r in csv.DictReader(open(CW + '/lemma_eg.tsv', encoding='utf-8'), delimiter='\t')}
@@ -149,13 +154,16 @@ page = f'''<title>아랍어 절벽구간과 진행률</title>
 </style>
 <main>
 <header><h1>아랍어 절벽구간과 진행률</h1>
-<p class="mut">{now.year}년 {now.month}월 {now.day}일 {now:%H:%M} 기준입니다. 절벽구간을 확정했습니다(12월 2일): 학습 범위는 1~{N(POP)}위이고 그 뒤는 학습범위 밖입니다. 다섯 단계는 L0 1~{N(e[1])}위 · L1 ~{N(e[2])} · L2 ~{N(e[3])} · L3 ~{N(e[4])} · L4 ~{N(e[5])}위이고, 낱말은 사전 표제어 단위입니다. 회화는 이집트 구어 {len(eps)}편입니다.</p></header>
+<p class="mut">{now.year}년 {now.month}월 {now.day}일 {now:%H:%M} 기준입니다. 절벽구간을 다시 확정했습니다(12월 3일, 학습 범위 끝을 2,340위에서 1,544위로 줄임): 학습 범위는 1~{N(POP)}위이고 그 뒤는 학습범위 밖입니다. 다섯 단계는 L0 1~{N(e[1])}위 · L1 ~{N(e[2])} · L2 ~{N(e[3])} · L3 ~{N(e[4])} · L4 ~{N(e[5])}위이고, 낱말은 사전 표제어 단위입니다. 회화는 이집트 구어 {len(eps)}편입니다.</p></header>
 <section><h2>레벨의 뜻과 회화 목표</h2>
 <div class="tw"><table><thead><tr><th>레벨</th><th style="text-align:left">뜻</th><th style="text-align:left">형식</th><th>지금 있는 것</th><th style="text-align:left">새로 쓰는 회화 / 목표</th></tr></thead><tbody>{"".join(r1)}</tbody></table></div>
-<p class="mut" style="margin-top:10px">옛 회화 {len(eps)}편은 장면(여행·생활·연애 등)을 먼저 정하고 쓴 것이라 대부분 L4에 두었습니다. 그중 쓸 만한 편만 L1~L3에 남겼습니다. 낱말의 90% 이상을 알고 그 레벨 밖 낱말이 4종류 이하이면서, 그 레벨 구간의 낱말을 L2는 3종류 이상, L3는 4종류 이상 쓰는 편입니다. L1~L3의 나머지는 절벽구간 낱말에 맞춰 새로 씁니다. 새 회화는 아직 쓰기 시작하지 않았습니다. 목표 편 수(L1 40 · L2 30 · L3 40)는 기준일 뿐이라 조금 적거나 많아도 됩니다. L0 문장 {l0n}개는 앱에 들어갔고 음성은 기기 음성입니다. 아랍어는 방언판을 따로 두지 않아 북부 칸이 없습니다.</p></section>
+<p class="mut" style="margin-top:10px">옛 회화 {len(eps)}편은 장면(여행·생활·연애 등)을 먼저 정하고 쓴 것이라 대부분 L4에 두었습니다. 그중 쓸 만한 편만 L1~L3에 남겼습니다. 낱말의 90% 이상을 알고 그 레벨 밖 낱말이 4종류 이하이면서, 그 레벨 구간의 낱말을 L2는 3종류 이상, L3는 4종류 이상 쓰는 편입니다. L1~L3의 나머지는 절벽구간 낱말에 맞춰 새로 씁니다. 새 회화는 밑글 {sum(DRAFT.values())}편을 썼고, 그중 {sum(FINAL.values())}편은 바꿔 말하기 변형까지 검토해 문장을 확정했습니다. 목표 편 수(L1 40 · L2 30 · L3 40)는 기준일 뿐이라 조금 적거나 많아도 됩니다. L0 문장 {l0n}개는 앱에 들어갔고 음성은 기기 음성입니다. 아랍어는 방언판을 따로 두지 않아 북부 칸이 없습니다.</p></section>
 <section><h2>새 회화 리뷰 진행</h2>
-<div class="tw"><table><thead><tr><th>레벨</th><th>목표</th><th style="text-align:left">쓴 편 / 목표</th><th>사용자 리뷰를 마친 편</th><th>앱에 넣은 편</th></tr></thead><tbody>{"".join(f'<tr><th><span class="dot {c}"></span>{lv}</th><td>{GOAL[lv]}편</td><td class="m">{meter(c, DRAFT[lv], GOAL[lv])}</td><td>{REVIEWED[lv]}</td><td>{INAPP[lv]}</td></tr>' for lv, c in (("L1", "c2"), ("L2", "c3"), ("L3", "c5")))}<tr><th><span class="dot c0"></span>L0</th><td>문장 {l0n}개</td><td class="m">{meter("c0", l0n, l0n)}</td><td class="tx">리뷰 없이 게시(사용자 12-02)</td><td>{l0n}문장</td></tr></tbody></table></div>
-<p class="mut" style="margin-top:10px">{"리뷰 페이지: " + " · ".join(f'<a href="{u}">{E(n)}</a>' for n, u in REVIEW) if REVIEW else f"리뷰 페이지 없음 — 초안 {sum(DRAFT.values())}편."} 새 회화는 Grok이 초안을 쓰고 이 세션이 고친 뒤 리뷰 페이지에 올립니다(편마다 판정 · 메모 칸). 언어 세션의 Grok 사용이 멈춰 있어 아직 쓰기 시작하지 않았습니다. L0 「자주 쓰는 문장」은 사용자 지시로 리뷰 없이 앱에 넣었고, 학습자 이름은 알렉스(남) · 스텔라(여)입니다.</p></section>
+<div class="tw"><table><thead><tr><th>레벨</th><th>목표</th><th style="text-align:left">밑글을 쓴 편 / 목표</th><th>문장을 확정한 편</th><th>사용자 리뷰를 마친 편</th><th>앱에 넣은 편</th></tr></thead><tbody>{"".join(f'<tr><th><span class="dot {c}"></span>{lv}</th><td>{GOAL[lv]}편</td><td class="m">{meter(c, DRAFT[lv], GOAL[lv])}</td><td>{FINAL[lv]}</td><td>{REVIEWED[lv]}</td><td>{INAPP[lv]}</td></tr>' for lv, c in (("L1", "c2"), ("L2", "c3"), ("L3", "c5")))}<tr><th><span class="dot c0"></span>L0</th><td>문장 {l0n}개</td><td class="m">{meter("c0", l0n, l0n)}</td><td>{l0n}문장</td><td class="tx">리뷰 없이 게시(사용자 12-02)</td><td>{l0n}문장</td></tr></tbody></table></div>
+<p class="mut" style="margin-top:10px">{"리뷰 페이지: " + " · ".join(f'<a href="{u}">{E(n)}</a>' for n, u in REVIEW) if REVIEW else f"리뷰 페이지 없음 — 초안 {sum(DRAFT.values())}편."} 새 회화는 Claude가 밑글을 쓰고, 로컬 모델이 바꿔 말한 변형을 받아 Claude가 검토해 문장을 확정합니다. 변형은 차례를 기다리는 중이라 {sum(FINAL.values())}편만 확정했고, 원어민 검수는 아직 거치지 않았습니다. 확정이 끝나면 리뷰 페이지에 올립니다(편마다 판정 · 메모 칸). 앱 · 음성에는 아직 넣지 않았습니다. L0 「자주 쓰는 문장」은 사용자 지시로 리뷰 없이 앱에 넣었고, 학습자 이름은 알렉스(남) · 스텔라(여)입니다.</p></section>
+<section><h2>새 회화까지 넣은 구간별 커버률</h2>
+<div class="tw"><table><thead><tr><th>구간</th><th>학습 낱말</th><th>새 회화 전에 만나던 낱말</th><th style="text-align:left">새 회화까지 넣으면 만나는 낱말 / 학습 낱말</th><th>커버률</th><th>새 회화 편 수</th></tr></thead><tbody>{"".join(f'<tr><th><span class="dot {dict(L0="c0", L1="c2", L2="c3", L3="c5")[x["level"]]}"></span>{x["level"]}</th><td>{N(x["words"])}</td><td>{N(x["before"])}</td><td class="m">{meter(dict(L0="c0", L1="c2", L2="c3", L3="c5")[x["level"]], x["now"], x["words"])}</td><td>{x["pct"]}%</td><td>{x["new_eps"] or "문장 " + str(l0n) + "개"}</td></tr>' for x in COV)}</tbody></table></div>
+<p class="mut" style="margin-top:10px">그 구간의 학습 낱말 가운데 L0 문장, 그 레벨까지 남긴 옛 회화, 그 레벨까지의 새 회화에 한 번이라도 나온 낱말의 비율입니다. 문장을 확정한 편은 확정본으로, 나머지는 밑글로 셌습니다. 목표는 95%입니다. 아직 못 넣은 낱말에는 욕설 · 표준아랍어 꼴 · 뜻 모를 조각이 섞여 있어, 구간 낱말에 「제외」 표시를 한 뒤 남는 낱말을 보충 편으로 채웁니다.</p></section>
 <section><h2>레벨별 낱말 목표</h2>
 <div class="tw"><table><thead><tr><th>레벨</th><th>회화 편 수(지금)</th><th>회화 편 수(예정)</th><th>학습 낱말</th><th>제외</th><th>목표(95%)</th><th style="text-align:left">그 레벨까지 배우면서 만나는 낱말 / 목표</th><th>더 넣을 낱말</th><th style="text-align:left">전체 회화 어디에든 나오는 낱말</th></tr></thead><tbody>{"".join(r2)}</tbody></table></div>
 <p class="mut" style="margin-top:10px">「그 레벨까지 배우면서 만나는 낱말」은 이런 뜻입니다. 예를 들어 L1 줄은, L0 문장과 L1 회화를 모두 공부한 사람이 L1 낱말 {N(stat["L1"]["learn"])}개 가운데 실제로 한 번이라도 본 낱말 수입니다. 목표는 학습 낱말의 95%입니다. 「더 넣을 낱말」이 목표까지 남은 수이고, 새 회화로 채웁니다. L4는 주제별로 골라 배우는 단계라 낱말 목표를 두지 않습니다. 오른쪽 칸은 레벨과 상관없이 앱의 어느 회화나 L0 문장에든 나오는 낱말 수입니다. 뜻풀이와 독음은 앱 단어장에 있는 낱말에만 붙어 있고, 학습 범위 안에서 {N(nogloss)}개가 아직 비어 있습니다.</p></section>
@@ -168,7 +176,7 @@ page = f'''<title>아랍어 절벽구간과 진행률</title>
 <p class="mut" style="margin-top:6px">세는 법: 활용형과 복수형은 기본형 하나로 묶었고, 관사 ال · 접속사 و · 전치사 · 대명 접미 · 부정 ـش 도 각각 한 낱말로 셉니다. 사전에 없는 형태 {DROP["사전에 없음"]["pct"]}%({N(DROP["사전에 없음"]["types"])}종, 외국 이름 · 감탄 소리 · 오타가 대부분), 사람 이름 {DROP["이름"]["pct"]}%({N(DROP["이름"]["types"])}종), 약어와 숫자 {DROP["약어·숫자"]["pct"]}%는 세지 않았습니다. 남은 표는 {N(len(FULL))}낱말입니다.</p>
 <h2 style="margin-top:22px">견준 안 — 모집단과 끊는 법(참고)</h2>
 <div class="tw"><table><thead><tr><th>모집단</th><th class="l">L2 뒤 끊는 법</th><th>L0A 끝</th><th>L0B 끝</th><th>L1 끝</th><th>L2 끝</th><th>L3 끝</th><th>L4 끝</th><th class="grp">표 전체 대비 누적</th><th>회화에서 아는 낱말</th></tr></thead><tbody>{ctr}</tbody></table></div>
-<p class="mut" style="margin-top:10px">확정 전에 견준 안들입니다. 확정한 안은 이 표에 없는 「상위 2,340 · L4 끝 2,340」입니다. 모집단은 100%로 놓는 표의 길이입니다. 누적과 회화 칸은 L4 끝까지 배웠을 때의 값이고, 누적은 표 전체 {N(len(FULL))}낱말을 100%로 놓았습니다.</p></section>
+<p class="mut" style="margin-top:10px">확정 전에 견준 안들입니다. 확정한 안은 이 표에 없는 「상위 1,544 · L4 끝 1,544」입니다. 모집단은 100%로 놓는 표의 길이입니다. 누적과 회화 칸은 L4 끝까지 배웠을 때의 값이고, 누적은 표 전체 {N(len(FULL))}낱말을 100%로 놓았습니다.</p></section>
 <section><h2>그래프 1 — L0 포함, 전체 낱말로</h2>{g1}
 <p class="mut" style="margin-top:8px">세로는 전체 대사에서 차지하는 누적 몫입니다. 낱말 {N(e[1])}개가 60%를 덮습니다.</p></section>
 <section><h2>그래프 2 — L0 제외, {N(e[1] + 1)}위부터 남은 낱말로</h2>{g2}
@@ -184,5 +192,5 @@ head, body = page.split('<main>', 1)
 page = ('<!DOCTYPE html>\n<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
         + head + '</head><body>\n<main>' + body + '</body></html>\n')
 open(S + '/ar_cliff_levels.html', 'w', encoding='utf-8').write(page)
-json.dump({'provisional': False, 'decided': '2026-12-02 사용자 「2,340에서 끊자 그 이후는 학습범위 제외로 둬」', 'pop': POP, 'how': HOW, 'ends': e, 'levels': stat, 'classified': cls, 'l0_sentences': l0n, 'compare': cmp, 'dropped': DROP}, open(R + '/data/freq/cliff_levels_ar.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+json.dump({'provisional': False, 'decided': '2026-12-03 사용자가 학습 범위 끝을 1,544위로 고름(12-02 의 2,340 을 고침)', 'pop': POP, 'how': HOW, 'ends': e, 'levels': stat, 'classified': cls, 'l0_sentences': l0n, 'compare': cmp, 'dropped': DROP}, open(R + '/data/freq/cliff_levels_ar.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 print(e, cnt, len(page) // 1024, 'KB'); [print(k, v) for k, v in stat.items()]
