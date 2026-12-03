@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / 'assets/data'
 HAN = re.compile('[가-힣]')
 VI = re.compile('[\u0600-\u06FF]')   # 아랍 글자
-SKIP = {'rd', 'rd_n', 'rd_f', 'read', 'reading', '_meta', 'lemmas', 'lemmas_f', 'x', 'excl'}
+SKIP = {'rd', 'rd_n', 'rd_f', 'read', 'reading', '_meta', 'lemmas', 'lemmas_f', 'x', 'excl', 'approved'}
 CTX = ('ar', 'tl', 'es', 'word', 'lemma', 'text', 'ar_f', 'tl_f', 'phrase', 'q', 'a')
 AREAS = ['sentences', 'grammar', 'cliff', 'vocab', 'dialogues']
 
