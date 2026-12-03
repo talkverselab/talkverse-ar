@@ -1,0 +1,50 @@
+{
+ "cap": 1544,
+ "levels": [
+  {
+   "key": "L0",
+   "from": 1,
+   "to": 60,
+   "words": 60,
+   "learn": 60,
+   "excl": 0,
+   "cum": 55.6
+  },
+  {
+   "key": "L1",
+   "from": 61,
+   "to": 278,
+   "words": 218,
+   "learn": 214,
+   "excl": 4,
+   "cum": 76.0
+  },
+  {
+   "key": "L2",
+   "from": 279,
+   "to": 420,
+   "words": 142,
+   "learn": 140,
+   "excl": 2,
+   "cum": 81.1
+  },
+  {
+   "key": "L3",
+   "from": 421,
+   "to": 692,
+   "words": 272,
+   "learn": 244,
+   "excl": 28,
+   "cum": 86.1
+  },
+  {
+   "key": "L4",
+   "from": 693,
+   "to": 1544,
+   "words": 852,
+   "learn": 783,
+   "excl": 69,
+   "cum": 92.8
+  }
+ ]
+}

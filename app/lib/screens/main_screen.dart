@@ -395,7 +395,7 @@ class _MenuSections extends StatelessWidget {
           builder: (_) => const SenseCourseScreen()),
         _MenuItem(label: tr('L0 자주 쓰는 문장'), sub: tr('하루 20문장 · 누적 복습'), badge: 'L0', color: AppColors.beni, // 사용자 12-02, 무료
           builder: (_) => const L0CourseScreen()),
-        _MenuItem(label: tr('절벽 단어 L0A~L3'), sub: tr('빈도 2,000 · 20어 단원'), badge: 'F', color: AppColors.lusa,
+        _MenuItem(label: tr('절벽 단어 L0~L4'), sub: tr('빈도 1,544 · 20어 단원'), badge: 'F', color: AppColors.lusa,
           builder: (_) => const WordFreqScreen()),
       ]),
       (tr('기초'), [
