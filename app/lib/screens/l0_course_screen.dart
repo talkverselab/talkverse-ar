@@ -1,9 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show rootBundle;
 
-import '../core/embed_env.dart';
 import '../core/l10n.dart';
 import '../core/pane.dart';
 import '../core/platform.dart';
@@ -11,6 +9,7 @@ import '../core/prefs.dart';
 import '../core/theme.dart';
 import '../services/ko_reading.dart';
 import '../services/learner_prefs.dart';
+import '../services/script_sync.dart';
 import '../services/dialogue_audio.dart';
 import '../services/usage.dart';
 
@@ -40,7 +39,7 @@ class L0Data {
       ];
 
   static Future<List<L0Item>> load() async =>
-      parse(await rootBundle.loadString(assetPath(asset)), female: LearnerPrefs.gender.value == 'female');
+      parse(await ScriptSync.instance.load(asset.substring('assets/data/'.length)), female: LearnerPrefs.gender.value == 'female');   // 서버 원고가 새것이면 그것(없으면 앱 안 것)
 
   static int days(int n) => (n / perDay).ceil();
   static List<L0Item> ofDay(List<L0Item> all, int day) => all.skip((day - 1) * perDay).take(perDay).toList();
