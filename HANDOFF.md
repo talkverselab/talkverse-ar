@@ -272,3 +272,4 @@ _2026-11-08 전체 다시 씀, 2026-11-09 가격·통합 앱·스토어 문서 �
 - **음성**: 새 회화는 녹음 없음 → 기기 음성. 나중에 한꺼번에 녹음할 줄 `~/talkverse/train/moss_pending/ar.tsv`(2,186줄, new) — uk 가 모아서 돌림. 기준 미달 조각 39개(low)는 아직 그 파일에 안 넣음.
 - **남은 것**: 새 회화를 정규과정(커리큘럼 단계)에 넣기(잠긴 편이 코스·시험에 섞이지 않게 하는 처리 필요 — vi cec7ff7c 참고) · 새 회화 뜻풀이 번역(영어 포함, `extract_content.py` 다시) · 구역 이름(R1 「활용 골격」 등)과 L 단계 뜻 맞추기 · 회화 낱말표(`conv_words_ar.json`) 다시 만들기 · 리뷰 전에 손볼 것(위 항목) · 단어장에 없는 낱말 574개(`data/review/write/missing_lemmas.csv`).
 - 사용자 알림(Push)은 보내지 않는다(uk 전달) — 진행률 아티팩트 맨 위 두 줄(`TOP2`·`BUILD`)과 두 tsv 로 알림.
+- **12-03 22시 iOS(사용자 「IOS빌드해」)**: TestFlight 2611… → **2612032211** 업로드 끝(새 회화 110편, 안드로이드 89 와 같은 앱 코드). 번들 ID `com.talkverse.arabicUniverse`, `bash app/tools/ios_release.sh`. 세션 셸이 `LC_ALL=C` 면 CocoaPods 가 인코딩 오류로 죽음 → `export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8` 뒤 실행.
