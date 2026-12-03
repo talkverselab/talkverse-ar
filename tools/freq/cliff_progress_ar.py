@@ -84,14 +84,13 @@ for lv, c, a, b in LV:
     else: r2.append(f'<tr><th><span class="dot {c}"></span>{lv}</th><td>{nowc}</td><td>{plan}</td><td>{N(len(learn))}</td><td>{ex}</td><td>{N(goal)}</td><td class="m">{meter(c, met, goal)}</td><td>{N(max(goal - met, 0))}</td><td class="m">{meter(c, anyw, len(learn))}</td></tr>')
 
 # 구간 표
-names = ['L0A', 'L0B', 'L1', 'L2', 'L3', 'L4']; C = ['c0', 'c1', 'c2', 'c3', 'c5', 'c6']; bd = [0] + e
+names = ['L0', 'L1', 'L2', 'L3', 'L4']; C = ['c0', 'c2', 'c3', 'c5', 'c6']; bd = [0] + e[1:]     # L0 는 하나(12-03 전 언어 통합 — 옛 L0A·L0B 경계 e[0] 은 표에 쓰지 않음)
 T = [dict(n=names[i], a=bd[i] + 1, b=bd[i + 1], cnt=bd[i + 1] - bd[i], share=(cum[bd[i + 1]] - cum[bd[i]]) / tot * 100, cum=cum[bd[i + 1]] / tot * 100,
-          know=sum(r <= bd[i + 1] for r in alltok) / len(alltok) * 100, hi=f[bd[i]], lo=f[bd[i + 1] - 1]) for i in range(6)]
+          know=sum(r <= bd[i + 1] for r in alltok) / len(alltok) * 100, hi=f[bd[i]], lo=f[bd[i + 1] - 1]) for i in range(5)]
 bar1 = ''.join(f'<span class="{C[i]}" style="flex:{t["cnt"]}" title="{t["n"]}"></span>' for i, t in enumerate(T))
 bar2 = ''.join(f'<span class="{C[i]}" style="flex:{t["share"]:.1f}" title="{t["n"]}"><b>{t["n"]}</b></span>' for i, t in enumerate(T)) + f'<span class="rest" style="flex:{100 - T[-1]["cum"]:.1f}"></span>'
 tr3 = ''.join(f'<tr><th><span class="dot {C[i]}"></span>{t["n"]}</th><td>{N(t["a"])}~{N(t["b"])}위</td><td>{N(t["cnt"])}</td><td>{t["share"]:.1f}%p</td><td>{t["cum"]:.1f}%</td><td>{t["share"] / t["cnt"] * 100:.1f}</td><td class="grp">{t["know"]:.1f}%</td></tr>' for i, t in enumerate(T))
-FEAT = [('말의 뼈대', '관사 ال, 대명 접미(ـي · ـه · ـك · ـها), 접속사와 전치사, 부정(مش · ـش), 묻는 말과 가리키는 말. 낱말이라기보다 문장을 세우는 조각입니다.', 'ال · و · في · من · مش · إيه · ده · اللي · كان · قال'),
-        ('뼈대 마무리', '해야 한다 · 할 수 있다 같은 틀과 왜 · 또는, 대답하는 말. 여기까지가 「자주 쓰는 문장」으로 배우는 범위입니다.', 'لازم · ممكن · زي · تاني · يلا · خلي · ليه · ولا · راح · قدر'),
+FEAT = [('말의 뼈대', '관사 ال, 대명 접미(ـي · ـه · ـك · ـها), 접속사와 전치사, 부정(مش · ـش), 묻는 말과 가리키는 말, 해야 한다 · 할 수 있다 같은 틀. 낱말이라기보다 문장을 세우는 조각이고, 「자주 쓰는 문장」으로 배우는 범위입니다.', 'ال · و · في · من · مش · إيه · ده · اللي · كان · لازم · ممكن · ليه'),
         ('기본 동사·형용사', '오고 가고 먹고 마시는 동작, 사람과 집, 때를 말하는 낱말, 크고 좋은 것을 말하는 형용사.', 'دلوقتي · مين · كويس · بيت · اسم · ناس · بنت · كبير · رجع · شرب · كتاب'),
         ('생활 낱말', '기분과 상태, 몸과 물건, 전화하고 농담하는 일상 동작. 표준어 꼴(إذا · حول)도 섞여 나옵니다.', 'خايف · غريب · صورة · قريب · اتصل · هزر · حمام · نوع · صحي · راس'),
         ('장면 낱말', '일터·명절·음식·감정처럼 장면이 정해져야 나오는 낱말. 한 편에 한두 번만 나옵니다.', 'اجازة · مدير · عيد · جعان · لذيذ · مبروك · اتعلم · سامح · محترم · اختبار'),
@@ -105,7 +104,7 @@ for pop in (len(FULL), 5000, 3000, 2000):
     for how, label in (('A', '나머지의 60 · 70 · 80%'), ('B', '나머지의 30 · 60% + 1,200개(베트남어 방식)')):
         ee = levels(FULL[:pop], how); b = ee[-1]
         cmp.append(dict(pop=pop, how=how, ends=ee, cum=sum(FULL[:b]) / sum(FULL) * 100, know=sum(r <= b for r in alltok) / len(alltok) * 100))
-ctr = ''.join(f'<tr{" class=cur" if c["pop"] == POP and c["how"] == HOW else ""}><th>{"전체 " if c["pop"] == len(FULL) else "상위 "}{N(c["pop"])}</th><td class="l">{"나머지의 60 · 70 · 80%" if c["how"] == "A" else "베트남어 방식"}</td>' + ''.join(f'<td>{N(x)}</td>' for x in c['ends']) + f'<td class="grp">{c["cum"]:.1f}%</td><td>{c["know"]:.1f}%</td></tr>' for c in cmp)
+ctr = ''.join(f'<tr{" class=cur" if c["pop"] == POP and c["how"] == HOW else ""}><th>{"전체 " if c["pop"] == len(FULL) else "상위 "}{N(c["pop"])}</th><td class="l">{"나머지의 60 · 70 · 80%" if c["how"] == "A" else "베트남어 방식"}</td>' + ''.join(f'<td>{N(x)}</td>' for x in c['ends'][1:]) + f'<td class="grp">{c["cum"]:.1f}%</td><td>{c["know"]:.1f}%</td></tr>' for c in cmp)
 
 def chart(start, cuts, labels, aria, xmax=POP):
     base = tot - cum[start]; W, Hh, L, Rr, Tp, B = 720, 300, 44, 706, 16, 266
@@ -125,7 +124,7 @@ def chart(start, cuts, labels, aria, xmax=POP):
         r = round(start + (xmax - start) * k / 4)
         o.append(f'<text x="{X(r):.1f}" y="288" class="ax" text-anchor="{"start" if k == 0 else "end" if k == 4 else "middle"}">{N(max(r, start + 1))}위</text>')
     return '<div class="fig">' + ''.join(o) + '</svg><div class="leg">' + ''.join(f'<span><span class="dot {c}"></span>{n}</span>' for n, c in labels) + '</div></div>'
-g1 = chart(0, e[:2], [('L0A', 'c0'), ('L0B', 'c1'), ('그 뒤', 'c4')], 'L0 포함')
+g1 = chart(0, e[1:2], [('L0', 'c0'), ('그 뒤', 'c4')], 'L0 포함')
 g2 = chart(e[1], [e[2]], [('L1', 'c2'), ('그 뒤', 'c4')], 'L0 제외')
 g3 = chart(e[2], e[3:], [('L2', 'c3'), ('L3', 'c5'), ('L4', 'c6'), ('학습범위 밖', 'c4')], 'L0·L1 제외')
 p0, p1 = cum[e[1]] / tot * 100, cum[e[2]] / tot * 100
@@ -171,11 +170,11 @@ page = f'''<title>아랍어 절벽구간과 진행률</title>
 <section><h2>구간 — L0 · L1 · L2 · L3 · L4</h2>
 <div class="bars" style="margin-top:6px"><span class="lab">낱말 수</span><div class="bar">{bar1}</div><span class="lab">덮는 몫</span><div class="bar">{bar2}</div></div>
 <div class="tw" style="margin-top:14px"><table><thead><tr><th>구간</th><th>빈도 순위</th><th>낱말 수</th><th>덮는 몫</th><th>전체 누적</th><th>낱말 100개당 %p</th><th class="grp">지금 회화 {len(eps)}편에서 아는 낱말(누적)</th></tr></thead><tbody>{tr3}</tbody></table></div><h2 style="margin-top:22px">구간별 특징</h2><div class="tw"><table><thead><tr><th>구간</th><th style="text-align:left">성격</th><th style="text-align:left">어떤 낱말인가</th><th style="text-align:left">보기</th></tr></thead><tbody>{trf}</tbody></table></div>
-<p class="mut" style="margin-top:10px">L0는 L0A와 L0B 둘로 나뉩니다. 학습 범위는 1~{N(e[5])}위이고, 그 뒤는 학습범위 밖입니다. 덮는 몫과 누적은 모집단 {N(POP)}낱말을 100%로 놓은 값입니다.</p>
-<p class="mut" style="margin-top:6px">끊는 법: L0A · L0B는 전체의 55 · 60%. L1은 L0를 뺀 나머지의 55%. L2 · L3는 L0 · L1을 뺀 나머지의 60%까지를 덮는 몫이 같게 둘로 나눈 것. L4는 그 뒤부터 {N(POP)}위까지(사용자가 정한 학습 범위 끝). 끝 순위는 문턱을 넘기 직전 순위입니다.</p>
+<p class="mut" style="margin-top:10px">학습 범위는 1~{N(e[5])}위이고, 그 뒤는 학습범위 밖입니다. 덮는 몫과 누적은 모집단 {N(POP)}낱말을 100%로 놓은 값입니다.</p>
+<p class="mut" style="margin-top:6px">끊는 법: L0는 전체의 60%. L1은 L0를 뺀 나머지의 55%. L2 · L3는 L0 · L1을 뺀 나머지의 60%까지를 덮는 몫이 같게 둘로 나눈 것. L4는 그 뒤부터 {N(POP)}위까지(사용자가 정한 학습 범위 끝). 끝 순위는 문턱을 넘기 직전 순위입니다.</p>
 <p class="mut" style="margin-top:6px">세는 법: 활용형과 복수형은 기본형 하나로 묶었고, 관사 ال · 접속사 و · 전치사 · 대명 접미 · 부정 ـش 도 각각 한 낱말로 셉니다. 사전에 없는 형태 {DROP["사전에 없음"]["pct"]}%({N(DROP["사전에 없음"]["types"])}종, 외국 이름 · 감탄 소리 · 오타가 대부분), 사람 이름 {DROP["이름"]["pct"]}%({N(DROP["이름"]["types"])}종), 약어와 숫자 {DROP["약어·숫자"]["pct"]}%는 세지 않았습니다. 남은 표는 {N(len(FULL))}낱말입니다.</p>
 <h2 style="margin-top:22px">견준 안 — 모집단과 끊는 법(참고)</h2>
-<div class="tw"><table><thead><tr><th>모집단</th><th class="l">L2 뒤 끊는 법</th><th>L0A 끝</th><th>L0B 끝</th><th>L1 끝</th><th>L2 끝</th><th>L3 끝</th><th>L4 끝</th><th class="grp">표 전체 대비 누적</th><th>회화에서 아는 낱말</th></tr></thead><tbody>{ctr}</tbody></table></div>
+<div class="tw"><table><thead><tr><th>모집단</th><th class="l">L2 뒤 끊는 법</th><th>L0 끝</th><th>L1 끝</th><th>L2 끝</th><th>L3 끝</th><th>L4 끝</th><th class="grp">표 전체 대비 누적</th><th>회화에서 아는 낱말</th></tr></thead><tbody>{ctr}</tbody></table></div>
 <p class="mut" style="margin-top:10px">확정 전에 견준 안들입니다. 확정한 안은 이 표에 없는 「상위 1,544 · L4 끝 1,544」입니다. 모집단은 100%로 놓는 표의 길이입니다. 누적과 회화 칸은 L4 끝까지 배웠을 때의 값이고, 누적은 표 전체 {N(len(FULL))}낱말을 100%로 놓았습니다.</p></section>
 <section><h2>그래프 1 — L0 포함, 전체 낱말로</h2>{g1}
 <p class="mut" style="margin-top:8px">세로는 전체 대사에서 차지하는 누적 몫입니다. 낱말 {N(e[1])}개가 60%를 덮습니다.</p></section>
