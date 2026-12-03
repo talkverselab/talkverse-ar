@@ -70,14 +70,14 @@
 "grammar/lesson1.json": "78ed7fc747dc",
 "grammar/sense_course.json": "51b9bdb19eff",
 "i18n/de.json": "d00486398dd2",
-"i18n/en.json": "7d1855e4e7be",
+"i18n/en.json": "7c013b179bcd",
 "i18n/es.json": "8f79344baa59",
 "i18n/fil.json": "7758b9a8f9cd",
 "i18n/fr.json": "5b0e075dcdcc",
 "i18n/hi.json": "98abe895bbec",
 "i18n/id.json": "7926f8bc6095",
 "i18n/it.json": "496c37eda1be",
-"i18n/ja.json": "43ba6b866381",
+"i18n/ja.json": "8a680268c08a",
 "i18n/kk.json": "813796efbf2f",
 "i18n/km.json": "4aaa20004c01",
 "i18n/lo.json": "b351cf535bbe",
@@ -92,5 +92,5 @@
 "i18n/zh-Hant.json": "fd754090faa9",
 "sentences/ar_l0_sentences.json": "ef6c1a815aa1"
 },
-"rev": 4
+"rev": 6
 }
