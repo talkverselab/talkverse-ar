@@ -8,7 +8,8 @@ import 'dialogue_service.dart';
 /// 성과 기록·집계 — 일본어앱 `achievement_service.dart`(Grok UXUI 시안 02 §5)를 옮김, 2026-11-02.
 ///
 /// **센다**: 편 완주(「모든 문장 듣기」 끝까지) · 그림 카드 맞음. (라이트너 단계·빈도 커버율은 복습 엔진을 옮긴 뒤.)
-/// **안 센다**: 앱 오픈·스트릭·포인트·순위. 저장은 SharedPreferences `achievements_v1`(JSON 하나).
+/// **안 센다**: 포인트·순위. 저장은 SharedPreferences `achievements_v1`(JSON 하나).
+/// 연속 일수(스트릭)는 2026-12-03 부터 센다(사용자 지시) — 계산은 `achievements.dart` 의 Achieve, 여기 날짜 기록([activeDays])도 공부한 날로 읽는다.
 class AchievementService {
   AchievementService._();
   static final AchievementService instance = AchievementService._();
@@ -72,6 +73,9 @@ class AchievementService {
   }
 
   int get glyphCount => _glyphs.length;
+
+  /// 기록이 하나라도 남은 날(yyyy-mm-dd) — 달성률의 「공부한 날」·연속 일수가 읽는다.
+  Set<String> get activeDays => {..._daily.keys, ..._episodes.values};
   int glyphsOn(String day) => _daily[day]?['glyphs'] ?? 0;
 
   /// 편을 끝까지 들었다. 처음 완주한 날만 기록(반복 횟수는 세지 않는다).

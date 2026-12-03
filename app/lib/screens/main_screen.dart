@@ -10,6 +10,7 @@ import 'curriculum_screen.dart';
 import 'sense_course_screen.dart';
 import 'custom_script_screen.dart';
 import 'about_screen.dart';
+import 'achievement_screen.dart';
 import 'l0_course_screen.dart';
 import 'letter_chart_screen.dart';
 import 'legacy/ar_alphabet_screen.dart';
@@ -36,6 +37,9 @@ class MainScreen extends StatefulWidget {
 class _MainScreenState extends State<MainScreen> {
   int _index = 0;
 
+  /// 탭을 바꾼다 — 배우기 맨 위 요약 띠가 달성률 탭(2)으로 보낼 때.
+  void _go(int i) => setState(() => _index = i);
+
   static const List<Widget> _screens = [
     HomeScreen(),
     DialogueHomeScreen(),
@@ -46,7 +50,7 @@ class _MainScreenState extends State<MainScreen> {
   static List<NavigationDestination> get _tabs => [
     NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: tr('배우기')),
     NavigationDestination(icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book), label: tr('회화')),
-    NavigationDestination(icon: Icon(Icons.bar_chart_outlined), selectedIcon: Icon(Icons.bar_chart), label: tr('진행')),
+    NavigationDestination(icon: Icon(Icons.bar_chart_outlined), selectedIcon: Icon(Icons.bar_chart), label: tr('달성률')),
     NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: tr('프로필')),
   ];
 
@@ -212,7 +216,7 @@ class HomeScreen extends StatelessWidget {
                         ],
                       ),
                     ),
-                    const StreakChip(days: 1),
+                    AchBuilder(builder: (context, s) => StreakChip(days: s?.streak ?? 0)), // 연속 일수(달성률, 2026-12-03)
                     const SizedBox(width: 8),
                     Container(
                       width: 36,
@@ -226,7 +230,10 @@ class HomeScreen extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 18),
+                const SizedBox(height: 14),
+                // 달성률 요약 띠 — 전체 %·배지·연속 일수, 누르면 달성률 탭(베트남어앱 a7cb28e)
+                AchSummaryCard(onTap: () => context.findAncestorStateOfType<_MainScreenState>()?._go(2)),
+                const SizedBox(height: 4),
                 Text(
                   tr('오늘의 학습'),
                   style: TextStyle(

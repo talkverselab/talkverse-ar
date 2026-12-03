@@ -9,6 +9,7 @@ import '../core/cliff.dart';
 import '../core/l10n.dart';
 import '../core/platform.dart';
 import '../core/theme.dart';
+import '../services/achievements.dart';
 import '../services/learner_prefs.dart';
 import '../services/tts_service.dart';
 import '../widgets/reading_toggle.dart';
@@ -265,7 +266,7 @@ class _WordTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       // 접미 표제(ـها 등)는 혼자 소리 나는 낱말이 아니라 읽어 주지 않는다
-      onTap: w.word.startsWith('ـ') ? null : () => TtsService.instance.speak(w.word),
+      onTap: w.word.startsWith('ـ') ? null : () { Achieve.mark('cliff', w.word); TtsService.instance.speak(w.word); }, // 들은 낱말 = 달성률
       child: Container(
         decoration: BoxDecoration(
           color: AppColors.washi,

@@ -11,6 +11,7 @@ import '../core/l10n.dart';
 import '../core/pane.dart';
 import '../embed.dart';
 import '../services/achievement_service.dart';
+import '../services/achievements.dart';
 import '../services/memorized_store.dart';
 import '../widgets/reading_toggle.dart';
 import '../services/learner_prefs.dart';
@@ -36,6 +37,7 @@ class ProfileScreen extends StatelessWidget {
     await appDb.delete(appDb.verbProgress).go();
     await MemorizedStore.clear();
     await AchievementService.instance.clear();
+    await Achieve.clear();
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('학습 기록을 지웠습니다')), backgroundColor: AppColors.sumi));
     }
@@ -65,8 +67,8 @@ class ProfileScreen extends StatelessWidget {
           _SettingsGroup(items: [
             _SettingItem(
                 icon: Icons.bar_chart,
-                title: tr('진행'),
-                subtitle: tr('이번 주 · 글자 · 회화 성과'),
+                title: tr('달성률'),
+                subtitle: tr('갈래별 달성률 · 배지 · 연속 일수'),
                 onTap: () => openPane(context, (_) => const ProgressScreen())),
           ]),
           const SizedBox(height: 18),

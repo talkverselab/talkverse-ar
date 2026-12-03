@@ -7,6 +7,7 @@ import '../core/pane.dart';
 import '../core/platform.dart';
 import '../core/prefs.dart';
 import '../core/theme.dart';
+import '../services/achievements.dart';
 import '../services/ko_reading.dart';
 import '../services/learner_prefs.dart';
 import '../services/script_sync.dart';
@@ -54,6 +55,7 @@ class L0Data {
     final p = await Prefs.getInstance();
     final s = (p.getStringList(_kDone) ?? <String>[]).toSet()..add('$day');
     await p.setStringList(_kDone, s.toList());
+    Achieve.changed(); // 달성률
   }
 
   /// 날마다 마지막 누적 복습 달성률(%). 없으면 빈 칸.
@@ -66,6 +68,7 @@ class L0Data {
   static Future<void> saveRate(int day, int pct) async {
     final m = await rates()..[day] = pct;
     await (await Prefs.getInstance()).setString(_kRate, jsonEncode(m.map((k, v) => MapEntry('$k', v))));
+    Achieve.touch(); // 누적 복습도 공부한 날
   }
 
   static String praise(int pct) => pct >= 80 ? tr('아주 좋아요! 거의 다 기억하고 있어요') : pct >= 50 ? tr('잘하고 있어요. 절반 넘게 기억했어요') : tr('해낸 것만으로 충분해요. 내일 또 만나요');
