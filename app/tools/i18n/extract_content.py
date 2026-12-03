@@ -28,7 +28,9 @@ def walk(o, out, key=''):
         for k, v in o.items():
             if k in SKIP: continue
             if isinstance(v, str):
-                if HAN.search(v): out.append((v, ctx))
+                # 여성 학습자판 뜻(ko_f)은 여성판 아랍어(ar_f)와 짝짓는다
+                c = next((o[x] for x in ('ar_f', 'tl_f') if isinstance(o.get(x), str)), ctx) if k.endswith('_f') else ctx
+                if HAN.search(v): out.append((v, c))
             else:
                 walk(v, out, k)
     elif isinstance(o, list):
@@ -46,6 +48,7 @@ def main():
         files = [DATA / a] if a.endswith('.json') else sorted(Path(p) for p in glob.glob(str(DATA / a / '**/*.json'), recursive=True))
         out = []
         for p in files:
+            if p.name.startswith('_'): continue   # 도구 메모(_meta.json)는 화면에 안 나온다
             walk(json.loads(p.read_text(encoding='utf-8')), out)
         rows = []
         for ko, vi in out:
