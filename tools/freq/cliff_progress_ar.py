@@ -156,7 +156,7 @@ ST = [
     ('마지막 빌드', '안드로이드 빌드 85(12월 3일 저녁 — 화면 언어 · 새 구간 표 · 달성률 탭과 배지 · 언어감각 영상 칸 · 부록). iOS 는 빌드 기계의 디스크 여유가 모자라 아직.'),
     ('사용자가 정할 것', '① 화면 문구 번역을 더 좋은 모델로 다시 볼지 ② 부록에 더 넣을 것 ③ 기준에 못 미친 음성 조각 39개를 기기 음성으로 돌릴지 ④ 새 회화 110편 리뷰.'),
 ]
-BUILD = '90 끝 — 안드로이드 설치 https://apps.talkverse.uk/yCwOQ/966 · iOS TestFlight 2612032214' — 비어 있으면 「아직」
+BUILD = '90 끝 — 안드로이드 설치 https://apps.talkverse.uk/yCwOQ/966 · iOS TestFlight 2612032214'   # 새 회화가 든 빌드 — 비어 있으면 「아직」
 TOP2 = (f'<p style="font-weight:700;margin:6px 0 2px">회화: 다 씀 {sum(FINAL.values())}편(L1 40 · L2 30 · L3 40) — 앱 · 서버에 넣음</p>'
         f'<p style="font-weight:700;margin:2px 0 10px">빌드: {BUILD or "아직(새 회화가 든 판을 만드는 중 — 지금 판은 빌드 85)"}</p>')
 STATUS = '<section><h2>앱 전체 진행 상황</h2><div class="tw"><table><tbody>' + ''.join(f'<tr><th style="text-align:left;white-space:nowrap">{E(k)}</th><td style="text-align:left">{E(v)}</td></tr>' for k, v in ST) + '</tbody></table></div></section>'
