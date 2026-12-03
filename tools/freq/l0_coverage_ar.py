@@ -36,7 +36,7 @@ json.dump({'_meta':'L0 자주 쓰는 문장 — 이집트 아랍어 Claude 초�
           open(R+'/data/review/l0/L0_ar_draft.json','w',encoding='utf-8'),ensure_ascii=False,indent=1)
 miss=[w for w in top if not cnt[w]]
 # 앱 자산(레마 빼고) — assets/data/sentences/ar_l0_sentences.json
-json.dump({'_meta':'L0 자주 쓰는 문장(이집트 아랍어, Claude 글 2026-12-02). 원고 data/review/l0/, 만들기 tools/freq/l0_coverage_ar.py','sets':[{'id':f'l0_{i+1:02d}','sentences':[{k:v for k,v in x.items() if k!='lemmas'} for x in s]} for i,s in enumerate(sets)],'written_by':'c'},
+json.dump({'_meta':'L0 자주 쓰는 문장(이집트 아랍어, Claude 글 2026-12-02). 원고 data/review/l0/, 만들기 tools/freq/l0_coverage_ar.py','sets':[{'id':f'l0_{i+1:02d}','sentences':[{k:v for k,v in x.items() if k!='lemmas'} for x in s]} for i,s in enumerate(sets)]},
           open(R+'/app/assets/data/sentences/ar_l0_sentences.json','w',encoding='utf-8'),ensure_ascii=False,indent=0)
 print('문장',n,'여자판',len(F),'세트',[len(s) for s in sets],'L0 낱말',N,'담음',N-len(miss),f'{(N-len(miss))/N*100:.1f}%','빠짐',miss)
 print('적게 나온 낱말',[(w,cnt[w]) for w in top if 0<cnt[w]<3])
