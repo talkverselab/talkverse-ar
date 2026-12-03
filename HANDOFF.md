@@ -237,3 +237,13 @@ _2026-11-08 전체 다시 씀, 2026-11-09 가격·통합 앱·스토어 문서 �
 - **11-22 밤 일본어 기준(ja ceb91c3)으로 맞춤**(uk 전달, SPEC §10): 내 첫 판 `curriculum.dart` 를 지우고 ja `curriculum_service.dart`·`curriculum_screen.dart`·`test/curriculum_test.dart` 를 옮김(칸 ja→tl, 레벨 `kCurLevels` R0~R5, 아랍어 줄 RTL·독음 표시, 홈 카드는 R 편 없으면 숨김). 문구 50줄 en/ja/zh 를 l10n_dict 에 추가. 시험 문제 수 = 편당 max(3, min(10, 30÷편수)).
 - **AI 회화 작성(맞춤 회화) 화면 숨김 상태로**(SPEC §11): ja `custom_script_screen.dart`·`custom_script_service.dart` 를 옮김 — 서버 `https://talkverse.uk/api/script/ar`, 레벨 R0~R5, 추천 상황은 이집트 장면으로 바꿈, `kCustomScriptLive = false`(메뉴 `회화` 칸에 조건부). `Dialogue.fromJson` 을 dialogue_service 에 뽑아 공용. 맞춤 회화 문구 번역(en/ja/zh)은 아직 — 켤 때 ja 사전에서 옮길 것. 켜는 것은 사용자 결정(작성기는 uk 공용).
 - **11-22 밤 칩 줄 Wrap**(uk 전달, 몽골어앱 발견): 코스 고르기 3·5·10 칩 + 「추천으로 채우기」 Row→Wrap(300px 폭 136px 넘침). `test/curriculum_width_test.dart`(폰 390·좁은 칸 300) — 옛 코드에서 실패 확인. 사용자 「넣어야지」(uk 전달) — 커리큘럼은 심사 빌드에 보이게, 맞춤 회화는 숨김 그대로.
+
+## 2026-12-03 저녁 화면 언어(설명 언어) 고르기 — vi d0b2495 를 옮김
+
+- **무엇**: 앱을 처음 열 때 화면 언어를 고르고(아랍어 앱은 로그인 없이 홈이 열려서 「처음 열 때」) 프로필 · 설정에서 바꾼다. 22개 = 한국어 + 번역 21개(vi 의 20개 + vi).
+- **코드**: `app/lib/core/ui_lang.dart`(목록·저장·묶음 읽기, 고르면 `UiLang.epoch` 가 올라 앱 뿌리가 다시 그림) · `core/tr_text.dart`(material Text 를 가리는 Text) · `screens/ui_lang_select_screen.dart` · `core/l10n.dart` 의 `tr()`·`trf()` 는 이제 UiLang 을 부른다. 옛 사전 `l10n_dict.dart`(en·ja·zh)는 지우고 번역 원고의 씨앗으로 옮김. 옛 설정 `app_lang` 의 en·ja·zh 는 en·ja·zh-Hant 로 이어진다.
+- **번역**: 원본 `app/data/i18n/ui_src.json`(문장 920·틀 23, `tools/i18n/extract_ui.py`) → 원고 `app/data/i18n/tr/<코드>.json` → 묶음 `app/assets/data/i18n/<코드>.json`(`tools/i18n/pack_ui.py`) → 서버 원고(`tools/script_publish.py --publish`, rev 4 올림). 지침 `app/data/i18n/TRANSLATE_BRIEF.md`. 21개 언어 모두 채움 — vi 앱과 같은 문구 234개는 vi 번역을 가져왔고 나머지는 Claude 하위 에이전트 번역(자동 검사만 통과, 원어민 검수 전).
+- `trf('{0}회', …)` 처럼 코드에 `{0}` 을 쓴 틀은 문장(s)에 자리표째 들어간다(pack_ui 가 자리표를 견준다). 일요일 줄임말은 주제 이름 「일」과 글자가 같아 `data/i18n/extra.json` 의 「일(요일)」로 따로 찾는다.
+- **뜻풀이(②)**: `tools/i18n/extract_content.py` → `data/i18n/content_src/`(L0 문장 199 · 문법 272 · 절벽 단어 1,427 · 주제 낱말 851 · 회화 1,076 = 3,825). 번역 원고는 `data/i18n/content_tr/<코드>/<갈래>.json`, `tools/i18n/pack_content.py --upload` 가 서버 `script/ar/i18n_content/<코드>.json` 으로. 영어부터. 지침 `TRANSLATE_CONTENT_BRIEF.md`.
+- **남은 것**: 뜻풀이 영어(진행 중) → 나머지 언어 · 빌드(디스크 30GB 미만이라 미룸 — 이 기능은 새 빌드가 있어야 보인다) · 기기 확인(긴 번역 문구가 넘치는지, 오른쪽→왼쪽 글과 섞인 줄) · 한글 독음은 번역 언어에서도 그대로 한글이다(로마자 독음으로 바꿀지 정해야 함).
+- 번역 에이전트는 동시에 2개까지·haiku 우선(uk 12-03, 계정 한도가 전 세션 공용).
