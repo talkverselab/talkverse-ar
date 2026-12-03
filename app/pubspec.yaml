@@ -25,6 +25,7 @@ dependencies:
   flutter_svg: ^2.0.10+1
   speech_to_text: ^7.4.0
   flutter_tts: ^4.2.0
+  video_player: ^2.14.1 # 언어감각 회차 영상(서버에서 바로 틀기) — 베트남어앱과 같은 판
 
   # Drift (SQLite ORM)
   drift: ^2.33.0
