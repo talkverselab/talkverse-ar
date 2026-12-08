@@ -12,6 +12,7 @@ import '../widgets/legal_links.dart';
 import 'custom_script_screen.dart' show kCustomScriptLive;
 import 'login_screen.dart';
 import 'grammar_lesson_screen.dart' show GrammarLesson;
+import 'sense_course_screen.dart' show SenseCourse;
 
 const _line = Color(0xFFD5DBE3);
 
@@ -40,6 +41,7 @@ class PaywallScreen extends StatefulWidget {
 
 class _PaywallScreenState extends State<PaywallScreen> {
   String? _sel; // 미리 고르지 않는다
+  int? _sense; // 언어감각 급 수(S1~S…)
   int? _grammar; // 지금 열 수 있는 문법 단계 수 — 무료 한도보다 많을 때만 혜택 줄에 적는다
 
   @override
@@ -48,6 +50,9 @@ class _PaywallScreenState extends State<PaywallScreen> {
     GrammarLesson.loadAll().then((l) {
       if (mounted) setState(() => _grammar = l.length);
     }).catchError((_) {});
+    SenseCourse.load().then((d) {
+      if (mounted) setState(() => _sense = (d['levels'] as List).length);
+    }).catchError((_) {});
   }
 
   /// 무료로 남는 범위 한 줄
@@ -55,11 +60,12 @@ class _PaywallScreenState extends State<PaywallScreen> {
     final plan = CurriculumService.instance.plan;
     final fs = plan?.freeSteps ?? 2;
     final head = tr('무료 범위');
+    final senseName = tr('언어감각 익히기');
     return '$head: ' + [
       tr('커리큘럼 1단계'),
       tr('회화 1단계까지'),
       (_grammar ?? 0) > fs ? trf('문법 {0}단계까지', [fs]) : tr('문법 전부'),
-      trf('언어감각 익히기 {0}단계까지', [plan?.freeSenseLevels ?? 5]),
+      '$senseName S1~S${plan?.freeSenseLevels ?? 5}',
     ].join(' · ');
   }
 
@@ -108,7 +114,8 @@ class _PaywallScreenState extends State<PaywallScreen> {
                     _row(Icons.check_circle, tr('회화 2단계 이상 편 전부')),
                     if ((_grammar ?? 0) > (CurriculumService.instance.plan?.freeSteps ?? 2))
                       _row(Icons.check_circle, trf('문법 {0}단계부터', [(CurriculumService.instance.plan?.freeSteps ?? 2) + 1])),
-                    _row(Icons.check_circle, trf('언어감각 익히기 {0}단계부터', [(CurriculumService.instance.plan?.freeSenseLevels ?? 5) + 1])),
+                    if (_sense == null || _sense! > (CurriculumService.instance.plan?.freeSenseLevels ?? 5))
+                      _row(Icons.check_circle, '${tr('언어감각 익히기')} S${(CurriculumService.instance.plan?.freeSenseLevels ?? 5) + 1}~${_sense == null ? '' : 'S$_sense'}'),
                     if (kCustomScriptLive) _row(Icons.check_circle, tr('맞춤 회화 만들기')),
                     _row(Icons.check_circle, tr('로그인하면 다른 기기에서도 그대로')),
                     const SizedBox(height: 6),

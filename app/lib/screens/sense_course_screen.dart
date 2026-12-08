@@ -137,7 +137,7 @@ class _SenseCourseScreenState extends State<SenseCourseScreen> {
       final open = Access.open(Access.senseLevelFree(lvNo));
       children.add(Padding(
         padding: const EdgeInsets.fromLTRB(2, 18, 2, 8),
-        child: Text('${trf('{0}단계', [lvNo])}  ${tr(lv['title'] as String)}',
+        child: Text('${SenseCourse.label(lvNo)}  ${tr(lv['title'] as String)}',
             style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.sumi)),
       ));
       var n = 1;
@@ -279,7 +279,7 @@ class _SenseLessonScreenState extends State<SenseLessonScreen> {
     return Scaffold(
       backgroundColor: AppColors.washi,
       appBar: AppBar(
-        title: Text('${trf('{0}단계', [SenseCourse.pos(all, lv)])} · ${isRef ? tr('참고') : trf('{0}회', [n])}  ${tr(ls['title'] as String)}', overflow: TextOverflow.ellipsis),
+        title: Text('${SenseCourse.label(SenseCourse.pos(all, lv))} · ${isRef ? tr('참고') : trf('{0}회', [n])}  ${tr(ls['title'] as String)}', overflow: TextOverflow.ellipsis),
         actions: const [KoReadingToggleAction()],
       ),
       body: ListView(

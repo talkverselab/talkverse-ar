@@ -235,9 +235,9 @@ void main() {
       useServerScript();
       SenseLessonVideo.probe = (u) async => null;
       await show(t, const SenseCourseScreen(), ready: find.textContaining('셋째였던 것'));
-      expect(find.text('1단계  셋째였던 것'), findsOneWidget);
-      expect(find.text('2단계  새로 낀 것'), findsOneWidget);
-      expect(find.text('3단계  첫째였던 것'), findsOneWidget);
+      expect(find.text('S1  셋째였던 것'), findsOneWidget);
+      expect(find.text('S2  새로 낀 것'), findsOneWidget);
+      expect(find.text('S3  첫째였던 것'), findsOneWidget);
       expect(find.byKey(const ValueKey('sense-L3-talk')), findsOneWidget);
       expect(find.byKey(const ValueKey('sense-LX-talk')), findsOneWidget);
     });
@@ -250,10 +250,10 @@ void main() {
         return null;
       };
       await show(t, const SenseLessonScreen(index: 0), ready: find.textContaining('💡'));
-      expect(find.textContaining('1단계 · 1회'), findsOneWidget);
+      expect(find.textContaining('S1 · 1회'), findsOneWidget);
       expect(asked, ['https://auth.talkverse.uk/art/video/ar/sense_L3.mp4']);
-      await show(t, const SenseLessonScreen(key: ValueKey('second'), index: 1), ready: find.textContaining('2단계'));
-      expect(find.textContaining('2단계 · 1회'), findsOneWidget);
+      await show(t, const SenseLessonScreen(key: ValueKey('second'), index: 1), ready: find.textContaining('S2'));
+      expect(find.textContaining('S2 · 1회'), findsOneWidget);
       expect(asked.length, 1); // LX-talk 는 번호가 없어 정해진 자리가 없다(원고에 video 를 적으면 그 자리)
     });
   });
