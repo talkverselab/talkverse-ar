@@ -77,7 +77,7 @@
 "dialogues/R2/culture/l2_26.json": "fc0385a08d8e",
 "dialogues/R2/culture/r2_culture_c1.json": "fb830f4d701c",
 "dialogues/R2/friends/l2_19.json": "875cba19086a",
-"dialogues/R2/friends/l2_20.json": "edb018beedb8",
+"dialogues/R2/friends/l2_20.json": "315205390a83",
 "dialogues/R2/friends/l2_21.json": "3b4ff9f00061",
 "dialogues/R2/friends/l2_22.json": "dbd039e6b4f8",
 "dialogues/R2/friends/l2_23.json": "26b1a381906c",
@@ -90,7 +90,7 @@
 "dialogues/R2/love/l2_01.json": "58b566251188",
 "dialogues/R2/love/l2_02.json": "19454ddc94b2",
 "dialogues/R2/love/l2_03.json": "2a6ad519ef10",
-"dialogues/R2/love/l2_04.json": "3425cac5e562",
+"dialogues/R2/love/l2_04.json": "33b99eecc5d4",
 "dialogues/R2/love/l2_05.json": "ac4f7274e6fb",
 "dialogues/R2/love/l2_06.json": "96328771357e",
 "dialogues/R2/love/l2_07.json": "b1584556f81e",
@@ -202,5 +202,5 @@
 "i18n/zh-Hant.json": "df7b45ae18a5",
 "sentences/ar_l0_sentences.json": "ef6c1a815aa1"
 },
-"rev": 11
+"rev": 12
 }

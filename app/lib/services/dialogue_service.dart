@@ -96,11 +96,15 @@ class Dialogue {
   final String id;
   final String region; // 지금은 옛 레벨 이름(L1) 그대로 — R 재태그는 회화 작업 때
   final String island; // 주제
-  final String title;
+  final String _title, _scene;
+  final String? titleF, sceneF; // 학습자가 여성일 때 바뀌는 제목·장면·배역(상대가 남자로 바뀌는 편 — l2_04·l2_20)
+  final Map<String, String> _speakers, _genders;
+  final Map<String, String> speakersF, gendersF;
+  String get title => LearnerPrefs.isFemale && (titleF ?? '').isNotEmpty ? titleF! : _title;
+  String get scene => LearnerPrefs.isFemale && (sceneF ?? '').isNotEmpty ? sceneF! : _scene;
+  Map<String, String> get speakers => LearnerPrefs.isFemale && speakersF.isNotEmpty ? {..._speakers, ...speakersF} : _speakers;
+  Map<String, String> get genders => LearnerPrefs.isFemale && gendersF.isNotEmpty ? {..._genders, ...gendersF} : _genders;
   final String emoji;
-  final String scene;
-  final Map<String, String> speakers;
-  final Map<String, String> genders;
   final List<String> expressions;
   final List<DialogueTurn> turns;
   final String? art;
@@ -108,15 +112,22 @@ class Dialogue {
     required this.id,
     required this.region,
     required this.island,
-    required this.title,
+    required String title,
     required this.emoji,
-    required this.scene,
-    required this.speakers,
-    required this.genders,
+    required String scene,
+    required Map<String, String> speakers,
+    required Map<String, String> genders,
     required this.expressions,
     required this.turns,
     this.art,
-  });
+    this.titleF,
+    this.sceneF,
+    this.speakersF = const {},
+    this.gendersF = const {},
+  })  : _title = title,
+        _scene = scene,
+        _speakers = speakers,
+        _genders = genders;
 
   /// 편 파일 한 개(칸 `ar`) — 앱 안 편·서버 편·맞춤 회화(2026-11-22) 공용.
   factory Dialogue.fromJson(Map<String, dynamic> m) => Dialogue(
@@ -128,6 +139,10 @@ class Dialogue {
         scene: m['scene'] as String? ?? '',
         speakers: (m['speakers'] as Map? ?? const {}).map((k, v) => MapEntry('$k', '$v')),
         genders: (m['gender'] as Map? ?? const {}).map((k, v) => MapEntry('$k', '$v')),
+        titleF: m['title_f'] as String?,
+        sceneF: m['scene_f'] as String?,
+        speakersF: (m['speakers_f'] as Map? ?? const {}).map((k, v) => MapEntry('$k', '$v')),
+        gendersF: (m['gender_f'] as Map? ?? const {}).map((k, v) => MapEntry('$k', '$v')),
         expressions: ((m['expressions'] as List?) ?? const []).map((e) => '$e').toList(),
         turns: ((m['turns'] as List?) ?? const []).map((t) => DialogueTurn.fromJson(t as Map<String, dynamic>)).toList(),
       );

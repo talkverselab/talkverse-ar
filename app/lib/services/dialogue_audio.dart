@@ -78,6 +78,8 @@ class DialogueAudio {
     final my = ++_gen;
     await _load(d.id);
     if (my != _gen) return true; // 그새 다른 줄을 눌렀다 — 이 줄은 읽지 않는다
+    // 여성 학습자판에서 배역 성별이 바뀐 화자(상대가 남자로 바뀌는 편)는 옛 녹음(여자 목소리)을 쓰지 않는다 — 새 녹음 전까지 기기 음성
+    if (LearnerPrefs.isFemale && d.gendersF.containsKey(t.speaker)) return false;
     final l = _lines[d.id]?['${t.num}:${LearnerPrefs.isFemale ? 'f' : 'm'}'];
     if (l == null || !_same(t.tl, (l['text'] as String?) ?? '')) return false;
     return _playItem(l, my, rate, '${d.id}/${t.num}');
