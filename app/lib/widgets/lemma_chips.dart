@@ -34,7 +34,7 @@ class LemmaChips extends StatelessWidget {
               for (final l in lemmas)
                 _Chip(
                   label: l.base,
-                  gloss: found[l.base]?.ko,
+                  gloss: found[l.base] == null ? null : UiLang.trWord(found[l.base]!.ko),
                   compact: compact,
                   onTap: found[l.base] == null ? null : () => showLemmaWord(context, found[l.base]!, l),
                 ),
@@ -69,7 +69,7 @@ void showLemmaWord(BuildContext context, WordEntry w, Lemma l) {
             Text(trf('문장 속 꼴: {0}', [l.surface]), textAlign: TextAlign.right, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
           if (rd.isNotEmpty) Text(rd, textAlign: TextAlign.right, style: const TextStyle(fontSize: 14, color: AppColors.sumiLight)),
           const SizedBox(height: 10),
-          Text(w.ko, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.sumi)),
+          Text(UiLang.trWord(w.ko), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.sumi)),
         ]),
       ),
     ),

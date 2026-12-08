@@ -321,7 +321,7 @@ class _WordTile extends StatelessWidget {
                   Text(trf('제외: {0}', [tr(w.excl!.split(' · ').first)]), maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center,
                       style: const TextStyle(fontSize: 10, color: AppColors.sumiLight, fontStyle: FontStyle.italic))
                 else if (w.ko.isNotEmpty)
-                  Text(w.ko, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center,
+                  Text(UiLang.trWord(w.ko), maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center,
                       style: const TextStyle(fontSize: 10, color: AppColors.sumiLight)),
               ],
             );

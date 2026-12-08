@@ -1,5 +1,8 @@
 {
 "s": {
+"문법 {0}단계부터": "Grammatica vanaf stap {0}",
+"언어감각 익히기 {0}단계부터": "Taalgevoel vanaf stap {0}",
+"일(요일)": "zo",
 "(?<![A-Za-z])A(?![A-Za-z]) ?(?=[가-힣])": "",
 "(없음)": "(Geen)",
 "1. 단어 기준": "1. Maatstaf voor woorden",

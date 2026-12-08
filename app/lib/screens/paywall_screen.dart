@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart' hide Text;
 import '../core/tr_text.dart';
 
+import '../services/curriculum_service.dart';
 import '../services/usage.dart';
 import '../core/l10n.dart';
 import '../core/platform.dart';
@@ -75,7 +76,8 @@ class _PaywallScreenState extends State<PaywallScreen> {
                     const SizedBox(height: 10),
                     _row(Icons.check_circle, tr('토크버스 커리큘럼 2단계부터 전부')),
                     _row(Icons.check_circle, tr('회화 2단계 이상 편 전부')),
-                    _row(Icons.check_circle, tr('문법 3스텝부터 · 언어감각 S6부터')),
+                    _row(Icons.check_circle, trf('문법 {0}단계부터', [(CurriculumService.instance.plan?.freeSteps ?? 2) + 1])),
+                    _row(Icons.check_circle, trf('언어감각 익히기 {0}단계부터', [(CurriculumService.instance.plan?.freeSenseLevels ?? 5) + 1])),
                     if (kCustomScriptLive) _row(Icons.check_circle, tr('맞춤 회화 만들기')),
                     _row(Icons.check_circle, tr('로그인하면 다른 기기에서도 그대로')),
                     if (ld != 'ok') ...[
@@ -96,6 +98,23 @@ class _PaywallScreenState extends State<PaywallScreen> {
                         style: OutlinedButton.styleFrom(shape: const StadiumBorder(), side: const BorderSide(color: _line), minimumSize: const Size.fromHeight(44)),
                         onPressed: busy ? null : () => Purchase.restore(),
                         child: Text(tr('이전 구매 복원'), style: const TextStyle(color: AppColors.tinta, fontWeight: FontWeight.w700)),
+                      ),
+                      const SizedBox(height: 10),
+                      // 상품을 못 불러와도 기간·자동 갱신·해지 경로·결제 안내는 보인다(스토어 규정)
+                      for (final p in Purchase.plans.where((x) => !x.bundle))
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 3),
+                          child: Text('${_title(p)} — ${_terms(p)}', style: const TextStyle(fontSize: 12.5, color: AppColors.tinta, height: 1.4, fontWeight: FontWeight.w600)),
+                        ),
+                      const SizedBox(height: 6),
+                      Text(
+                        isIOS ? trf('구독 해지: 아이폰 설정 → 내 이름(Apple ID) → 구독 → {0} → 구독 취소', ['Talkverse']) : trf('구독 해지: Google Play → 프로필 → 결제 및 정기 결제 → 정기 결제 → {0} → 해지', ['Talkverse']),
+                        style: const TextStyle(fontSize: 11.5, color: AppColors.tintaLight, height: 1.4),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        '${isIOS ? tr('결제는 App Store 에서 처리됩니다. 표시 가격은 스토어 가격을 따르며 세금이 포함될 수 있습니다. 숨은 요금은 없습니다.') : tr('결제는 Google Play 에서 처리됩니다. 표시 가격은 스토어 가격을 따르며 세금이 포함될 수 있습니다. 숨은 요금은 없습니다.')} ${Usage.storeRefundLine}',
+                        style: const TextStyle(fontSize: 11, color: AppColors.tintaLight, height: 1.4),
                       ),
                       const LegalLinks(),
                     ] else ...[

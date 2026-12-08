@@ -17,5 +17,7 @@ for line in p.stdout:
         name = line.split('SHOT:', 1)[1].strip()
         path = os.path.join(out, name + '.png')
         subprocess.run(['xcrun', 'simctl', 'io', udid, 'screenshot', '--type=png', path], check=False)
+        if not os.path.exists(path):  # 화면 둘인 기기는 화면 번호를 줘야 찍힌다
+            subprocess.run(['xcrun', 'simctl', 'io', udid, 'screenshot', '--display=1', '--type=png', path], check=False)
         print(f'>>> saved {path}', flush=True)
 sys.exit(p.wait())
