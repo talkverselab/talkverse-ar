@@ -283,3 +283,10 @@ _2026-11-08 전체 다시 씀, 2026-11-09 가격·통합 앱·스토어 문서 �
 - 이어 하는 법: `python3 tools/i18n/content_jobs.py split <코드>` → Sonnet 하위 에이전트(지침 `data/i18n/TRANSLATE_CONTENT_BRIEF.md`, 한 에이전트 5묶음=2,000줄, 동시에 2개) → `merge <코드>`. `content_chunks/` 는 커밋하지 않음(다시 split 하면 빠진 것만 나온다). 중국어 번체 인물 이름은 라틴 표기(Alex·Nour·Karim…), 기존 `content_tr/zh-Hant` 에 맞출 것.
 - 뜻풀이가 다 끝난 뒤: 서버 올리기 → 빌드(안드로이드·iOS) → Zealot → `~/talkverse/TR_DONE.tsv` 에 `ar<TAB>빌드<TAB>commit<TAB>시각` → uk 에 한 줄.
 - 번역 담당이 짚은 원문 확인거리: 욕설·성적 낱말이 절벽 단어 뜻풀이에 남아 있음(ja 묶음 1097·1118·1186·1285 근처), 「한국인 학습자(남)」·「M(약자)」·「이름의 일부」 같은 어색한 낱말 뜻, 회화 몇 줄은 한국어와 아랍어가 다름(예: 「내가 켜지 말라고 했던 사람이야」).
+
+## 2026-12-08 저녁 — 뜻풀이 21개 언어 끝·빌드 94
+- 뜻풀이(회화 대사 뜻·낱말 뜻·문장·문법) 21개 화면 언어 전부 번역·서버 올림(언어마다 5,797줄, 형식 검사 0건). 원어민 검수는 안 함.
+- 빌드 94(5d9e008) Zealot https://apps.talkverse.uk/yCwOQ/1043 · TR_DONE·BUILD_DONE 적음 · READY/ar.md 5번 21/21.
+- 남은 것: 화면 찍기 — `~/talkverse/READY/shots/.queue` 에 ar 줄 섬(맨 윗줄이 ar 이고 .lock 이 없을 때만 잡기). 찍기 테스트 `app/integration_test/ready_shots_test.dart`(커밋 안 함), 실행 `python3 tools/pane_shots.py F31F852B-262C-4F8C-9AF6-801243D48582 ~/talkverse/READY/shots/ar integration_test/ready_shots_test.dart` → jpg·sheet·README → 시뮬레이터 끄고 .lock/owner 지우고 rmdir, .queue 에서 ar 줄 지움 → uk 한 줄.
+- l2_04·l2_20 은 사용자 결정 대기 그대로.
+- 번역을 다시 할 때: `tools/i18n/content_jobs.py split/check/merge`, 에이전트 지시문은 data/i18n/TRANSLATE_CONTENT_BRIEF.md.
