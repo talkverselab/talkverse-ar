@@ -18,6 +18,7 @@ import 'package:arabic_universe/screens/letter_chart_screen.dart';
 import 'package:arabic_universe/screens/login_screen.dart';
 import 'package:arabic_universe/screens/sense_course_screen.dart';
 import 'package:arabic_universe/screens/speaking_practice_screen.dart';
+import 'package:arabic_universe/screens/sync_screen.dart';
 import 'package:arabic_universe/screens/topic_vocab_screen.dart';
 import 'package:arabic_universe/screens/ui_lang_select_screen.dart';
 import 'package:arabic_universe/screens/word_flashcard_screen.dart';
@@ -86,6 +87,24 @@ void main() {
     await LearnerPrefs.load();
     await AchievementService.instance.load();
     await DialogueService.instance.ensureLoaded();
+    // ⓪ 첫 실행 3컷: 내려받기 → 화면 언어 → 홈 (한국어 기기에서 한국어를 골라도 넘어가는지)
+    UiLang.chosen = false;
+    SyncScreen.passed = false;
+    await t.pumpWidget(const ArabicUniverseApp(syncFirst: true));
+    await shot(t, '00a_first_run_download');
+    final later = find.byType(OutlinedButton);
+    if (later.evaluate().isNotEmpty) {
+      await t.tap(later.first);
+      await wait(t, 1500);
+    }
+    await shot(t, '00b_first_run_language');
+    final ok = find.byType(FilledButton);
+    if (ok.evaluate().isNotEmpty) {
+      await t.tap(ok.first);
+      await wait(t, 3000);
+    }
+    await shot(t, '00c_first_run_home');
+    await t.pumpWidget(const SizedBox());
     await t.pumpWidget(const ArabicUniverseApp());
     await wait(t, 3000);
     final ds = DialogueService.instance;

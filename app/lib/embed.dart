@@ -96,11 +96,11 @@ class ArabicUniverseApp extends StatelessWidget {
             child: child ?? const SizedBox.shrink(),
           );
         },
-        // 처음 열면 화면 언어부터 고른다(43개국 출시, 2026-12-03) — 고르면 위 key 가 바뀌어 홈으로 넘어간다.
-        home: !UiLang.chosen
-            ? UiLangSelectScreen(onDone: () {})
-            : syncFirst
-                ? const SyncScreen(next: MainScreen())
+        // 첫 실행 = 내려받기 → 화면 언어 → 홈(공통 기준 12-08). 언어를 고르면 위 key 가 바뀌어 홈으로 넘어간다.
+        home: syncFirst && !SyncScreen.passed
+            ? SyncScreen(next: UiLang.chosen ? const MainScreen() : UiLangSelectScreen(onDone: () {}))
+            : !UiLang.chosen
+                ? UiLangSelectScreen(onDone: () {})
                 : const MainScreen(),
       ),
     );
