@@ -82,7 +82,7 @@ class TopicVocabScreen extends StatefulWidget {
 
   const TopicVocabScreen({
     super.key,
-    this.title = '주제별 단어',
+    this.title = '자주 나오는 단어', // 안이 빈도 Top500·Top1000 뿐이라 이름을 내용에 맞춤(리뷰 12-08)
     this.asset = 'assets/data/vocab/travel_words.json',
   });
 
@@ -129,7 +129,7 @@ class _TopicVocabScreenState extends State<TopicVocabScreen> {
                     fontSize: 16,
                     fontWeight: FontWeight.w800)),
             const SizedBox(height: 2),
-            Text(trf('여행 아랍어 · {0}항목', [total]),
+            Text(trf('{0}항목', [total]),
                 style: const TextStyle(
                     color: AppColors.tintaLight,
                     fontSize: 10,

@@ -353,7 +353,7 @@ class _TodayMissionState extends State<_TodayMission> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              meta.level == 'L1' ? 'حكاية ١' : meta.level,
+              meta.level == 'L1' ? '${tr('이야기')} 1' : meta.level, // 화면 문구는 화면 언어로만(리뷰 12-08)
               style: const TextStyle(
                 color: AppColors.gualdaBright,
                 fontSize: 11,
@@ -406,7 +406,7 @@ class _MenuSections extends StatelessWidget {
     final sections = <(String, List<_MenuItem>)>[
       (tr('정규과정'), [
         // 차례 = 언어감각 → L0 문장 → 절벽 단어(베트남어앱과 같게, 2026-12-03)
-        _MenuItem(label: tr('언어감각 익히기'), sub: 'حس اللغة', badge: 'L', color: AppColors.ai, // 일본어앱 정규과정 꼴(2026-11-22, Claude 원고)
+        _MenuItem(label: tr('언어감각 익히기'), sub: '', badge: 'L', color: AppColors.ai, // 일본어앱 정규과정 꼴(2026-11-22, Claude 원고)
           builder: (_) => const SenseCourseScreen()),
         _MenuItem(label: tr('L0 자주 쓰는 문장'), sub: tr('하루 20문장 · 누적 복습'), badge: 'L0', color: AppColors.beni, // 사용자 12-02, 무료
           builder: (_) => const L0CourseScreen()),
@@ -424,11 +424,11 @@ class _MenuSections extends StatelessWidget {
           builder: (_) => const MyAlphabetScreen()),
       ]),
       (tr('문법'), [
-        _MenuItem(label: tr('문법'), sub: 'قواعد', badge: 'G', color: AppColors.rojoDeep,
+        _MenuItem(label: tr('문법'), sub: '', badge: 'G', color: AppColors.rojoDeep,
           builder: (_) => const GrammarHubScreen()),
       ]),
       (tr('회화'), [
-        _MenuItem(label: tr('주제별 회화'), sub: 'محادثة', badge: 'Ch', color: AppColors.beni,
+        _MenuItem(label: tr('주제별 회화'), sub: '', badge: 'Ch', color: AppColors.beni,
           builder: (_) => const DialogueHomeScreen()),
         // 맞춤 회화(AI 다이얼로그 작성) — 작성기가 켜지고 사용자가 정할 때까지 숨김(CURRICULUM_SPEC §11, 2026-11-22)
         if (kCustomScriptLive)
@@ -436,21 +436,21 @@ class _MenuSections extends StatelessWidget {
             builder: (_) => const CustomScriptScreen()),
         _MenuItem(label: tr('문장 말하기'), sub: tr('한글 보고 아랍어로 · 7초/4초/2초'), badge: '🎙', color: AppColors.rojo,
           builder: (_) => const SpeakingPracticeScreen()),
-        _MenuItem(label: tr('문장 카드'), sub: 'جمل', badge: 'S', color: AppColors.tinta,
+        _MenuItem(label: tr('문장 카드'), sub: '', badge: 'S', color: AppColors.tinta,
           builder: (_) => const SentenceFlashcardScreen()),
       ]),
       (tr('단어'), [
-        _MenuItem(label: tr('주제별 단어'), sub: 'مفردات', badge: 'W', color: AppColors.oliva,
+        _MenuItem(label: tr('자주 나오는 단어'), sub: '', badge: 'W', color: AppColors.oliva,
           builder: (_) => const TopicVocabScreen()),
-        _MenuItem(label: tr('표현'), sub: 'تعبيرات', badge: 'E', color: AppColors.rojoLight,
+        _MenuItem(label: tr('표현'), sub: '', badge: 'E', color: AppColors.rojoLight,
           builder: (_) => TopicVocabScreen(
               title: tr('주제별 표현'),
               asset: 'assets/data/vocab/travel_expressions.json')),
-        _MenuItem(label: tr('단어 카드'), sub: 'بطاقات', badge: 'R', color: AppColors.gualdaDeep,
+        _MenuItem(label: tr('단어 카드'), sub: '', badge: 'R', color: AppColors.gualdaDeep,
           builder: (_) => const WordFlashcardScreen()),
       ]),
       (tr('참고'), [
-        _MenuItem(label: tr('청크 검색'), sub: 'بحث', badge: '🔍', color: AppColors.gualdaDeep,
+        _MenuItem(label: tr('청크 검색'), sub: '', badge: '🔍', color: AppColors.gualdaDeep,
           builder: (_) => const ChunkSearchScreen()),
       ]),
       // 부록 — 정규과정 밖의 자료(배우기 맨 아래, 2026-12-03). 지금은 키보드 연습 하나
@@ -543,12 +543,14 @@ class _MenuTile extends StatelessWidget {
                   color: AppColors.tinta,
                 ),
               ),
-              const SizedBox(height: 2),
-              Text(
-                item.sub,
-                style: const TextStyle(fontSize: 10, color: AppColors.tintaLight),
-                overflow: TextOverflow.ellipsis,
-              ),
+              if (item.sub.isNotEmpty) ...[
+                const SizedBox(height: 2),
+                Text(
+                  item.sub,
+                  style: const TextStyle(fontSize: 10, color: AppColors.tintaLight),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
             ],
           ),
         ),

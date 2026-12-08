@@ -49,7 +49,7 @@
 "좋네. 이름이야 아니면 나야?": "Nice. Your name, or me?",
 "ولا = 아니면": "ولا = or",
 "잘 지내? 라고 대답한 {name}": "{name} who answered with 'How are you?'",
-"아흐와에서 다시 만난 누르와 기분을 묻는 {name}. 「좋아」 대신 배운 말을 틀리게 써서 누르가 웃는다.": "At the ahwa, {name} meets Nour again and asks how she's doing. Instead of 'good,' the learner uses a phrase they learned but gets wrong, and Nour laughs.",
+"아흐와에서 다시 만난 누르와 기분을 묻는 {name}. 「좋아」 대신 배운 말을 틀리게 써서 누르가 웃는다.": "At the ahwa, {name} meets Nour again and asks how she's doing. Instead of 'good,' they use a phrase from class but get it wrong, and Nour laughs.",
 "아흐와": "Ahwa",
 "잘 지내?": "How are you?",
 "إزيك = 잘 지내?": "إزيك = how are you?",
@@ -107,7 +107,7 @@
 "내 거예요. 이름이 뭐예요?": "It's mine. What's your name?",
 "اسمك = 이름": "اسمك = name",
 "네 세 번 해서 물 세 병": "Said yes three times, three bottles of water",
-"동네 키오스크에서 물 한 병을 사려는 {name}. 주인이 차가운 거냐고 묻자 계속 네만 해서 세 병을 받는다.": "{name} wants to buy one bottle of water at a neighborhood kiosk. When the owner asks if it's cold, the learner keeps saying yes and ends up with three bottles.",
+"동네 키오스크에서 물 한 병을 사려는 {name}. 주인이 차가운 거냐고 묻자 계속 네만 해서 세 병을 받는다.": "{name} wants to buy one bottle of water at a neighborhood kiosk. When the owner asks if it's cold, they keep saying yes and end up with three bottles.",
 "동네 키오스크": "Neighborhood kiosk",
 "물 주세요": "Water, please.",
 "لو سمحت = 주세요": "لو سمحت = please",
@@ -965,7 +965,7 @@
 "좋아요, 내일 자세히 전화할게요": "Okay, we'll call you tomorrow with the details.",
 "고마워요, 떨어질 줄 알았어요": "Thanks. I thought I'd be rejected.",
 "여기서 내려 줘!": "Let me off here!",
-"퇴근 시간 카이로에서 {name}이 유세프 배달 오토바이 뒷자리에 탔는데 경치에 반했다가 길을 잘못 들어 내려 달라고 한다.": "Rush hour in Cairo: {name} gets on the back of Youssef's delivery motorbike and is taken with the view. Then they take a wrong turn, and the learner asks to be let off.",
+"퇴근 시간 카이로에서 {name}이 유세프 배달 오토바이 뒷자리에 탔는데 경치에 반했다가 길을 잘못 들어 내려 달라고 한다.": "Rush hour in Cairo: {name} gets on the back of Youssef's delivery motorbike and is taken with the view. After a wrong turn, they ask to be let off.",
 "카이로 거리 / 나일 다리": "Cairo streets / Nile bridge",
 "자 타, 빨리 데려다 줄게": "Come on, hop on. I'll get you there quickly.",
 "천천히 해 유세프, 길 막혀": "Take it easy, Youssef. The streets are crowded.",
@@ -3058,5 +3058,9 @@
 "하루 종일 연락이 없던 {name} 에게 누르가 메시지를 보낸다. 유수프 이야기가 나오자 누르는 응원하는 척하지만 말끝이 달라진다.": "Nour messages {name}, who has been quiet all day. When Yusuf comes up, Nour acts supportive, but her tone changes.",
 "살아 있어. 유수프랑 공부하고 있었어": "Alive. I was studying with Yusuf",
 "또 유수프? 걔는 네 머릿속에 늘 있구나": "Yusuf again? He's always on your mind",
-"유수프가 너한테 제일 좋은 사람이야. 진짜로": "Yusuf is the best one for you. Really"
+"유수프가 너한테 제일 좋은 사람이야. 진짜로": "Yusuf is the best one for you. Really",
+"집주인 아주머니가 {name}의 문을 두드린다. 문을 열었더니 음식 접시를 내민다.": "The landlady knocks on {name}'s door. When it opens, she holds out a plate of food.",
+"지하철에서 옆 사람 마리암이 {name}에게 「이거 당신 거예요?」라고 묻는다. 떨어진 건 {name}의 휴대폰이 아니라 마리암 것.": "On the metro, Mariam, sitting in the next seat, asks {name}, 'Is this yours?' What fell is not {name}'s phone but Mariam's.",
+"카림의 아흐와에서 처음 만난 누르와 이름을 주고받는 {name}. 누르가 냅킨에 이름을 한 자씩 써 준다.": "{name} meets Nour for the first time at Karim's ahwa and they exchange names. Nour writes her name on a napkin one letter at a time.",
+"오토바이 헬멧을 쓰고 온 유세프가 {name}에게 인사한다. 헬멧 때문에 못 알아본다.": "Youssef arrives wearing a motorcycle helmet and greets {name}, who doesn't recognize him because of the helmet."
 }

@@ -6,6 +6,7 @@ import 'package:flutter/services.dart' show AssetManifest, rootBundle;
 import 'script_sync.dart';
 import '../core/prefs.dart';
 
+import '../core/ui_lang.dart';
 import 'learner_prefs.dart';
 
 /// 회화 리더(일본어앱 시안 02 「만화책 읽기형」)용 회화 모델 — 2026-11-02, 일본어앱 `dialogue_service.dart` 를 옮김.
@@ -148,9 +149,11 @@ class Dialogue {
       );
 
   /// 화면에 보일 장면 설명 — 원고의 「A」(학습자)와 `{name}` 을 이름(없으면 「나」)으로(일본어앱 빌드 111).
-  String get sceneShown => scene
-      .replaceAll('{name}', speakerName('A'))
-      .replaceAllMapped(RegExp(r'(?<![A-Za-z])A(?![A-Za-z]) ?(?=[가-힣])'), (_) => speakerName('A'));
+  /// 한국어 밖 화면에서는 이름이 없을 때 「나」(→ Me)가 문장 속에 들어가 어색하므로 기본 학습자 이름(Alex·Stella)을 쓴다(리뷰 12-08).
+  String get sceneShown {
+    final n = LearnerPrefs.name.value.isNotEmpty ? LearnerPrefs.name.value : (UiLang.code == 'ko' ? '나' : LearnerPrefs.defaultName(ko: true));
+    return scene.replaceAll('{name}', n).replaceAllMapped(RegExp(r'(?<![A-Za-z])A(?![A-Za-z]) ?(?=[가-힣])'), (_) => n);
+  }
   /// 화자 표시 이름. `{name}` 자리는 학습자 이름(없으면 「나」).
   String speakerName(String sp) {
     final raw = speakers[sp] ?? sp;

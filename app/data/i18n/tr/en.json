@@ -1,5 +1,6 @@
 {
 "s": {
+"{0}항목": "{0} items",
 "결제는 App Store 에서 처리됩니다. 표시 가격은 스토어 가격을 따르며 세금이 포함될 수 있습니다. 숨은 요금은 없습니다.": "Payments are processed by the App Store. Prices shown follow store pricing and may include tax. There are no hidden fees.",
 "결제는 Google Play 에서 처리됩니다. 표시 가격은 스토어 가격을 따르며 세금이 포함될 수 있습니다. 숨은 요금은 없습니다.": "Payments are processed by Google Play. Prices shown follow store pricing and may include tax. There are no hidden fees.",
 "문법 {0}단계부터": "Grammar from stage {0}",
@@ -890,7 +891,7 @@
 "확인 중": "Checking",
 "확인하는 중…": "Checking…",
 "환불 심사 때 이용 기록이 스토어에 제공될 수 있습니다.": "Your usage records may be provided to the store during a refund review.",
-"활용 골격": "Conjugation frame",
+"활용 골격": "Verb patterns",
 "회색 글자는 Pali (불교 경전·법률·격식) 전용입니다.\n외우지 마세요. 일상 미얀마어 회화에 거의 등장하지 않습니다.": "Gray letters are Pali-only (Buddhist scriptures · law · formal use).\nDon't memorize them. They almost never appear in everyday Burmese conversation.",
 "회식에서 자기소개": "Introducing yourself at a team dinner",
 "회의에 지각해서 사과": "Apologizing for being late to a meeting",

@@ -118,7 +118,8 @@ class _ChunkSearchScreenState extends State<ChunkSearchScreen> {
         Text(tr('자주 나오는 단어'),
             style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.tinta)),
         const SizedBox(height: 10),
-        Wrap(
+        // 아랍어 낱말만 있는 줄 — 오른쪽부터 놓는다(리뷰 12-08)
+        SizedBox(width: double.infinity, child: Directionality(textDirection: TextDirection.rtl, child: Wrap(
           spacing: 8,
           runSpacing: 8,
           children: [
@@ -132,7 +133,7 @@ class _ChunkSearchScreenState extends State<ChunkSearchScreen> {
                 },
               ),
           ],
-        ),
+        ))),
       ],
     );
   }

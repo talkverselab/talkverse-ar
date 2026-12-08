@@ -48,7 +48,7 @@ void main() {
       expect(order(t, l0, cliff), lessThan(0));
       // 절벽 단어는 정규과정 묶음의 끝 — 다음 묶음 제목(기초)보다 위, 단어 묶음에는 없다
       expect(order(t, cliff, next), lessThan(0));
-      expect(order(t, cliff, find.text('주제별 단어')), lessThan(0));
+      expect(order(t, cliff, find.text('자주 나오는 단어')), lessThan(0));
       expect(order(t, find.text('문법').first, find.text('주제별 회화')), lessThan(0)); // 나머지 묶음은 그대로
       expect(t.takeException(), isNull);
     });

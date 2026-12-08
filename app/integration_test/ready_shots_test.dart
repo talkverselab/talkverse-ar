@@ -64,6 +64,16 @@ void main() {
     await wait(t, 1200);
   }
 
+  // 홈 아래쪽 메뉴(이름·밑 글이 화면 언어로만 나오는지)
+  Future<void> homeMenu(WidgetTester t) async {
+    final sc = find.byType(Scrollable);
+    if (sc.evaluate().isEmpty) return;
+    await t.drag(sc.first, const Offset(0, -520));
+    await shot(t, '01b_home_menu');
+    await t.drag(sc.first, const Offset(0, 900));
+    await wait(t, 600);
+  }
+
   // 이용권 — 잠긴 편에서 시트로 열어 위쪽·아래쪽 두 장
   Future<void> paywall(WidgetTester t, Dialogue locked) async {
     Entitlement.gate(t.element(find.byType(Scaffold).first), Access.dialogueFree(locked));
@@ -112,6 +122,7 @@ void main() {
 
     // ① 첫 화면 ② 탭
     await shot(t, '01_home');
+    await homeMenu(t);
     await tab(t, Icons.menu_book_outlined);
     await shot(t, '02_tab_dialogue');
     await tab(t, Icons.bar_chart_outlined);
@@ -149,6 +160,10 @@ void main() {
     await t.pumpWidget(const ArabicUniverseApp());
     await wait(t, 4000);
     await shot(t, '01_home');
+    await homeMenu(t);
+    await tab(t, Icons.bar_chart_outlined);
+    await shot(t, '03_tab_progress');
+    await tab(t, Icons.home_outlined);
     await open(t, '06_dialogue_home', const DialogueHomeScreen());
     await open(t, '07_old_episode_r0_friends_a1', DialogueScreen(dialogue: old));
     await open(t, '08_new_episode_l1_01', DialogueScreen(dialogue: fresh));

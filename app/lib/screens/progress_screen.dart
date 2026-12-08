@@ -21,7 +21,7 @@ class ProgressScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.cal,
       appBar: AppBar(
-        title: Text(tr('달성률 · تقدم')),
+        title: Text(tr('달성률')),
         actions: [
           IconButton(icon: const Icon(Icons.refresh), onPressed: () => Achieve.tick.value++),
         ],
