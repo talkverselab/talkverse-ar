@@ -1,4 +1,5 @@
 import '../core/embed_env.dart';
+import '../core/blocked_words.dart';
 import 'dart:convert';
 
 import 'package:csv/csv.dart';
@@ -41,7 +42,7 @@ class WordLookup {
       for (final r in cliff.skip(1)) {
         if (r.length < 4) continue;
         final w = '${r[1]}'.trim();
-        if (w.isEmpty || w.startsWith('ـ')) continue;
+        if (w.isEmpty || w.startsWith('ـ') || kBlockedWords.contains(w)) continue;
         _byKey.putIfAbsent(key(w), () => WordEntry(w, '${r[3]}'.trim(), '${r[2]}'.trim()));
       }
       final rows = const CsvToListConverter(eol: '\n').convert(await rootBundle.loadString(assetPath('assets/data/freq/lang_es_top.csv')));

@@ -1,4 +1,5 @@
 import '../core/embed_env.dart';
+import '../core/blocked_words.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart' hide Text;
@@ -69,6 +70,7 @@ class _WordFreqScreenState extends State<WordFreqScreen> {
       for (final w in (j['words'] as List).cast<Map<String, dynamic>>()) {
         final rank = (w['rank'] as num?)?.toInt() ?? 0;
         if (rank < 1 || rank > kWordCap) continue;
+        if (blockedExcl(w['excl'] as String?) || kBlockedWords.contains(w['word'])) continue; // 욕설·성적인 말은 화면에서 뺀다(12+)
         entries.add(CliffWord(rank: rank, word: '${w['word'] ?? w['lemma']}', rd: '${w['reading'] ?? ''}', ko: '${w['ko'] ?? ''}',
             region: (w['level'] as String?) ?? cliffLevelOf(rank), excl: w['excl'] as String?));
       }

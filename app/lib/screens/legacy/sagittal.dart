@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart' hide Text;
 import '../../core/tr_text.dart';
+import '../../core/embed_env.dart';
 
 import 'legacy_shim.dart';
 
@@ -67,7 +68,7 @@ class SagittalCard extends StatelessWidget {
         // 그림 파일은 머리 전체 단면에서 입·목 부분만 잘라 둔 것(왼쪽 = 목, 오른쪽 = 입술).
         ClipRRect(
           borderRadius: BorderRadius.circular(8),
-          child: Image.asset('assets/alphabet/sagittal/${info.file}.png', width: 140, height: 140, fit: BoxFit.cover),
+          child: Image.asset(assetPath('assets/alphabet/sagittal/${info.file}.png'), width: 140, height: 140, fit: BoxFit.cover),
         ),
         const SizedBox(width: 12),
         Expanded(

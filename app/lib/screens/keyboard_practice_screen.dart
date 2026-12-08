@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../core/blocked_words.dart';
 import 'package:csv/csv.dart';
 import 'package:flutter/material.dart' hide Text;
 import '../core/tr_text.dart';
@@ -57,7 +58,7 @@ class KeyboardData {
     for (final row in rows.skip(1)) {
       if (row.length <= w || row.length <= k) continue;
       final word = '${row[w]}'.trim(), ko = '${row[k]}'.trim();
-      if (!easyWord.hasMatch(word) || ko.isEmpty || !seen.add(word)) continue;
+      if (!easyWord.hasMatch(word) || ko.isEmpty || kBlockedWords.contains(word) || !seen.add(word)) continue;
       out.add(TypeItem(word, r >= 0 && row.length > r ? '${row[r]}'.trim() : '', ko));
       if (out.length >= max) break;
     }
