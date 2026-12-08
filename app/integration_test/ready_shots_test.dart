@@ -6,6 +6,7 @@ import 'package:arabic_universe/core/l10n.dart';
 import 'package:arabic_universe/data/db/app_database.dart';
 import 'package:arabic_universe/data/db/seed_loader.dart';
 import 'package:arabic_universe/data/entitlement.dart';
+import 'package:arabic_universe/data/purchase.dart';
 import 'package:arabic_universe/main.dart';
 import 'package:arabic_universe/screens/about_screen.dart';
 import 'package:arabic_universe/screens/appendix_screen.dart';
@@ -76,6 +77,7 @@ void main() {
 
   // 이용권 — 잠긴 편에서 시트로 열어 위쪽·아래쪽 두 장
   Future<void> paywall(WidgetTester t, Dialogue locked) async {
+    Purchase.reloadProducts().ignore(); // 앱은 시작할 때 부른다 — 테스트는 main() 을 거치지 않으므로 여기서
     Entitlement.gate(t.element(find.byType(Scaffold).first), Access.dialogueFree(locked));
     await wait(t, 22000); // 스토어 상품 불러오기(시뮬레이터에서는 20초 뒤 실패) 기다림
     await shot(t, '21_paywall_top');

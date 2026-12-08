@@ -297,7 +297,19 @@ class _TodayMissionState extends State<_TodayMission> {
   @override
   void initState() {
     super.initState();
+    UiLang.contentRev.addListener(_onContent);
     _load();
+  }
+
+  // 뜻풀이 묶음이 뒤늦게 오면 단계 제목을 화면 언어로 다시 그린다
+  void _onContent() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    UiLang.contentRev.removeListener(_onContent);
+    super.dispose();
   }
 
   Future<void> _load() async {

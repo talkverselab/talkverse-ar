@@ -48,6 +48,9 @@ class UiLang {
   /// 바뀌면 앱 전체를 다시 그린다(embed.dart 가 듣는다). 고를 때마다 1씩 오른다 — 처음 고를 때 한국어를 골라도 다음 화면으로 넘어가게.
   static final ValueNotifier<int> epoch = ValueNotifier<int>(0);
 
+  /// 뜻풀이 묶음을 새로 받아 표가 바뀌면 오른다 — 이미 그려진 홈이 다시 그리게.
+  static final ValueNotifier<int> contentRev = ValueNotifier<int>(0);
+
   static const _key = 'ui_lang';
   static const _oldKey = 'app_lang'; // 옛 설정(한국어·English·日本語·中文 돌려 고르기)
   static Map<String, String> _s = const {};
@@ -174,7 +177,10 @@ class UiLang {
       await f.writeAsBytes(r.bodyBytes, flush: true);
       final tag = r.headers['etag'];
       if (tag != null) await p.setString(tagKey, tag);
-      if (c == code || (c == 'en' && code != 'ko')) await _load0(fetch: false);
+      if (c == code || (c == 'en' && code != 'ko')) {
+        await _load0(fetch: false);
+        contentRev.value++;
+      }
     } catch (_) {/* 없거나 끊기면 다음에 */}
   }
 
