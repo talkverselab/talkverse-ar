@@ -1,5 +1,7 @@
 {
 "s": {
+"결제는 App Store 에서 처리됩니다. 표시 가격은 스토어 가격을 따르며 세금이 포함될 수 있습니다. 숨은 요금은 없습니다.": "Payments are processed by the App Store. Prices shown follow store pricing and may include tax. There are no hidden fees.",
+"결제는 Google Play 에서 처리됩니다. 표시 가격은 스토어 가격을 따르며 세금이 포함될 수 있습니다. 숨은 요금은 없습니다.": "Payments are processed by Google Play. Prices shown follow store pricing and may include tax. There are no hidden fees.",
 "문법 {0}단계부터": "Grammar from stage {0}",
 "언어감각 익히기 {0}단계부터": "Language Sense from stage {0}",
 "일(요일)": "Sun",

@@ -137,7 +137,7 @@ class _SenseCourseScreenState extends State<SenseCourseScreen> {
       final open = Access.open(Access.senseLevelFree(lvNo));
       children.add(Padding(
         padding: const EdgeInsets.fromLTRB(2, 18, 2, 8),
-        child: Text('${SenseCourse.label(lvNo)}  ${lv['title']}',
+        child: Text('${SenseCourse.label(lvNo)}  ${tr(lv['title'] as String)}',
             style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.sumi)),
       ));
       var n = 1;
@@ -179,13 +179,14 @@ class _SenseCourseScreenState extends State<SenseCourseScreen> {
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                 child: Row(children: [
-                  SizedBox(
-                    width: 44,
+                  Container(
+                    constraints: const BoxConstraints(minWidth: 44, maxWidth: 110),
+                    padding: const EdgeInsetsDirectional.only(end: 8),
                     child: Text(isRef(ls) ? tr('참고') : trf('{0}회', [n]),
                         style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.ai)),
                   ),
                   Expanded(
-                    child: Text(ls['title'] as String,
+                    child: Text(tr(ls['title'] as String),
                         style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.sumi)),
                   ),
                   if (!open)

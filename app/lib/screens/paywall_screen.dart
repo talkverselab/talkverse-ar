@@ -49,6 +49,13 @@ class _PaywallScreenState extends State<PaywallScreen> {
         (true, _) => tr('종합 패키지 평생 — 모든 언어(서비스 운영 기간 동안)'),
       };
 
+  /// 결제 안내 — 번역 추출기가 찾도록 문자열 끼워 넣기 밖에 둔다
+  String _payNote() {
+    final ios = tr('결제는 App Store 에서 처리됩니다. 표시 가격은 스토어 가격을 따르며 세금이 포함될 수 있습니다. 숨은 요금은 없습니다.');
+    final play = tr('결제는 Google Play 에서 처리됩니다. 표시 가격은 스토어 가격을 따르며 세금이 포함될 수 있습니다. 숨은 요금은 없습니다.');
+    return isIOS ? ios : play;
+  }
+
   String _terms(Plan p) => p.lifetime ? tr('한 번 결제 · 자동 갱신 없음') : trf('{0}마다 자동 갱신 · 언제든 해지', [p.months == 12 ? tr('1년') : trf('{0}개월', [p.months])]);
 
   @override
@@ -113,7 +120,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        '${isIOS ? tr('결제는 App Store 에서 처리됩니다. 표시 가격은 스토어 가격을 따르며 세금이 포함될 수 있습니다. 숨은 요금은 없습니다.') : tr('결제는 Google Play 에서 처리됩니다. 표시 가격은 스토어 가격을 따르며 세금이 포함될 수 있습니다. 숨은 요금은 없습니다.')} ${Usage.storeRefundLine}',
+                        '${_payNote()} ${Usage.storeRefundLine}',
                         style: const TextStyle(fontSize: 11, color: AppColors.tintaLight, height: 1.4),
                       ),
                       const LegalLinks(),
@@ -166,7 +173,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                           : Text(tr('로그인됨 — 구매는 Talkverse 계정에 기록되어 다른 기기에서도 열립니다.'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 12.5, color: AppColors.tintaLight)),
                     ),
                     Text(
-                      '${isIOS ? tr('결제는 App Store 에서 처리됩니다. 표시 가격은 스토어 가격을 따르며 세금이 포함될 수 있습니다. 숨은 요금은 없습니다.') : tr('결제는 Google Play 에서 처리됩니다. 표시 가격은 스토어 가격을 따르며 세금이 포함될 수 있습니다. 숨은 요금은 없습니다.')} ${Usage.storeRefundLine}',
+                      '${_payNote()} ${Usage.storeRefundLine}',
                       textAlign: TextAlign.center,
                       style: const TextStyle(fontSize: 11, color: AppColors.tintaLight, height: 1.4),
                     ),

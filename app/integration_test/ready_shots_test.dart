@@ -46,7 +46,7 @@ void main() {
     await wait(t, 2500);
     // ignore: avoid_print
     print('SHOT:${name}_$lang');
-    await wait(t, 2500);
+    await wait(t, 6000); // 화면 둘인 기기는 찍는 데 몇 초 걸린다 — 다음 화면으로 넘어가 버리지 않게
   }
 
   NavigatorState nav(WidgetTester t) => Navigator.of(t.element(find.byType(Scaffold).first));
@@ -67,7 +67,7 @@ void main() {
   // 이용권 — 잠긴 편에서 시트로 열어 위쪽·아래쪽 두 장
   Future<void> paywall(WidgetTester t, Dialogue locked) async {
     Entitlement.gate(t.element(find.byType(Scaffold).first), Access.dialogueFree(locked));
-    await wait(t, 6000); // 스토어 상품 불러오기(시뮬레이터에서는 실패) 기다림
+    await wait(t, 22000); // 스토어 상품 불러오기(시뮬레이터에서는 20초 뒤 실패) 기다림
     await shot(t, '21_paywall_top');
     final sc = find.descendant(of: find.byType(BottomSheet), matching: find.byType(Scrollable));
     if (sc.evaluate().isNotEmpty) {

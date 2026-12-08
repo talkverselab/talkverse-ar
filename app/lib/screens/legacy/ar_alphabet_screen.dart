@@ -315,6 +315,7 @@ class _ArAlphabetScreenState extends State<ArAlphabetScreen> {
       color: LegacyColors.dangerDark.withValues(alpha: 0.08),
       child: Text(
         '⚠ 이 10 자는 어근 (단어 뼈대) 으로도 쓰인다. 본 강의는 접사 모드만 학습.',
+        textDirection: TextDirection.ltr, // 화면은 오른쪽→왼쪽이지만 안내문은 한글·라틴 글자
         textAlign: TextAlign.center,
         style: GoogleFonts.notoSans(
           fontSize: 11.5,

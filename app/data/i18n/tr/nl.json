@@ -1,5 +1,7 @@
 {
 "s": {
+"결제는 App Store 에서 처리됩니다. 표시 가격은 스토어 가격을 따르며 세금이 포함될 수 있습니다. 숨은 요금은 없습니다.": "Betalingen verlopen via de App Store. De getoonde prijzen volgen de prijzen van de store en kunnen inclusief belasting zijn. Er zijn geen verborgen kosten.",
+"결제는 Google Play 에서 처리됩니다. 표시 가격은 스토어 가격을 따르며 세금이 포함될 수 있습니다. 숨은 요금은 없습니다.": "Betalingen verlopen via Google Play. De getoonde prijzen volgen de prijzen van de store en kunnen inclusief belasting zijn. Er zijn geen verborgen kosten.",
 "문법 {0}단계부터": "Grammatica vanaf stap {0}",
 "언어감각 익히기 {0}단계부터": "Taalgevoel vanaf stap {0}",
 "일(요일)": "zo",

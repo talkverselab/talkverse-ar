@@ -28,6 +28,10 @@ import 'topic_vocab_screen.dart';
 import 'word_flashcard_screen.dart';
 import 'word_freq_screen.dart';
 import '../core/l10n.dart';
+import '../core/ui_lang.dart';
+
+/// 낱말 뜻으로 옮긴 제목(「market」)의 첫 글자를 대문자로
+String _cap(String s) => s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
 
 
 /// 기초 메뉴의 「미얀마 알파벳」(사용자 12-02 되살림, b8ebe35) — 12-08 심사 준비로 숨김.
@@ -359,7 +363,7 @@ class _TodayMissionState extends State<_TodayMission> {
             ),
             const SizedBox(height: 6),
             Text(
-              '${meta.level} · ${meta.title}',
+              '${meta.level} · ${_cap(UiLang.trWord(meta.title))}',
               style: const TextStyle(
                 color: AppColors.cal,
                 fontSize: 19,
@@ -383,7 +387,7 @@ class _TodayMissionState extends State<_TodayMission> {
             ),
             const SizedBox(height: 6),
             Text(
-              '$_learned / $_total ${tr('턴')}',
+              trf('{0}턴', ['$_learned / $_total ']),
               style: const TextStyle(color: AppColors.cal, fontSize: 11, fontWeight: FontWeight.w600),
             ),
           ],
