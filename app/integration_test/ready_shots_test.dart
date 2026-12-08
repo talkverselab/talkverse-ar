@@ -171,6 +171,20 @@ void main() {
     await open(t, '08_new_episode_l1_01', DialogueScreen(dialogue: fresh));
     await open(t, '09_cliff_words', const WordFreqScreen());
     await open(t, '10_word_card', const WordFlashcardScreen());
+    // 요일 글자와 겹치는 낱말 뜻(「일」= work — Sun 이 아님): L1 구간 142위 شغل
+    try {
+      nav(t).push(MaterialPageRoute(builder: (_) => const WordFreqScreen()));
+      await wait(t, 2500);
+      await t.tap(find.textContaining('L1 ·').first);
+      await wait(t, 1200);
+      await t.scrollUntilVisible(find.text('شغل').first, 250, scrollable: find.byType(Scrollable).last, maxScrolls: 40);
+      await shot(t, '09b_cliff_word_il');
+    } catch (e) {
+      // ignore: avoid_print
+      print('09b 건너뜀: $e');
+    }
+    nav(t).popUntil((r) => r.isFirst);
+    await wait(t, 800);
     await open(t, '11_topic_words', const TopicVocabScreen());
     await open(t, '13_sense', const SenseCourseScreen());
     await open(t, '14_grammar', const GrammarHubScreen());
