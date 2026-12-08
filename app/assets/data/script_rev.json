@@ -1,7 +1,7 @@
 {
 "files": {
 "cliff/levels_ar.json": "eeeab2732541",
-"cliff/words_ar.json": "300814caeccb",
+"cliff/words_ar.json": "9a915d0ca7f0",
 "dialogues/R0/culture/r0_culture_a1.json": "a8c2adf9ecbe",
 "dialogues/R0/friends/r0_friends_a1.json": "c821fe942c5e",
 "dialogues/R0/friends/r0_friends_a2.json": "624612bf287c",
@@ -168,7 +168,7 @@
 "dialogues/R3/work/r3_work_b1.json": "cd2be0231f3d",
 "dialogues/R4/culture/r4_culture_b1.json": "f573e7e0a22e",
 "dialogues/R4/friends/r4_friends_b1.json": "a671412fad5f",
-"dialogues/R4/life/r4_life_b1.json": "bbe0901f398e",
+"dialogues/R4/life/r4_life_b1.json": "c3e5e66845bb",
 "dialogues/R4/love/r4_love_b1.json": "fd8092ec260e",
 "dialogues/R4/travel/r4_travel_b1.json": "4ae6698be64a",
 "dialogues/R4/work/r4_work_b1.json": "54c53158abda",
@@ -177,7 +177,7 @@
 "dialogues/R5/love/r5_love_b1.json": "9106e8ffeb33",
 "dialogues/R5/study/r5_study_b1.json": "24de10b3a424",
 "dialogues/R5/work/r5_work_b1.json": "cf4d4d923aaf",
-"grammar/lesson1.json": "78ed7fc747dc",
+"grammar/lesson1.json": "32858e8c3a49",
 "grammar/sense_course.json": "51b9bdb19eff",
 "i18n/de.json": "e1b5b9b4d2fb",
 "i18n/en.json": "9f39762b860b",
@@ -202,5 +202,5 @@
 "i18n/zh-Hant.json": "4664b6b671a0",
 "sentences/ar_l0_sentences.json": "ef6c1a815aa1"
 },
-"rev": 9
+"rev": 10
 }
