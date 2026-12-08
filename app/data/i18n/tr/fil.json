@@ -1,5 +1,17 @@
 {
 "s": {
+"무료 범위": "Libreng gamitin",
+"커리큘럼 1단계": "Kurikulum Hakbang 1",
+"회화 1단계까지": "Usapan hanggang Hakbang 1",
+"문법 전부": "Lahat ng gramatika",
+"문법 {0}단계까지": "Gramatika hanggang Hakbang {0}",
+"언어감각 익히기 {0}단계까지": "Language Sense hanggang Hakbang {0}",
+"문법 단계": "Mga hakbang ng gramatika",
+"{0} / {1}단계": "{0} / {1} hakbang",
+"첫 문법 단계": "Unang hakbang ng gramatika",
+"문법 단계 하나 열어 보기": "Magbukas ng isang hakbang ng gramatika",
+"1일": "1 araw",
+"{0}문장 · 3단계 통과 {1}": "{0} pangungusap · pasado sa Hakbang 3: {1}",
 "없음 — 회화에서 「{0}」로 보여요": "Wala — lalabas bilang \"{0}\" sa usapan",
 "{0}항목": "{0} aytem",
 "결제는 App Store 에서 처리됩니다. 표시 가격은 스토어 가격을 따르며 세금이 포함될 수 있습니다. 숨은 요금은 없습니다.": "Pinoproseso ang bayad sa App Store. Sumusunod ang ipinapakitang presyo sa presyo sa store at maaaring may kasamang buwis. Walang nakatagong singil.",

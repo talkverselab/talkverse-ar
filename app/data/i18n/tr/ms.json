@@ -1,5 +1,17 @@
 {
 "s": {
+"무료 범위": "Percuma digunakan",
+"커리큘럼 1단계": "Kurikulum Peringkat 1",
+"회화 1단계까지": "Perbualan hingga Peringkat 1",
+"문법 전부": "Semua tatabahasa",
+"문법 {0}단계까지": "Tatabahasa hingga Peringkat {0}",
+"언어감각 익히기 {0}단계까지": "Deria Bahasa hingga Peringkat {0}",
+"문법 단계": "Peringkat tatabahasa",
+"{0} / {1}단계": "{0} / {1} peringkat",
+"첫 문법 단계": "Peringkat tatabahasa pertama",
+"문법 단계 하나 열어 보기": "Buka satu peringkat tatabahasa",
+"1일": "1 hari",
+"{0}문장 · 3단계 통과 {1}": "{0} ayat · lulus peringkat 3 {1}",
 "없음 — 회화에서 「{0}」로 보여요": "Tiada — dipaparkan sebagai “{0}” dalam perbualan",
 "{0}항목": "{0} item",
 "결제는 App Store 에서 처리됩니다. 표시 가격은 스토어 가격을 따르며 세금이 포함될 수 있습니다. 숨은 요금은 없습니다.": "Bayaran diproses di App Store. Harga yang dipaparkan mengikut harga kedai dan mungkin termasuk cukai. Tiada caj tersembunyi.",

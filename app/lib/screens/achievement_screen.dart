@@ -143,8 +143,8 @@ class AchievementPane extends StatelessWidget {
                       ),
                       const SizedBox(height: 6),
                       _stat('🏅', tr('배지'), '${s.earned} / ${s.badges.length}'),
-                      _stat('🔥', tr('연속'), trf('{0}일', [s.streak])),
-                      _stat('📅', tr('공부한 날'), trf('{0}일', [s.studyDays])),
+                      _stat('🔥', tr('연속'), _days(s.streak)),
+                      _stat('📅', tr('공부한 날'), _days(s.studyDays)),
                     ],
                   ),
                 ),
@@ -273,3 +273,6 @@ class AchievementPane extends StatelessWidget {
     ),
   );
 }
+
+/// 날 수 — 하루는 따로(영어 1 day)
+String _days(int n) => n == 1 ? tr('1일') : trf('{0}일', [n]);

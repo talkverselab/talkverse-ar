@@ -1,5 +1,17 @@
 {
 "s": {
+"무료 범위": "Uso gratuito",
+"커리큘럼 1단계": "Currículo etapa 1",
+"회화 1단계까지": "Diálogos até a etapa 1",
+"문법 전부": "Toda a gramática",
+"문법 {0}단계까지": "Gramática até a etapa {0}",
+"언어감각 익히기 {0}단계까지": "Senso da Língua até a etapa {0}",
+"문법 단계": "Etapas de gramática",
+"{0} / {1}단계": "{0} / {1} etapas",
+"첫 문법 단계": "Primeira etapa de gramática",
+"문법 단계 하나 열어 보기": "Abra uma etapa de gramática",
+"1일": "1 dia",
+"{0}문장 · 3단계 통과 {1}": "{0} frases · etapa 3 aprovada {1}",
 "없음 — 회화에서 「{0}」로 보여요": "Nenhum — aparece como “{0}” nos diálogos",
 "{0}항목": "{0} itens",
 "결제는 App Store 에서 처리됩니다. 표시 가격은 스토어 가격을 따르며 세금이 포함될 수 있습니다. 숨은 요금은 없습니다.": "O pagamento é processado pela App Store. O preço exibido segue o preço da loja e pode incluir impostos. Não há taxas ocultas.",

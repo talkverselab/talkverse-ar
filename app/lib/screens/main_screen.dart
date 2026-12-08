@@ -365,7 +365,7 @@ class _TodayMissionState extends State<_TodayMission> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              meta.level == 'L1' ? '${tr('이야기')} 1' : meta.level, // 화면 문구는 화면 언어로만(리뷰 12-08)
+              '${tr('이야기')} ${meta.level.replaceFirst('L', '')}', // 화면 문구는 화면 언어로만(리뷰 12-08)
               style: const TextStyle(
                 color: AppColors.gualdaBright,
                 fontSize: 11,
@@ -375,7 +375,7 @@ class _TodayMissionState extends State<_TodayMission> {
             ),
             const SizedBox(height: 6),
             Text(
-              '${meta.level} · ${_cap(UiLang.trWord(meta.title))}',
+              _cap(UiLang.trWord(meta.title)),
               style: const TextStyle(
                 color: AppColors.cal,
                 fontSize: 19,

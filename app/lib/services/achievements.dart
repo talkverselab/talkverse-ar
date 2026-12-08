@@ -269,7 +269,7 @@ class Achieve {
       AchArea('glyph', '🔤', '글자 모양', i.glyphDone, i.glyphTotal, '{0} / {1}개'),
       AchArea('l0', '🗣️', 'L0 자주 쓰는 문장', i.l0Done, i.l0Days, '{0} / {1}일'),
       AchArea('sense', '🧠', '언어감각 익히기', i.senseDone, i.senseTotal, '{0} / {1}회'),
-      AchArea('grammar', '📐', '문법 스텝', i.grammarDone, i.grammarTotal, '{0} / {1}스텝'),
+      AchArea('grammar', '📐', '문법 단계', i.grammarDone, i.grammarTotal, '{0} / {1}단계'),
       for (final (r, done, total) in i.dialogues)
         AchArea('dlg_$r', '💬', '{0} 회화', done, total, '{0} / {1}편', arg: DialogueService.levelKo[r] ?? r),
       AchArea('turns', '📖', '이야기 문장 익히기', i.turnsLearned, i.turnsTotal, '{0} / {1}문장'),
@@ -286,7 +286,7 @@ class Achieve {
       AchBadge('l0', '🌳', 'L0 완주', 'L0 문장을 끝까지 마치기', has('l0')),
       AchBadge('sense1', '🧠', '감각의 시작', '언어감각 한 회 끝내기', i.senseDone >= 1),
       AchBadge('sense', '🎓', '언어감각 완주', '언어감각을 모두 끝내기', has('sense')),
-      AchBadge('grammar1', '📐', '첫 문법 스텝', '문법 스텝 하나 열어 보기', i.grammarDone >= 1),
+      AchBadge('grammar1', '📐', '첫 문법 단계', '문법 단계 하나 열어 보기', i.grammarDone >= 1),
       AchBadge('dlg1', '💬', '첫 회화', '회화 한 편 끝까지 듣기', dlgDone >= 1),
       AchBadge('dlg10', '🗨️', '회화 10편', '회화 10편 끝까지 듣기', dlgDone >= 10),
       AchBadge('dlg30', '📚', '회화 30편', '회화 30편 끝까지 듣기', dlgDone >= 30),

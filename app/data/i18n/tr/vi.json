@@ -1,5 +1,17 @@
 {
 "s": {
+"무료 범위": "Dùng miễn phí",
+"커리큘럼 1단계": "Giáo trình giai đoạn 1",
+"회화 1단계까지": "Hội thoại đến giai đoạn 1",
+"문법 전부": "Toàn bộ ngữ pháp",
+"문법 {0}단계까지": "Ngữ pháp đến giai đoạn {0}",
+"언어감각 익히기 {0}단계까지": "Cảm nhận ngôn ngữ đến giai đoạn {0}",
+"문법 단계": "Các giai đoạn ngữ pháp",
+"{0} / {1}단계": "{0} / {1} giai đoạn",
+"첫 문법 단계": "Giai đoạn ngữ pháp đầu tiên",
+"문법 단계 하나 열어 보기": "Mở một giai đoạn ngữ pháp",
+"1일": "1 ngày",
+"{0}문장 · 3단계 통과 {1}": "{0} câu · Qua giai đoạn 3: {1}",
 "없음 — 회화에서 「{0}」로 보여요": "Không có — trong hội thoại sẽ hiện là “{0}”",
 "{0}항목": "{0} mục",
 "결제는 App Store 에서 처리됩니다. 표시 가격은 스토어 가격을 따르며 세금이 포함될 수 있습니다. 숨은 요금은 없습니다.": "Thanh toán được xử lý qua App Store. Giá hiển thị theo giá của cửa hàng và có thể đã gồm thuế. Không có phí ẩn.",

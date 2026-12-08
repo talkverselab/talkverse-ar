@@ -1,5 +1,17 @@
 {
 "s": {
+"무료 범위": "Free to use",
+"커리큘럼 1단계": "Curriculum stage 1",
+"회화 1단계까지": "Dialogues up to stage 1",
+"문법 전부": "All grammar",
+"문법 {0}단계까지": "Grammar up to stage {0}",
+"언어감각 익히기 {0}단계까지": "Language Sense up to stage {0}",
+"문법 단계": "Grammar stages",
+"{0} / {1}단계": "{0} / {1} stages",
+"첫 문법 단계": "First grammar stage",
+"문법 단계 하나 열어 보기": "Open one grammar stage",
+"1일": "1 day",
+"{0}문장 · 3단계 통과 {1}": "{0} sentences · Stage 3 passed {1}",
 "없음 — 회화에서 「{0}」로 보여요": "None — shown as “{0}” in dialogues",
 "{0}항목": "{0} items",
 "결제는 App Store 에서 처리됩니다. 표시 가격은 스토어 가격을 따르며 세금이 포함될 수 있습니다. 숨은 요금은 없습니다.": "Payments are processed by the App Store. Prices shown follow store pricing and may include tax. There are no hidden fees.",
