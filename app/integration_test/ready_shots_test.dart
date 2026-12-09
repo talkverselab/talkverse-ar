@@ -190,6 +190,7 @@ void main() {
     await open(t, '14_grammar', const GrammarHubScreen());
     await open(t, '17_chunk_search', const ChunkSearchScreen());
     await paywall(t, locked);
+    await open(t, '23_login', const LoginScreen());
     await UiLang.set('ko');
   });
 }
