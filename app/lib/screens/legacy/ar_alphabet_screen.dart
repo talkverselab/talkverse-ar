@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart' hide Text;
 import '../../core/tr_text.dart';
+import '../../core/l10n.dart';
 
 import 'ar_alphabet_data.dart';
 import 'legacy_shim.dart';
@@ -312,15 +313,14 @@ class _ArAlphabetScreenState extends State<ArAlphabetScreen> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      color: LegacyColors.dangerDark.withValues(alpha: 0.08),
       child: Text(
-        '⚠ 이 10 자는 어근 (단어 뼈대) 으로도 쓰인다. 본 강의는 접사 모드만 학습.',
+        tr('이 10자는 낱말 뼈대(어근)로도 쓰여요. 여기서는 붙는 말(접사)로 익혀요.'),
         textDirection: TextDirection.ltr, // 화면은 오른쪽→왼쪽이지만 안내문은 한글·라틴 글자
         textAlign: TextAlign.center,
         style: GoogleFonts.notoSans(
-          fontSize: 11.5,
-          color: LegacyColors.dangerDark,
-          fontWeight: FontWeight.w600,
+          fontSize: 12,
+          color: Colors.black54,
+          fontWeight: FontWeight.w500,
         ),
       ),
     );

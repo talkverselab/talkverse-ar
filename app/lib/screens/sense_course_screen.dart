@@ -59,6 +59,13 @@ class SenseCourse {
 
   static String label(int pos) => 'S$pos';
 
+  /// 회 제목(화면 언어). 참고 회는 앞 칸에 이미 「참고」가 있어 제목 앞 「참고 ·」를 뗀다(uk 리뷰 3차).
+  static String titleOf(Map ls) {
+    final t = tr(ls['title'] as String? ?? '');
+    final head = '${tr('참고')} · ';
+    return ls['kind'] == 'ref' && t.startsWith(head) ? t.substring(head.length) : t;
+  }
+
   static Future<Set<String>> done() async => ((await Prefs.getInstance()).getStringList(_kDoneKey) ?? const []).toSet();
 
   static Future<void> markDone(String id) async {
@@ -186,7 +193,7 @@ class _SenseCourseScreenState extends State<SenseCourseScreen> {
                         style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.ai)),
                   ),
                   Expanded(
-                    child: Text(tr(ls['title'] as String),
+                    child: Text(SenseCourse.titleOf(ls),
                         style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.sumi)),
                   ),
                   if (!open)
@@ -279,7 +286,7 @@ class _SenseLessonScreenState extends State<SenseLessonScreen> {
     return Scaffold(
       backgroundColor: AppColors.washi,
       appBar: AppBar(
-        title: Text('${SenseCourse.label(SenseCourse.pos(all, lv))} · ${isRef ? tr('참고') : trf('{0}회', [n])}  ${tr(ls['title'] as String)}', overflow: TextOverflow.ellipsis),
+        title: Text('${SenseCourse.label(SenseCourse.pos(all, lv))} · ${isRef ? tr('참고') : trf('{0}회', [n])}  ${SenseCourse.titleOf(ls)}', overflow: TextOverflow.ellipsis),
         actions: const [KoReadingToggleAction()],
       ),
       body: ListView(
