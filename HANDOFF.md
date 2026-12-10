@@ -10,12 +10,13 @@ _2026-12-10 맨 위 「지금 상태」 새로 씀. 2026-11-08 전체 다시 씀
 
 다시 열면: `~/logs/rc/start_ar_lab.sh` → `~/talkverse/CHANGES.md`·`NOTICES.md`·`VI_STANDARD.md` → 이 절.
 
-- **최종 빌드 106**(커밋 44ace11) — Zealot https://apps.talkverse.uk/yCwOQ/1251 (앱 이름 「아랍어유니버스」, 서명 SHA-1 9cc4bc93…476b). `~/talkverse/BUILD_DONE.tsv` 에 적음. 빌드 번호는 CI(Release APK)가 매김 — 다음 빌드는 107 부터.
-- **서버 원고 rev 22**(`app/assets/data/script_rev.json`). 화면 문구 묶음 21개 언어(`app/data/i18n/tr/*.json` → `tools/i18n/pack_ui.py` → `tools/script_publish.py --publish`), 뜻풀이 묶음은 `tools/i18n/pack_content.py --upload`.
+- **최종 빌드 107**(커밋 92e3e5c) — Zealot https://apps.talkverse.uk/yCwOQ/1308 (앱 이름 「아랍어유니버스」, 서명 SHA-1 9cc4bc93…476b). `~/talkverse/BUILD_DONE.tsv` 에 적음. 빌드 번호는 CI(Release APK)가 매김 — 다음 빌드는 108 부터.
+- **서버 원고 rev 24**(`app/assets/data/script_rev.json`). 화면 문구 묶음 21개 언어(`app/data/i18n/tr/*.json` → `tools/i18n/pack_ui.py` → `tools/script_publish.py --publish`), 뜻풀이 묶음은 `tools/i18n/pack_content.py --upload`.
 - **화면 리뷰(READY) 통과** — uk 리뷰 1~3차 `~/talkverse/READY/shots/ar/REVIEW.md`, 컷과 설명 `READY/shots/ar/README.md`(4차가 맨 위, 이전 컷 `_r1`~`_r3`). 마지막 확인 컷 = 로그인 동의 문구·약관 링크(ko·en). 공통 수정 확인표 `READY/_common_fixes.md` ar 줄도 갱신함.
 - 12-08~10 에 고친 것(커밋 3e3321d~c5e68a5): 영어 화면에 남은 한글(홈 단계 제목·턴 수·이용권 결제 안내·문법 카드), 줄거리 「학습자는 ○○」 줄 뺌(이름 자리는 한국어 화면 「나」, 그 밖은 Alex·Stella), 화면 문구에 섞인 아랍어·R0 표시 뺌, 검색 칩 오른쪽부터, 홈·말하기 L1 표기 뺌, 「스텝」→「단계」(언어감각 급 이름은 S1~S10 그대로 — uk 06:00 정정), 이용권 혜택에서 내용 없는 문법 줄 뺌 + 무료 범위 한 줄, 1 day, 프로필 이름 안내, 로그인 동의 문구·약관 링크, 사알투무니하 안내 글, 「말」(word/horse) 뜻 갈라 실음, 뜻풀이 묶음이 늦게 와도 홈이 다시 그림.
 - 화면 캡처 도구: `cd app && python3 tools/pane_shots.py <시뮬레이터 UDID> ~/talkverse/READY/shots/ar integration_test/ready_shots_test.dart`(8~9분). 시뮬레이터 줄은 `~/talkverse/READY/shots/wait_turn.sh ar`(백그라운드) → 찍기 → 시뮬레이터 끄기·꺼진 것 확인 → `wait_turn.sh ar done`, 30분 넘게 잡지 않음.
 
+- 12-10 영어 화면 네 곳 확인(uk, `~/talkverse/READY/EN_SCREEN_CHECK.md`, 컷 `READY/shots/ar/en_check/`, 찍기 `integration_test/en_check_test.dart`): 언어감각 뜻 줄이 강조 표시 조각마다 따로 번역을 찾아 비거나 한국어로 남던 것 → 문장째 번역한 뒤 조각냄. 영상 아래 「The video is in Korean」(한국어 화면 제외). 글자표 한글 소리 → IPA, 글자 시트·사알투무니하 글자 이름의 한글 → 로마자, 「비슷한 소리(한글)」 빼고 「Sound comparison」. 영어 「1 episodes/days」 → 단수(`enSingular`, trf 안). 92e3e5c, rev 24, 빌드 107. **사용자 결정 남음**: 언어감각 영상은 자막·말이 한국어로 박혀 있음(지금은 안내 한 줄만).
 - 12-10 재개(uk 공지 10:55): 커리큘럼 단계 설명(curriculum_ar.json desc)이 다른 화면 언어에서 한국어로 나오던 것 — 문구 뽑기(`tools/i18n/extract_ui.py`)가 커리큘럼 파일의 제목·설명도 읽게 하고 21개 언어 번역을 넣음(44ace11, rev 22). 「N단계」 제목은 틀 {0}단계(Stage N)로 옮겨짐. 화면 자료 파일 전체를 영어 묶음과 대조 — 빠진 것은 독음·내부 칸·욕설 표시뿐(번역 대상 아님).
 
 남은 작은 것
