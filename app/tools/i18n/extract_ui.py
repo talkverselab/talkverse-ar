@@ -93,6 +93,12 @@ def main():
                     nonlocal k; k += 1; return '{%d}' % (k - 1)
                 tpl = re.sub('\0', rep, text)
                 if HAN.search(re.sub(r'\{\d+\}', '', tpl)): T.setdefault(tpl, Path(p).name)
+    # 화면에 그대로 나오는 자료 파일의 한국어(코드 밖이라 위에서 안 잡힘) — 커리큘럼 단계 제목·설명(uk 12-10 10:55)
+    cur = json.loads((ROOT / 'assets/curriculum_ar.json').read_text(encoding='utf-8'))
+    for st in cur.get('stages', []):
+        for k in ('title', 'desc'):
+            v = st.get(k)
+            if isinstance(v, str) and HAN.search(v): S.setdefault(v, 'curriculum_ar.json')
     out = ROOT / 'data/i18n/ui_src.json'
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps({'s': sorted(S), 't': sorted(T)}, ensure_ascii=False, indent=0) + '\n', encoding='utf-8')
