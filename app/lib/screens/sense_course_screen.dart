@@ -428,7 +428,7 @@ class _Memorize extends StatelessWidget {
                 if (sentences[i]['rd'] != null)
                   KoReadingText(sentences[i]['rd'] as String, style: const TextStyle(fontSize: 11.5, color: AppColors.sumiLight)),
                 const SizedBox(height: 4),
-                Text.rich(TextSpan(style: koStyle, children: markedSpans(sentences[i]['ko'] as String, koStyle))),
+                Text.rich(TextSpan(style: koStyle, children: markedSpans(tr(sentences[i]['ko'] as String), koStyle))),
               ]),
             ),
             IconButton(
@@ -540,9 +540,11 @@ class _SenseLessonVideoState extends State<SenseLessonVideo> {
     // 틀 준비가 끝난 뒤에만 칸을 그린다 — 그 전과 실패했을 때는 자리도 차지하지 않는다.
     if (c == null || !c.value.isInitialized || c.value.hasError) return const SizedBox.shrink();
     final v = c.value;
+    // 영상 자막·말은 한국어로 박혀 있다 — 다른 화면 언어에서는 아래 한 줄로 알린다(사용자 결정 전까지, uk 12-10)
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
-      child: AspectRatio(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      AspectRatio(
         aspectRatio: v.aspectRatio,
         child: GestureDetector(
           onTap: () {
@@ -561,6 +563,12 @@ class _SenseLessonVideoState extends State<SenseLessonVideo> {
           ),
         ),
       ),
+      if (UiLang.code != 'ko')
+        Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: Text(tr('영상은 한국어로 되어 있어요'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, color: AppColors.sumiLight)),
+        ),
+      ]),
     );
   }
 }

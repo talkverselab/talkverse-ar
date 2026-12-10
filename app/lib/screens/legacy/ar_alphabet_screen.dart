@@ -146,7 +146,7 @@ class _ArAlphabetScreenState extends State<ArAlphabetScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '${_letter.letter} · ${_letter.name}',
+                  '${_letter.letter} · ${_nameFor(_letter.name)}',
                   style: GoogleFonts.notoSans(
                     fontSize: 17,
                     fontWeight: FontWeight.bold,
@@ -325,4 +325,11 @@ class _ArAlphabetScreenState extends State<ArAlphabetScreen> {
       ),
     );
   }
+}
+
+/// 글자 이름 「사인 (sīn)」 — 한글 이름은 한국어 화면 전용(NOTICES 12-10 10:45), 다른 언어는 괄호 안 로마자만.
+String _nameFor(String name) {
+  if (UiLang.code == 'ko') return name;
+  final m = RegExp(r'\(([^)]+)\)').firstMatch(name);
+  return m?.group(1) ?? name;
 }

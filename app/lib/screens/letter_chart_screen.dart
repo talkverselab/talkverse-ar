@@ -120,9 +120,10 @@ class _LetterChartScreenState extends State<LetterChartScreen> {
         ),
         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
           Text(l.ch, style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w800, color: AppColors.sumi, height: 1.15)),
-          Text(l.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 10, color: AppColors.sumiLight)),
+          Text(UiLang.code == 'ko' ? l.name : tr(l.name).replaceAll(RegExp(r'\s*\(.*\)$'), ''), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 10, color: AppColors.sumiLight)),
           if (_showKo)
-            Text(l.korSim, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: color, fontWeight: FontWeight.w800)),
+            // 한글 소리는 한국어 화면 전용 — 다른 언어는 IPA(NOTICES 12-10 10:45)
+            Text(UiLang.code == 'ko' ? l.korSim : '[${l.ipa}]', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: color, fontWeight: FontWeight.w800)),
         ]),
       ),
     );

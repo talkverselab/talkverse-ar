@@ -13,5 +13,10 @@ String trf(String template, List<Object?> args) {
   for (var i = 0; i < args.length; i++) {
     s = s.replaceAll('{$i}', '${args[i]}');
   }
-  return s;
+  return UiLang.code == 'en' ? enSingular(s) : s;
 }
+
+/// 영어 「1 episodes」「1 days」 → 단수(uk 12-10 영어 화면 확인). 숫자 1 바로 뒤 복수 낱말만.
+String enSingular(String s) => s.replaceAllMapped(
+    RegExp(r'(?<![\d.,/])\b1 (episode|day|session|sentence|lesson|turn|item|stage|step|word|card|letter|example|pattern|chapter|minute|second|time|question|pass)(e?s)\b'),
+    (m) => '1 ${m[1]}');

@@ -76,7 +76,7 @@ class SagittalCard extends StatelessWidget {
             Row(children: [
               Icon(Icons.place_outlined, size: 16, color: accent),
               const SizedBox(width: 6),
-              Text('소리 나는 곳', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: accent)),
+              Flexible(child: Text('소리 나는 곳', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: accent))),
             ]),
             const SizedBox(height: 6),
             Text(ipa, style: const TextStyle(fontSize: 15, fontFamily: 'monospace', color: LegacyColors.textPrimary)),

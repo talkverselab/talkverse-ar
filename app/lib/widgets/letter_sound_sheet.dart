@@ -84,7 +84,7 @@ class _LetterSoundSheetState extends State<_LetterSoundSheet> {
               const SizedBox(width: 16),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('${l.name} · ${l.korSim}', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: color)),
+                  Text(UiLang.code == 'ko' ? '${l.name} · ${l.korSim}' : tr(l.name), style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: color)),
                   const SizedBox(height: 4),
                   Text('IPA [${l.ipa}]', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.sumi)),
                   if (l.msa != null)
@@ -126,7 +126,10 @@ class _LetterSoundSheetState extends State<_LetterSoundSheet> {
               ],
             ] else
               const SizedBox(height: 14),
-            _section(tr('🇰🇷 한국어와 비교'), trf('비슷한 소리: {0}\n\n{1}', [l.korSim, l.korDiff]), color),
+            // 다른 화면 언어에서는 한글로 적은 「비슷한 소리」를 빼고 설명만(한글 독음은 한국어 화면 전용 — NOTICES 12-10 10:45)
+            UiLang.code == 'ko'
+                ? _section(tr('🇰🇷 한국어와 비교'), trf('비슷한 소리: {0}\n\n{1}', [l.korSim, l.korDiff]), color)
+                : _section(tr('소리 비교'), tr(l.korDiff), color),
             if (letter != null) ...[
               const SizedBox(height: 14),
               Container(
@@ -167,7 +170,7 @@ class _LetterSoundSheetState extends State<_LetterSoundSheet> {
                   Icon(Icons.volume_up, color: color),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: Text(trf('예: {0} · {1}', [l.exampleRd, l.exampleKo]), style: const TextStyle(fontSize: 13.5, color: AppColors.sumi)),
+                    child: Text(UiLang.code == 'ko' ? trf('예: {0} · {1}', [l.exampleRd, l.exampleKo]) : trf('예: {0}', [tr(l.exampleKo)]), style: const TextStyle(fontSize: 13.5, color: AppColors.sumi)),
                   ),
                   Text(l.example, textDirection: TextDirection.rtl, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: AppColors.sumi)),
                 ]),
