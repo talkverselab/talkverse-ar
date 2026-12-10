@@ -1,10 +1,27 @@
 # HANDOFF — talkverse-ar (아랍어유니버스)
 
-_2026-11-08 전체 다시 씀, 2026-11-09 가격·통합 앱·스토어 문서 반영(세션 종료). 앱 운영 사실은 아래 「운영 사실」 절(옛 `app/CLAUDE.md` 는 2026-12-03 사용자 지시로 지움), 회화 규칙은 `app/docs/DIALOGUE_RULES_ar.md`, 인물은 `CHARACTERS.md`._
+_2026-12-10 맨 위 「지금 상태」 새로 씀. 2026-11-08 전체 다시 씀, 2026-11-09 가격·통합 앱·스토어 문서 반영(세션 종료). 앱 운영 사실은 아래 「운영 사실」 절(옛 `app/CLAUDE.md` 는 2026-12-03 사용자 지시로 지움), 회화 규칙은 `app/docs/DIALOGUE_RULES_ar.md`, 인물은 `CHARACTERS.md`._
 
 
 - **출시국 43개국 — `~/talkverse/LAUNCH_COUNTRIES.md`**(사용자 12-02 확정, uk 12-03 전달). 첫 출시는 한국 1개국, 중국 본토 제외, 스토어 등록 때 이 43개국만, 인도는 현지 가격. **아랍어에 걸리는 점: 아랍어권 나라(이집트·사우디 등)는 출시국에 없다** — 가르치는 언어와 파는 나라는 별개. 스토어 설명문·등록 문서에 판매 나라를 적을 때는 이 목록대로(지금 `app/docs/STORE_PRODUCTS.md`·`app/docs/store/` 에는 판매 나라 목록이 없음 — 「이집트 구어」는 가르치는 말 설명이라 그대로).
 
+
+## 지금 상태 — 2026-12-10 세션 닫음(uk: 사용자 지시 — 화면 리뷰가 끝나 심사에 낼 수 있는 세션은 닫음)
+
+다시 열면: `~/logs/rc/start_ar_lab.sh` → `~/talkverse/CHANGES.md`·`NOTICES.md`·`VI_STANDARD.md` → 이 절.
+
+- **최종 빌드 105**(커밋 c5e68a5) — Zealot https://apps.talkverse.uk/yCwOQ/1210 (앱 이름 「아랍어유니버스」, 서명 SHA-1 9cc4bc93…476b). `~/talkverse/BUILD_DONE.tsv` 에 적음. 빌드 번호는 CI(Release APK)가 매김 — 다음 빌드는 106 부터.
+- **서버 원고 rev 21**(`app/assets/data/script_rev.json`). 화면 문구 묶음 21개 언어(`app/data/i18n/tr/*.json` → `tools/i18n/pack_ui.py` → `tools/script_publish.py --publish`), 뜻풀이 묶음은 `tools/i18n/pack_content.py --upload`.
+- **화면 리뷰(READY) 통과** — uk 리뷰 1~3차 `~/talkverse/READY/shots/ar/REVIEW.md`, 컷과 설명 `READY/shots/ar/README.md`(4차가 맨 위, 이전 컷 `_r1`~`_r3`). 마지막 확인 컷 = 로그인 동의 문구·약관 링크(ko·en). 공통 수정 확인표 `READY/_common_fixes.md` ar 줄도 갱신함.
+- 12-08~10 에 고친 것(커밋 3e3321d~c5e68a5): 영어 화면에 남은 한글(홈 단계 제목·턴 수·이용권 결제 안내·문법 카드), 줄거리 「학습자는 ○○」 줄 뺌(이름 자리는 한국어 화면 「나」, 그 밖은 Alex·Stella), 화면 문구에 섞인 아랍어·R0 표시 뺌, 검색 칩 오른쪽부터, 홈·말하기 L1 표기 뺌, 「스텝」→「단계」(언어감각 급 이름은 S1~S10 그대로 — uk 06:00 정정), 이용권 혜택에서 내용 없는 문법 줄 뺌 + 무료 범위 한 줄, 1 day, 프로필 이름 안내, 로그인 동의 문구·약관 링크, 사알투무니하 안내 글, 「말」(word/horse) 뜻 갈라 실음, 뜻풀이 묶음이 늦게 와도 홈이 다시 그림.
+- 화면 캡처 도구: `cd app && python3 tools/pane_shots.py <시뮬레이터 UDID> ~/talkverse/READY/shots/ar integration_test/ready_shots_test.dart`(8~9분). 시뮬레이터 줄은 `~/talkverse/READY/shots/wait_turn.sh ar`(백그라운드) → 찍기 → 시뮬레이터 끄기·꺼진 것 확인 → `wait_turn.sh ar done`, 30분 넘게 잡지 않음.
+
+남은 작은 것
+- 화면 문구 「성적인 말」「욕설」 2개는 번역이 없다(어느 화면인지 다시 볼 것).
+- 찍는 테스트의 09b(절벽 단어 「일」= work 컷)는 낱말을 못 찾아 건너뜀 — uk 가 없어도 된다고 함. 고치려면 `ready_shots_test.dart` 의 찾는 방식부터.
+- iOS(TestFlight) 빌드는 11-23 이후 올리지 않음 — 메모리 규칙은 안드로이드·iOS 함께 올리기. 다시 열면 uk 에 iOS 차례를 물을 것.
+- 미정 질문: l2_20 의 누르를 남자로 바꿀지(지금은 여자 그대로).
+- 새 회화(섀도잉 110편)·젬마 차례 등 아래 12-03 절의 남은 일은 그대로.
 
 ## 운영 사실(옛 app/CLAUDE.md 에서 지금도 맞는 것만 옮김, 2026-12-03)
 
