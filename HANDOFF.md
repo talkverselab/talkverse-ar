@@ -310,3 +310,4 @@ _2026-12-10 맨 위 「지금 상태」 새로 씀. 2026-11-08 전체 다시 씀
 - 남은 것: 화면 찍기 — `~/talkverse/READY/shots/.queue` 에 ar 줄 섬(맨 윗줄이 ar 이고 .lock 이 없을 때만 잡기). 찍기 테스트 `app/integration_test/ready_shots_test.dart`(커밋 안 함), 실행 `python3 tools/pane_shots.py F31F852B-262C-4F8C-9AF6-801243D48582 ~/talkverse/READY/shots/ar integration_test/ready_shots_test.dart` → jpg·sheet·README → 시뮬레이터 끄고 .lock/owner 지우고 rmdir, .queue 에서 ar 줄 지움 → uk 한 줄.
 - l2_04·l2_20 은 사용자 결정 대기 그대로.
 - 번역을 다시 할 때: `tools/i18n/content_jobs.py split/check/merge`, 에이전트 지시문은 data/i18n/TRANSLATE_CONTENT_BRIEF.md.
+- **12-12 회화 음성 VoxCPM2 준비(문법 세션)**: 새 회화 110편 감정 계획 `data/tts/plan/l1_*·l2_*·l3_*`(check_plan 0) + `tools/tts` 에 `TTS_ENGINE=vox`(문장도 2060 VoxCPM2, language 칸 없음)·`TTS_POST=2`(후처리 2단계, 목록 줄에 engine·post)·`TTS_EPS=<파일>`(그 편만) 추가 — 기본 동작은 그대로. 실행은 `~/tts_work/ar/run_1212/go.sh`(아직 안 돌림, 참고 음성 39개 새로 만들어야 함).

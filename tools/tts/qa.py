@@ -72,7 +72,7 @@ def main():
                 bad += 1
                 if jobs_out and q['tries'] < TRIES:      # 채점만 할 때(--jobs 없음)는 횟수를 쓰지 않는다(it 65df90b)
                     q['tries'] += 1
-                    jobs.append({'out': f"ar/retake/{k[:-4]}.t{q['tries']}.wav", 'text': text, 'language': 'Arabic', 'reference': f'out/ref_ar/{voice}_{emo}.wav', 'seed': 42 + 97 * q['tries']})
+                    jobs.append({'out': f"ar/retake/{k[:-4]}.t{q['tries']}.wav", 'text': text, **L.lang(), 'reference': f'out/ref_ar/{voice}_{emo}.wav', 'seed': 42 + 97 * q['tries']})
     json.dump(Q, open(qf, 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
     if jobs_out:
         json.dump(jobs, open(jobs_out, 'w', encoding='utf-8'), ensure_ascii=False, indent=0)

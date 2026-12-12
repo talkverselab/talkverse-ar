@@ -7,6 +7,14 @@ R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 V = json.load(open(f'{R}/data/tts/voices.json', encoding='utf-8'))
 EP = {os.path.basename(p)[:-5]: p for p in glob.glob(f'{R}/app/assets/data/dialogues/R*/*/*.json')}
 EP.update({os.path.basename(p)[:-5]: p for p in glob.glob(f'{R}/data/tts/sense_ep/*.json')})   # L0 문장 편 l0_dayN(tools/tts/l0_ep.py)
+ENGINE = os.environ.get('TTS_ENGINE', 'moss')   # vox = 문장도 2060 VoxCPM2(참고 음성 복제, 언어 칸 없음) — 12-12 id 8682ee0 이식
+
+
+def lang():
+    """문장 작업의 언어 칸 — MOSS 는 'Arabic', VoxCPM2(TTS_ENGINE=vox)는 없음."""
+    return {} if ENGINE == 'vox' else {'language': 'Arabic'}
+
+
 SIL = re.compile(r'[\s….,!?؟،«»"\-—]')
 
 
