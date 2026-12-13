@@ -112,7 +112,12 @@ class _AccountScreenState extends State<AccountScreen> {
       context: context,
       builder: (c) => AlertDialog(
         title: Text(tr('계정 삭제')),
-        content: Text(tr('Talkverse 계정과 개인정보를 지우고 모든 기기에서 로그아웃해요. 되돌릴 수 없어요. 이 폰의 학습 기록은 남아요.')),
+        content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(tr('Talkverse 계정과 개인정보를 지우고 모든 기기에서 로그아웃해요. 되돌릴 수 없어요. 이 폰의 학습 기록은 남아요.')),
+          const SizedBox(height: 10),
+          // 계정을 지워도 스토어 구독은 멈추지 않는다(외부 리뷰 12-13)
+          Text(tr('구독 중이라면 계정을 지워도 결제는 멈추지 않아요. 구독은 App Store·Google Play 에서 따로 해지해 주세요.'), style: const TextStyle(fontWeight: FontWeight.w700)),
+        ]),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('취소'))),
           TextButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('삭제'), style: const TextStyle(color: Color(0xFFB00020)))),

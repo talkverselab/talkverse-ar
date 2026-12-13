@@ -29,11 +29,19 @@ class _UsageRateTileState extends State<UsageRateTile> {
             child: ListTile(
               leading: const Icon(Icons.menu_book_outlined, color: AppColors.muted),
               title: Text(trf('유료 화면 열람 {0}/{1} ({2}%)', ['${v.viewed}', '${v.total}', '$pct'])),
-              subtitle: Text('${Usage.refundLine(v.cut)} · ${tr('환불 규정')}', style: const TextStyle(fontSize: 12)),
+              subtitle: Text(_refundNote(), style: const TextStyle(fontSize: 12)),
               trailing: const Icon(Icons.open_in_new, size: 18, color: AppColors.muted),
               onTap: () => Legal.open(Usage.refundUrl),
             ),
           );
         },
       );
+}
+
+/// 환불 안내 — 앱 안 결제 환불은 스토어가 정하므로 「N% 열람하면 환불 안 됨」 대신 스토어 정책 안내(외부 리뷰 12-13, ko 와 같은 문구).
+/// 번역 추출기가 찾도록 문자열 끼워 넣기 밖에 둔다.
+String _refundNote() {
+  final a = tr('환불은 구입한 스토어(App Store · Google Play)의 정책에 따릅니다.');
+  final b = tr('환불 규정');
+  return '$a · $b';
 }

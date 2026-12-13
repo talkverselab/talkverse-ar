@@ -215,7 +215,8 @@ class HomeScreen extends StatelessWidget {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            tr('오늘도 시작해요'),
+                            // 가르치는 말을 첫 화면에서 밝힌다 — 표준 아랍어가 아니라 이집트 구어(외부 리뷰 12-13)
+                            '${tr('오늘도 시작해요')} · ${_dialectName()}',
                             style: TextStyle(
                               fontSize: 13,
                               color: AppColors.tintaLight,
@@ -570,3 +571,6 @@ class _MenuTile extends StatelessWidget {
     );
   }
 }
+
+/// 가르치는 말 이름 — 번역 추출기가 찾도록 끼워 넣기 밖에 둔다.
+String _dialectName() => tr('이집트 아랍어(카이로 말)');

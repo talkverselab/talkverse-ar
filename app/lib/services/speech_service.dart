@@ -29,6 +29,9 @@ class SpeechService {
   String? get lastError => _lastError;
   String get localeId => _localeId;
 
+  /// 「다시 시도」 — 실패를 기억하지 않고 다음 [init] 에서 다시 묻는다(설정에서 권한을 켠 뒤).
+  void reset() => _available = null;
+
   /// 1회 초기화 (마이크 권한 요청 포함). 실패 시 false.
   Future<bool> init() async {
     if (_available != null) return _available!;

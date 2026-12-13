@@ -19,9 +19,32 @@ class SpeakMatch {
     'ğ': 'g', 'ş': 's', 'ß': 'ss', 'œ': 'oe', 'æ': 'ae',
   };
 
+  /// 아랍 글자 변형 맞추기(외부 리뷰 12-13) — 음성 인식이 돌려주는 글자와 원고 글자가 달라도 같게 본다.
+  /// 모음 부호·장식선(ـ) 지우기, أ إ آ ٱ → ا, ى → ي, ة → ه, 아랍·페르시아 숫자 → 0~9.
+  static String arFold(String s) {
+    final b = StringBuffer();
+    for (final r in s.runes) {
+      if ((r >= 0x064B && r <= 0x065F) || r == 0x0670 || r == 0x0640) continue;
+      if (r == 0x0623 || r == 0x0625 || r == 0x0622 || r == 0x0671) {
+        b.write('ا');
+      } else if (r == 0x0649) {
+        b.write('ي');
+      } else if (r == 0x0629) {
+        b.write('ه');
+      } else if (r >= 0x0660 && r <= 0x0669) {
+        b.writeCharCode(0x30 + r - 0x0660);
+      } else if (r >= 0x06F0 && r <= 0x06F9) {
+        b.writeCharCode(0x30 + r - 0x06F0);
+      } else {
+        b.writeCharCode(r);
+      }
+    }
+    return b.toString();
+  }
+
   /// 비교용 단어 목록.
   static List<String> words(String s) {
-    var t = s.toLowerCase();
+    var t = arFold(s).toLowerCase();
     final b = StringBuffer();
     for (final ch in t.split('')) {
       b.write(_fold[ch] ?? ch);

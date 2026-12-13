@@ -13,11 +13,11 @@
 | `all_1y` | 종합 패키지 1년 — 모든 언어 | 자동 갱신 구독 | 1년 | 112,900 | **79,000** |
 | `all_life` | 종합 패키지 평생 — 모든 언어(서비스 운영 기간 동안) | 비소모성 | — | 469,000 | **329,000** |
 
-- 앱 결제 시트는 정가를 취소선으로, 스토어 가격을 크게 보여 준다(`lib/screens/paywall_screen.dart`, 가격표는 `Purchase.configure`). 앱 안에서 사이트 가격을 안내·유도하지 않는다.
+- 앱 결제 시트는 스토어 가격만 보여 준다(정가·취소선 없음, `lib/screens/paywall_screen.dart`, 가격표는 `Purchase.configure`). 앱 안에서 사이트 가격을 안내·유도하지 않는다.
 - 옛 평생 상품 `com.talkverse.arabicUniverse.lifetime`(iOS)·`lang_ar`(Android)은 판매 중지, 앱은 복원 때 `lang_ar_life` 로 인정한다.
 - 약관 https://talkverse.uk/terms/ · 개인정보처리방침 https://talkverse.uk/talkverse/ar/privacy/
 - 통합 앱에서는 공용 결제가 스토어 스트림을 듣고 이 언어 상품을 패키지로 넘긴다(EMBED_GUIDE 5단계). `all_*` 의 등록·인정 방식은 uk 가 정한다.
-- **아직 잠근 기능이 없다** — 무엇을 유료로 할지 사용자 결정 대기(굴절어 전략 A10: 무료 = 레벨 0 + 코어 + 라임 + 레벨 1 묶음 1~2, 페이월 = 라임 직후).
+- 잠긴 기능(12-13 앱 기준): 토크버스 커리큘럼 2단계부터 · 회화 2단계 이상 편 · 언어감각 익히기 S6~S10(문법은 무료 단계보다 많을 때만). 무료 범위는 결제 창 한 줄(「무료 범위: …」)과 같다.
 
 ## 2. 차별화(애플 지침 4.3 대비, `~/talkverse/STORE_DIFFERENTIATION.md`)
 
@@ -29,25 +29,25 @@
 2. **접사 글자 10(사알투무니하 سألتمونيها)** — 낱말 앞뒤에 붙는 10글자를 이집트 구어 쓰임(카이로 미래 هـ, 부정 ما…ش, 「나·너·그」 활용 접두)과 예문으로.
 3. **글자 돋보기** — 회화 문장의 낱말을 길게 누르면 글자로 풀어 지금 쓰인 모양(홀로·앞·가운데·끝)을 보여 준다. 낱말을 누르면 기본형 단어창(활용형 → 표제어).
 4. **절벽 단어** — 이집트 구어 영화·드라마 대사를 형태 분석기로 표제어(관사·접미 분리)로 센 순위: 68단어로 55%, 101단어 60%, 216단어 70%, 512단어 80%, 2,000위까지 91.7%. 20어 단원 타일, 회화에 나온 단어 포함 보기.
-5. **오른쪽→왼쪽 화면** — 회화 리더·단어창·글자 격자가 아랍어 흐름(RTL)으로 놓인다. 한글 독음은 기본 꺼짐(켜면 「힘들어도 독음을 보지 않고 익혀보세요」).
+5. **오른쪽→왼쪽 아랍어** — 화면 틀은 왼쪽→오른쪽이고, 회화 리더·단어창·글자 격자·문장 카드의 아랍어 글은 오른쪽→왼쪽(RTL)으로 놓인다. 한글 독음은 기본 꺼짐(켜면 「힘들어도 독음을 보지 않고 익혀보세요」).
 
 ### 출시 전에 채울 것(지금은 없음 — 설명에 쓰지 않는다)
-- 회화: 앱의 회화는 옛 앱에서 옮긴 7편 77턴. 새 회화(굴절어 전략 레벨 0~5, 성별판·감정 열)는 Claude 초안 7편(`data/review/write/samples_20261107/`) — Grok 재작성·사용자 통과 뒤 앱 연결.
+- (12-13 고침) 회화는 앱에 175편(R0~R5, 성별판) + 옛 7편이 들어 있다 — 아래 숫자도 출시 때 다시 센다.
 - 회화 음성(남녀 학습자판) 없음, 장면 컷 없음.
 - 조음 위치 그림은 임시 — 출시 전 자체 그림으로 교체(사용자 지시).
 - 표현 풀·「Conv」 단어장 보강(متشكر·شاي 등 생활 필수어).
 
 ### 실측 숫자(출시 때 다시 확인)
 - 절벽: R1 68 · R2 101 · R3 216 · R4 512 레마, 2,000위 누적 91.7%(이집트 구어 대사 108편·44만 어절). 절벽 단어 화면 표시 1,774어(조각·인명·비속어·중복 226개 숨김).
-- 회화: 앱 7편·77턴 / 새 초안 7편·78턴(출시 전 숫자로 바꿀 것). 음성 줄: 0.
+- 회화: 앱에 든 원고 175편(+옛 7편, 12-13 기준). 음성은 서버 원고 기준으로 출시 때 센다.
 - 글자: 30자(28 + ة·ى) · 글자 모양 104가지(4형 22자 + 2형 8자) · 모음 부호 6 · 접사 글자 10.
 
 ### 심사 메모 문단(영문, 숫자는 출시 판 기준으로 채움)
-> This app is one of a family of language-specific apps by Universal Talking Lab (Talkverse). Each app is built from scratch for one target language for Korean speakers and is NOT a re-skin: the Arabic app has a right-to-left interface throughout, its own script & pronunciation module (28 letters plus ة/ى with their four positional shapes, throat and emphatic consonants, Cairene vs. Standard pronunciation, vowel marks, and the ten affix letters "sa'altumuniha"), a letter magnifier that splits any word in a dialogue into its letter shapes, and it teaches spoken Egyptian Arabic rather than textbook Standard Arabic. It includes [N] original conversation episodes with recorded audio written for this dialect, and a vocabulary list measured from an Egyptian Arabic conversation corpus (68 / 101 / 216 / 512 lemmas cover 55 / 60 / 70 / 80 %). Content, curriculum and UI flows differ between apps; we keep them separate because learners search for and buy one language at a time.
+> This app is one of a family of language-specific apps by Universal Talking Lab (Talkverse). Each app is built from scratch for one target language for Korean speakers and is NOT a re-skin: the Arabic app lays out all Arabic text right-to-left, its own script & pronunciation module (28 letters plus ة/ى with their four positional shapes, throat and emphatic consonants, Cairene vs. Standard pronunciation, vowel marks, and the ten affix letters "sa'altumuniha"), a letter magnifier that splits any word in a dialogue into its letter shapes, and it teaches spoken Egyptian Arabic rather than textbook Standard Arabic. It includes [N] original conversation episodes with recorded audio written for this dialect, and a vocabulary list measured from an Egyptian Arabic conversation corpus (68 / 101 / 216 / 512 lemmas cover 55 / 60 / 70 / 80 %). Content, curriculum and UI flows differ between apps; we keep them separate because learners search for and buy one language at a time.
 
 ### 스크린샷 순서(고유 화면 먼저)
 1. 글자와 발음 — 오른쪽→왼쪽 격자(목 소리·강조음 색) + 소리 시트(IPA 카이로/표준어·글자 모양 4가지)
 2. 회화 리더 — 낱말 길게 누름 = 글자 돋보기(자리별 모양), 탭 = 단어창
 3. 접사 글자 10(사알투무니하) 카드
 4. 절벽 단어 — 68/101/216/512 표와 20어 단원 타일
-5. 결제 시트(정가 취소선·할인가) — 마지막. 홈·프로필로 시작하지 않는다.
+5. 결제 시트(스토어 가격) — 마지막. 홈·프로필로 시작하지 않는다.

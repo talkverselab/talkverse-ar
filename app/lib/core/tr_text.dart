@@ -81,8 +81,11 @@ class Text extends m.StatelessWidget {
   m.Widget build(m.BuildContext context) {
     final d = data;
     if (d != null) {
-      return m.Text(UiLang.show(d),
-          style: style, strutStyle: strutStyle, textAlign: textAlign, textDirection: textDirection, locale: locale, softWrap: softWrap,
+      final out = UiLang.show(d);
+      // 아랍 글자로 시작하는 글은 방향을 지정하지 않았으면 오른쪽→왼쪽(마침표·숫자가 제자리에 — 외부 리뷰 12-13)
+      final rtl = textDirection == null && startsRtl(out);
+      return m.Text(out,
+          style: rtl && (style?.height ?? 2) < 1.5 ? style!.copyWith(height: 1.5) : style, strutStyle: strutStyle, textAlign: textAlign ?? (rtl ? m.TextAlign.right : null), textDirection: rtl ? m.TextDirection.rtl : textDirection, locale: locale ?? (rtl ? const m.Locale('ar', 'EG') : null), softWrap: softWrap,
           overflow: overflow, textScaler: textScaler, maxLines: maxLines, semanticsLabel: semanticsLabel, textWidthBasis: textWidthBasis,
           textHeightBehavior: textHeightBehavior, selectionColor: selectionColor);
     }
@@ -91,4 +94,13 @@ class Text extends m.StatelessWidget {
         overflow: overflow, textScaler: textScaler, maxLines: maxLines, semanticsLabel: semanticsLabel, textWidthBasis: textWidthBasis,
         textHeightBehavior: textHeightBehavior, selectionColor: selectionColor);
   }
+}
+
+/// 첫 「방향이 있는 글자」가 아랍 글자인가(숫자·부호·공백은 건너뜀).
+bool startsRtl(String s) {
+  for (final r in s.runes) {
+    if ((r >= 0x0600 && r <= 0x06FF) || (r >= 0x0750 && r <= 0x077F) || (r >= 0xFB50 && r <= 0xFDFF) || (r >= 0xFE70 && r <= 0xFEFF)) return true;
+    if ((r >= 0x41 && r <= 0x5A) || (r >= 0x61 && r <= 0x7A) || r >= 0x00C0 && r < 0x0600 || r >= 0x0900) return false;
+  }
+  return false;
 }

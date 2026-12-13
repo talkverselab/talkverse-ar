@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'embed_env.dart' show embedded;
 
 /// 컬러 팔레트 — talkverse.uk 톤(2026-10-26).
 ///
@@ -101,6 +102,7 @@ class AppTheme {
       ),
       scaffoldBackgroundColor: AppColors.cal,
       fontFamily: 'Pretendard',
+      fontFamilyFallback: [embedded ? 'packages/arabic_universe/NotoNaskhArabic' : 'NotoNaskhArabic'], // 아랍 글자는 앱에 넣은 글꼴로(외부 리뷰 12-13)
     );
 
     return base.copyWith(
@@ -194,6 +196,7 @@ class AppTheme {
         brightness: Brightness.dark,
       ),
       fontFamily: 'Pretendard',
+      fontFamilyFallback: [embedded ? 'packages/arabic_universe/NotoNaskhArabic' : 'NotoNaskhArabic'], // 아랍 글자는 앱에 넣은 글꼴로(외부 리뷰 12-13)
     );
   }
 }
