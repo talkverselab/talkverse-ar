@@ -10,6 +10,8 @@ _2026-12-10 맨 위 「지금 상태」 새로 씀. 2026-11-08 전체 다시 씀
 
 다시 열면: `~/logs/rc/start_ar_lab.sh` → `~/talkverse/CHANGES.md`·`NOTICES.md`·`VI_STANDARD.md` → 이 절.
 
+- **12-13 화면 언어 7개 추가(브랜치 `ui-lang-8`)**: 간체 중국어(zh-Hans, 본토 말씨)·러시아어·튀르키예어·폴란드어·헝가리어·그리스어·페르시아어(fa, 오른쪽→왼쪽). 아랍어는 가르치는 언어라 화면 언어에서 뺌 → 목록 29개. 화면 문구 `data/i18n/tr/<코드>.json` → `assets/data/i18n/<코드>.json`(앱에 실림), 뜻풀이 `data/i18n/content_tr/<코드>/`(5,805줄). fa 화살표는 `→`/`←` 방향을 맞춤. 뜻풀이 원문에 「말(동물)」 한 줄 새로 뽑힘(1426→1427). 밀림 찾기 `tools/i18n/shift_check.py` 새로 둠. **남은 일(주인 몫)**: `tools/script_publish.py --publish`(화면 묶음·rev 올림), `tools/i18n/pack_content.py --upload`(뜻풀이 묶음 7개를 서버에), flutter 테스트 `test/ui_lang_test.dart`.
+
 - **최종 빌드 107**(커밋 92e3e5c) — Zealot https://apps.talkverse.uk/yCwOQ/1308 (앱 이름 「아랍어유니버스」, 서명 SHA-1 9cc4bc93…476b). `~/talkverse/BUILD_DONE.tsv` 에 적음. 빌드 번호는 CI(Release APK)가 매김 — 다음 빌드는 108 부터.
 - **서버 원고 rev 24**(`app/assets/data/script_rev.json`). 화면 문구 묶음 21개 언어(`app/data/i18n/tr/*.json` → `tools/i18n/pack_ui.py` → `tools/script_publish.py --publish`), 뜻풀이 묶음은 `tools/i18n/pack_content.py --upload`.
 - **화면 리뷰(READY) 통과** — uk 리뷰 1~3차 `~/talkverse/READY/shots/ar/REVIEW.md`, 컷과 설명 `READY/shots/ar/README.md`(4차가 맨 위, 이전 컷 `_r1`~`_r3`). 마지막 확인 컷 = 로그인 동의 문구·약관 링크(ko·en). 공통 수정 확인표 `READY/_common_fixes.md` ar 줄도 갱신함.
