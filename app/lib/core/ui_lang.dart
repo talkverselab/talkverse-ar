@@ -10,6 +10,8 @@ import 'embed_env.dart';
 import 'prefs.dart';
 
 /// 화면 언어(설명 언어) — 출시 43개국에서 쓰는 말 가운데 고른다(사용자 지시 2026-12-03).
+/// + 12-13 추가 7개(간체 중국어·러시아어·튀르키예어·폴란드어·헝가리어·그리스어·페르시아어) = 29개.
+/// 이 앱이 가르치는 아랍어(ar)는 화면 언어 목록에 넣지 않는다(다른 언어앱과 같은 규칙).
 /// 처음 로그인할 때 고르고 프로필에서 바꾼다. 원문은 한국어이고, 번역 묶음 `i18n/<코드>.json` 이
 /// 「한국어 문장 → 그 언어 문장」 표다. 묶음은 서버 원고(ScriptSync)로도 받아 빌드 없이 고칠 수 있다.
 /// 묶음에 없는 문장은 한국어 그대로 나온다.
@@ -40,7 +42,18 @@ class UiLang {
     ('it', 'Italiano', '이탈리아어'),
     ('nl', 'Nederlands', '네덜란드어'),
     ('vi', 'Tiếng Việt', '베트남어'),
+    ('zh-Hans', '简体中文', '중국어 간체'),
+    ('ru', 'Русский', '러시아어'),
+    ('tr', 'Türkçe', '튀르키예어'),
+    ('pl', 'Polski', '폴란드어'),
+    ('hu', 'Magyar', '헝가리어'),
+    ('el', 'Ελληνικά', '그리스어'),
+    ('fa', 'فارسی', '페르시아어'),
   ];
+
+  /// 오른쪽에서 왼쪽으로 쓰는 화면 언어(페르시아어) — 앱 뿌리(embed.dart)가 화면 전체를 RTL 로 그린다.
+  static bool isRtl(String c) => c == 'ar' || c == 'fa';
+  static bool get rtl => isRtl(code);
 
   static String code = 'ko';
   static bool chosen = false;
@@ -66,10 +79,10 @@ class UiLang {
     final p = await Prefs.getInstance();
     var c = p.getString(_key);
     if (c == null) {
-      // 옛 설정에서 한국어 아닌 말을 골라 둔 사람은 그대로 잇는다(中文 → 繁體中文)
+      // 옛 설정에서 한국어 아닌 말을 골라 둔 사람은 그대로 잇는다(옛 中文 사전은 간체 → 简体中文, 12-13)
       final old = p.getString(_oldKey);
       if (old == 'en' || old == 'ja') c = old;
-      if (old == 'zh') c = 'zh-Hant';
+      if (old == 'zh') c = 'zh-Hans';
       if (c != null) await p.setString(_key, c);
     }
     chosen = c != null;
@@ -83,7 +96,10 @@ class UiLang {
   /// 기기 언어에서 짐작한 첫 제안.
   static String guess() {
     final l = PlatformDispatcher.instance.locale;
-    if (l.languageCode == 'zh') return 'zh-Hant';
+    // 중국어: 간체(글자 표시 Hans, 또는 표시 없이 본토·싱가포르·말레이시아) / 그 밖은 번체(대만·홍콩·마카오)
+    if (l.languageCode == 'zh') {
+      return (l.scriptCode == 'Hans' || (l.scriptCode == null && const {'CN', 'SG', 'MY'}.contains(l.countryCode))) ? 'zh-Hans' : 'zh-Hant';
+    }
     if (l.languageCode == 'tl') return 'fil';
     return langs.any((x) => x.$1 == l.languageCode) ? l.languageCode : 'en';
   }

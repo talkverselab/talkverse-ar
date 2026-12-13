@@ -19,7 +19,7 @@ AREAS = ['sentences', 'grammar', 'cliff', 'vocab', 'dialogues']
 HAN = re.compile('[가-힣ㄱ-ㅎㅏ-ㅣ]')
 PH = re.compile(r'\{[^{}]*\}')
 SIZE = 400
-CODES = ['en', 'ja', 'zh-Hant', 'es', 'pt', 'de', 'fr', 'it', 'nl', 'vi', 'th', 'id', 'ms', 'fil', 'my', 'km', 'lo', 'hi', 'uz', 'kk', 'mn']
+CODES = ['en', 'ja', 'zh-Hant', 'es', 'pt', 'de', 'fr', 'it', 'nl', 'vi', 'th', 'id', 'ms', 'fil', 'my', 'km', 'lo', 'hi', 'uz', 'kk', 'mn', 'zh-Hans', 'ru', 'tr', 'pl', 'hu', 'el', 'fa']
 
 
 def load(p, default):
