@@ -6,7 +6,29 @@ _2026-12-10 맨 위 「지금 상태」 새로 씀. 2026-11-08 전체 다시 씀
 - **출시국 43개국 — `~/talkverse/LAUNCH_COUNTRIES.md`**(사용자 12-02 확정, uk 12-03 전달). 첫 출시는 한국 1개국, 중국 본토 제외, 스토어 등록 때 이 43개국만, 인도는 현지 가격. **아랍어에 걸리는 점: 아랍어권 나라(이집트·사우디 등)는 출시국에 없다** — 가르치는 언어와 파는 나라는 별개. 스토어 설명문·등록 문서에 판매 나라를 적을 때는 이 목록대로(지금 `app/docs/STORE_PRODUCTS.md`·`app/docs/store/` 에는 판매 나라 목록이 없음 — 「이집트 구어」는 가르치는 말 설명이라 그대로).
 
 
-## 지금 상태 — 2026-12-10 세션 닫음(uk: 사용자 지시 — 화면 리뷰가 끝나 심사에 낼 수 있는 세션은 닫음)
+## 지금 상태 — 2026-12-14 토크버스 필수 회화 5편 + 태그를 읽는 빌드(uk TV_ESSENTIAL_ROLLOUT_20261214)
+
+- **12-14 오후 덧붙임 — Fable 재작성·rev 27**(커밋 391bcef, uk NOTICES 12-14 11:00): 5편 대사를 Fable 하위 에이전트가 다시 씀(편·컷 구성 그대로), 제미나이 검수는 Opus 하위 에이전트(`gemini_review_fable_20261214.txt`) → 서버 원고 **rev 27**(앱 다시 빌드할 필요 없음 — 필수 줄은 서버 태그로 뜸). 제목: ① 칠이에요, 구 아니고요 ② 5분만 기다려 ③ 목요일은 아직 멀었죠? ④ 손님이니까 특별히 ⑤ 전망은 백만 파운드짜리. 그림 요청서 첫 줄 「Fable 작성 원고」. 아래 1편·3~5편 제목과 번역 6개 언어 뜻풀이는 첫 원고 기준이라 바뀐 줄은 낡음(번역은 사용자 지시 때).
+- **빌드는 사용자가 말할 때 한 번에**(uk NOTICES 12-14 12:20): 새 빌드·빌드 잠금 기다림 하지 않음. **필수 줄 확인 컷은 다음 일괄 빌드 때** `flutter test integration_test/essential_test.dart -d FAA5F574-…`.
+
+- **빌드 110**(커밋 caeb9c3) — Zealot https://apps.talkverse.uk/yCwOQ/1456, PC 백업 그대로. **서버 원고 rev 26**.
+- 5편 `app/data/newdlg/TV/tv_01~05.json`(정본, 검수 기록 포함) → 앱 사본 `assets/data/dialogues/R1/<주제>/tv_0N.json`(R1 = 무료 단계). ① 숫자 · 충전하려다 번호를 줬다 ② 시간 · 5분만 기다려 ③ 요일 · 무슨 요일이 좋아요? ④ 돈 · 이거 얼마예요? ⑤ 큰 숫자 · 월세가 만 파운드. 남자 학습자판 + 바뀌는 줄 `ar_f`·`rd_f`.
+- 검수: 제미나이 1회(자동 모드, vi 의 9226 크롬 탭 빌려 씀 — 끄지 않음) `gemini_review_20261214.txt`, 고친 곳 반영(1편 13줄 ألو 는 전화 장면이라 그대로). `lemmas` 는 비어 있음(M6 에 CAMeL 분석기 없음 — `tools/add_lemmas.py` venv 필요).
+- 앱: `Dialogue.series`·`essential`, `DialogueService.essentials`, 회화 홈 맨 위 `_EssentialRow`(「토크버스 필수 회화」 + 카드마다 「★ 필수」). 편 id 를 코드에 박지 않음 — 서버 원고에서 series 를 빼면 내려감(`test/essential_series_test.dart`). 뱃지 두 문구는 vi b8ba227d 번역.
+- **번역 남음**(사용자 12-14 「말하기 전에는 번역하지 말 것」): 5편 뜻풀이는 ja·zh-Hant·hi·th·kk·fil 만 됨(중단 전 끝난 묶음), 나머지 15개 언어는 남음. en·de·es·fr·it·nl·pt 초벌은 검사 안 된 채 스크래치에만(쓰지 않음).
+- 그림 요청서 `~/talkverse/READY/ar_tv_scene_request_20261214.md`(5편 36컷). 음성은 GPU 차례 때.
+- 확인 컷: **아직 못 찍음** — 빌드 잠금(`READY/.build_lock`, 07:46~)이 다른 세션에 잡혀 풀리지 않음. 잠금이 풀리면 `flutter test integration_test/essential_test.dart -d FAA5F574-…`(TV-iPhone)로 `READY/shots/ar/essential/` 에 찍는다.
+
+## 지난 상태 — 2026-12-13 외부 앱 리뷰 수정·L0 지도 끝(uk RELAY_from_uk_20261213)
+
+- **빌드 109**(커밋 6bcf37f) — Zealot https://apps.talkverse.uk/yCwOQ/1395, PC 백업 `D:\OneDrive\app project\talkverse-ar\`. 서명 SHA-1 9cc4bc93…476b 그대로. iOS 는 올리지 않음(릴레이 지시). **서버 원고 rev 25**.
+- 고친 것(리뷰 `~/talkverse/READY/app_review_26_20261213.md` 3·5장 ar mid/high): 결제(구매 오류 잡기·복원 30초 제한·안드로이드 구독 변경 값·영수증은 400 일 때만 버림·종합 이용권 칸은 다시 읽어 합침·만료 가까우면 조용히 스토어 재확인) · 결제 창(닫기 X·가격 있는 상품만·해지 안내 기기별·「구매 · {0}」 번역·카이로 말 한 줄) · 환불 문구(스토어 정책) · 이용 기록(공용 `usage_log.dart`, 로그아웃·탈퇴 때 clear) · 로그인·탈퇴 15초 제한, 탈퇴 창 「구독은 스토어에서 해지」 · 이메일 로그인 = 「심사·테스트용」 표시 · 안드로이드(설치 권한·자체 업데이트 삭제, 마이크 권한·음성 인식 queries, AGP 9.1.1·Gradle 9.3.1·Kotlin 2.4, 키 없으면 출시 빌드 실패) · 마이크 먼저 설명 + 거절 뒤 설정 열기·다시 시도 · 말하기 판정 아랍 글자 맞춤(`arFold`) · Noto Naskh Arabic 글꼴 · 아랍 글로 시작하는 Text 는 자동 오른쪽→왼쪽(`tr_text.dart` startsRtl) · 기기에 아랍어 목소리 없으면 안내 · 시작 오류 화면·대기 4~6초 · 그림 받기 먼저 묻기·멈춤 · 뒤로 갈 때 소리·영상·마이크 멈춤 · 듀오 좌우 여백(`avoidDisplayFeatures`) · 새 회화 175편을 턴 DB 에 넣어 문장 카드·말하기·청크 검색이 씀(`EpisodeCatalog._syncDialogues`, 턴 id = 편id#번호 해시) · 홈 첫 줄 「이집트 아랍어(카이로 말)」 · 진행 중 말하기·문법 시험 나가기 확인 · iOS `PrivacyInfo.xcprivacy` · 스토어 문서 지금 앱 기준으로.
+- **L0 지도**: `lib/widgets/l0_map.dart`, 그림 `assets/images/map/l0_town.jpg`(서버 art/map/ar), 장소 `assets/data/map_places.json`(ko 배치 그대로, 편의점 → 구멍가게·카페 → 찻집). ar L0 는 하루 20문장 10일이라 **날 = 묶음, 날마다 장소 하나**(`L0Data.dayPlace`) — 12문장 상황 묶음으로 다시 나누지는 않음.
+- 확인 컷 `~/talkverse/READY/shots/ar/review_fix/`(지도·결제 창, TV-iPhone, `integration_test/review_fix_test.dart` 를 `flutter test -d`).
+- **남김(사용자·uk)**: 스토어·앱 이름에 「이집트」 넣기(스토어 콘솔) · CI 출시 서명이 디버그 열쇠(새 열쇠 만들기 금지 규칙 — 사용자 결정) · 구독 만료 서버 확인(서버 구조). **해당 없음**: 연속 학습 칩(ar 은 연속 날 계산이 맞음).
+- 커밋하지 않은 것(일부러): `app/linux|macos|windows|web`·`ios/Flutter`·스킴·Podfile 등 줄바꿈 잡음, `CLAUDE_UPDATES.md`, `analysis_options.yaml`.
+
+## 지난 상태 — 2026-12-10 세션 닫음(uk: 사용자 지시 — 화면 리뷰가 끝나 심사에 낼 수 있는 세션은 닫음)
 
 다시 열면: `~/logs/rc/start_ar_lab.sh` → `~/talkverse/CHANGES.md`·`NOTICES.md`·`VI_STANDARD.md` → 이 절.
 

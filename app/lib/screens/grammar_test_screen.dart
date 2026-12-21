@@ -88,7 +88,14 @@ class _GrammarTestScreenState extends State<GrammarTestScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return PopScope(
+      // 진행 중이면 나가기 전에 묻는다(외부 리뷰 12-13 — 뒤로 가기·쓸어 넘기기로 실수로 끝내지 않게)
+      canPop: !(_qs.isNotEmpty && _i > 0 && _i < _qs.length),
+      onPopInvokedWithResult: (didPop, _) async {
+        if (didPop) return;
+        if (await _confirmLeave(context) && context.mounted) Navigator.pop(context);
+      },
+      child: Scaffold(
       backgroundColor: AppColors.cal,
       appBar: AppBar(
         title: Text(trf('{0} · 테스트', [widget.lesson.title])),
@@ -101,6 +108,7 @@ class _GrammarTestScreenState extends State<GrammarTestScreen> {
           : _i >= _qs.length
               ? _summary()
               : _question(),
+    ),
     );
   }
 
@@ -226,3 +234,17 @@ class _GrammarTestScreenState extends State<GrammarTestScreen> {
     );
   }
 }
+
+/// 진행 중 화면에서 나갈지 묻는다.
+Future<bool> _confirmLeave(BuildContext context) async =>
+    await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        content: Text(tr('그만할까요? 지금 하던 것은 저장되지 않아요.')),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('계속하기'))),
+          TextButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('그만하기'))),
+        ],
+      ),
+    ) ==
+    true;

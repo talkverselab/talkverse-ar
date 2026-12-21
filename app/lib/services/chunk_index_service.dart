@@ -37,7 +37,7 @@ class ChunkIndexService {
     if (_loaded) return;
     await EpisodeCatalog.instance.ensureLoaded();
     final titles = {
-      for (final m in EpisodeCatalog.instance.all) '${m.level}/${m.id}': m.title,
+      for (final m in EpisodeCatalog.instance.allWithDialogues) '${m.level}/${m.id}': m.title,
     };
     final turns = await appDb.select(appDb.turns).get();
     for (final t in turns) {

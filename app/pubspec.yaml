@@ -41,6 +41,7 @@ dependencies:
   in_app_purchase: ^3.3.1
   url_launcher: ^6.3.3
   in_app_purchase_storekit: ^0.4.16
+  in_app_purchase_android: ^0.5.5
 
 dev_dependencies:
   flutter_test:
@@ -58,12 +59,22 @@ dev_dependencies:
 flutter:
   uses-material-design: true
 
+  # 아랍 글자 글꼴(외부 리뷰 12-13 — 기기 글꼴에 맡기면 점·부호가 잘리거나 모양이 달라짐). OFL, assets/fonts/OFL_noto_naskh_arabic.txt
+  fonts:
+    - family: NotoNaskhArabic
+      fonts:
+        - asset: assets/fonts/NotoNaskhArabic-Regular.ttf
+        - asset: assets/fonts/NotoNaskhArabic-Bold.ttf
+          weight: 700
+
   assets:
     - assets/alphabet/
     - assets/alphabet/sagittal/
     - assets/data/audio_manifest.json
     - assets/data/version.json
     - assets/data/script_rev.json
+    - assets/data/map_places.json
+    - assets/images/map/
     - assets/curriculum_ar.json
     - assets/data/dialogues/
     - assets/data/dialogues/R0/culture/

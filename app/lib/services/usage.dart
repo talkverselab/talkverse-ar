@@ -7,6 +7,10 @@ import 'package:package_info_plus/package_info_plus.dart';
 import '../core/l10n.dart';
 import '../data/account.dart';
 import '../usage_log.dart';
+import 'audio_service.dart';
+import 'dialogue_audio.dart';
+import 'speech_service.dart';
+import 'tts_service.dart';
 import 'achievements.dart';
 
 /// 화면 열람 기록(~/talkverse/_shared/talkverse_usage/USAGE_LOG.md, 2026-11-28 — 독일어앱 71076b4 를 옮김, 2026-12-01).
@@ -76,9 +80,22 @@ class Usage {
   }
 }
 
+/// 앱이 뒤로 갔는가 — 영상 등 화면 쪽 재생이 듣고 멈춘다.
+final appInBackground = ValueNotifier<bool>(false);
+
 class _Flush with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.paused) UsageLog.flush();
+    if (state == AppLifecycleState.paused) {
+      UsageLog.flush();
+      // 뒤로 가면 소리·마이크를 멈춘다(외부 리뷰 12-13) — 다른 앱·통화 중에 계속 나지 않게
+      TtsService.instance.stop().ignore();
+      AudioService.instance.stop().ignore();
+      DialogueAudio.instance.stop().ignore();
+      SpeechService.instance.cancel();
+      appInBackground.value = true;
+    } else if (state == AppLifecycleState.resumed) {
+      appInBackground.value = false;
+    }
   }
 }

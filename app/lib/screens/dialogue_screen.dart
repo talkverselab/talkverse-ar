@@ -48,6 +48,10 @@ class _DialogueHomeScreenState extends State<DialogueHomeScreen> {
           : ListView(
               padding: EdgeInsets.fromLTRB(16, 8, 16, 24 + bottomInset(context)),
               children: [
+                if (svc.essentials.isNotEmpty) ...[
+                  _EssentialRow(list: svc.essentials),
+                  const SizedBox(height: 12),
+                ],
                 const _TodayCut(),
                 const SizedBox(height: 10),
                 for (final lv in svc.regions)
@@ -105,6 +109,65 @@ class _TodayCut extends StatelessWidget {
           : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [cut, const SizedBox(height: 10), info]),
     );
   }
+}
+
+/// 회화 목록 맨 위 줄 — 「토크버스 필수 회화」(서버 원고의 series). 카드마다 「★ 필수」 뱃지.
+class _EssentialRow extends StatelessWidget {
+  final List<Dialogue> list;
+  const _EssentialRow({required this.list});
+  @override
+  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
+          child: Text(tr('토크버스 필수 회화'), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.sumi)),
+        ),
+        SizedBox(
+          height: 112,
+          child: ListView.separated(
+            key: const ValueKey('essential-row'),
+            scrollDirection: Axis.horizontal,
+            itemCount: list.length,
+            separatorBuilder: (_, _) => const SizedBox(width: 10),
+            itemBuilder: (context, i) {
+              final d = list[i];
+              return SizedBox(
+                width: 168,
+                child: Material(
+                  color: AppColors.washi,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: const BorderSide(color: AppColors.line)),
+                  child: InkWell(
+                    key: ValueKey('essential-${d.id}'),
+                    borderRadius: BorderRadius.circular(14),
+                    onTap: () async {
+                      if (await Entitlement.gate(context, Access.open(Access.dialogueFree(d))) && context.mounted) {
+                        openPane(context, (_) => DialogueScreen(dialogue: d));
+                      }
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.all(10),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Row(children: [
+                          Text(d.emoji, style: const TextStyle(fontSize: 22)),
+                          const Spacer(),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                            decoration: BoxDecoration(color: AppColors.beni, borderRadius: BorderRadius.circular(10)),
+                            child: Text('★ ${tr('필수')}', style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w900, color: Colors.white)),
+                          ),
+                        ]),
+                        const SizedBox(height: 6),
+                        Text(d.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.sumi, height: 1.3)),
+                        const Spacer(),
+                        Text(trf('{0}턴', [d.turns.length]), style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+                      ]),
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ]);
 }
 
 class _LevelHeader extends StatelessWidget {

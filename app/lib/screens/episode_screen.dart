@@ -10,6 +10,7 @@ import '../core/theme.dart';
 import '../data/db/app_database.dart';
 import '../embed.dart';
 import '../services/achievements.dart';
+import '../services/dialogue_service.dart';
 import '../services/tts_service.dart';
 import '../services/ko_reading.dart';
 import '../widgets/spanish_decor.dart';
@@ -53,6 +54,11 @@ class EpisodeCatalog {
   List<EpisodeMeta> forLevel(String level) => _byLevel[level] ?? const [];
   List<EpisodeMeta> get all => levels.expand(forLevel).toList(growable: false);
 
+  /// 옛 원고(L1.json) + 회화 메뉴의 새 회화 전부 — 문장 말하기·청크 검색이 쓴다(외부 리뷰 12-13: 옛 7편만 읽던 것).
+  /// 새 회화는 편 id 를 level·episodeId 로 써서 턴 DB 에 넣는다([_syncDialogues]).
+  List<EpisodeMeta> get allWithDialogues => [...all, ..._dialogues];
+  final List<EpisodeMeta> _dialogues = [];
+
   SpeakerMeta speaker(String level, String key) =>
       _speakers[level]?[key] ??
       SpeakerMeta(key, key == 'A' ? 'male' : 'female');
@@ -86,7 +92,52 @@ class EpisodeCatalog {
         _byLevel[level] = const [];
       }
     }
+    try {
+      await _syncDialogues();
+    } catch (e) {
+      debugPrint('EpisodeCatalog: 새 회화 턴 넣기 실패 $e');
+    }
     _loaded = true;
+  }
+
+  /// 새 회화(DialogueService) 턴을 턴 DB 에 넣는다. 턴 id 는 「편 id#번호」로 정해 늘 같다 — 익힘·말하기 기록이 이어진다.
+  Future<void> _syncDialogues() async {
+    await DialogueService.instance.ensureLoaded();
+    final rows = <TurnsCompanion>[];
+    _dialogues.clear();
+    for (final d in DialogueService.instance.all) {
+      if (d.id.startsWith('L1_')) continue; // 옛 L1 은 이미 DB 에 있음
+      if (d.turns.isEmpty) continue;
+      _dialogues.add(EpisodeMeta(d.id, d.id, d.title, d.emoji));
+      _speakers[d.id] = {
+        for (final k in d.speakers.keys) k: SpeakerMeta(d.speakers[k] ?? k, d.genders[k] ?? (k == 'A' ? 'male' : 'female')),
+      };
+      for (final t in d.turns) {
+        rows.add(TurnsCompanion.insert(
+          id: Value(_stableId('${d.id}#${t.num}')),
+          level: d.id,
+          episodeId: Value(d.id),
+          num: t.num,
+          speaker: t.speaker,
+          es: t.tl,
+          rd: Value(t.rd.isEmpty ? null : t.rd),
+          ko: Value(t.ko.isEmpty ? null : t.ko),
+          note: Value(t.note.isEmpty ? null : t.note),
+        ));
+      }
+    }
+    if (rows.isEmpty) return;
+    await appDb.batch((b) => b.insertAllOnConflictUpdate(appDb.turns, rows));
+  }
+
+  /// 늘 같은 큰 번호(옛 턴의 자동 번호와 겹치지 않게 1,000,000 부터) — FNV-1a 31비트.
+  static int _stableId(String key) {
+    var h = 0x811c9dc5;
+    for (final c in key.codeUnits) {
+      h ^= c;
+      h = (h * 0x01000193) & 0xFFFFFFFF;
+    }
+    return 1000000 + (h & 0x3FFFFFFF);
   }
 }
 
@@ -166,7 +217,7 @@ class _EpisodeScreenState extends State<EpisodeScreen> {
     return Scaffold(
       backgroundColor: AppColors.cal,
       appBar: AppBar(
-        title: Text('${widget.meta.level} · ${widget.meta.title}'),
+        title: Text(widget.meta.level.startsWith('L') && widget.meta.level.length <= 3 ? '${widget.meta.level} · ${widget.meta.title}' : widget.meta.title),
         actions: [
           IconButton(
             tooltip: tr('문장 카드로 연습'),

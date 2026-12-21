@@ -496,6 +496,7 @@ class _SenseLessonVideoState extends State<SenseLessonVideo> {
   @override
   void initState() {
     super.initState();
+    appInBackground.addListener(_bg);
     final base = SenseLessonVideo.urlFor(widget.lessonId, widget.video);
     if (base != null) _find(base);
   }
@@ -527,8 +528,13 @@ class _SenseLessonVideoState extends State<SenseLessonVideo> {
     if (mounted) setState(() {});
   }
 
+  void _bg() {
+    if (appInBackground.value) _c?.pause(); // 앱이 뒤로 가면 영상을 멈춘다
+  }
+
   @override
   void dispose() {
+    appInBackground.removeListener(_bg);
     _c?.removeListener(_tick);
     _c?.dispose();
     super.dispose();

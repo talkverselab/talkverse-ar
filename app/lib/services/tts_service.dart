@@ -1,5 +1,10 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
+import '../core/l10n.dart';
 import '../core/platform.dart';
+
+/// 화면 밖에서 띄우는 알림(embed.dart 의 MaterialApp 에 붙음 — 통합 앱이면 비어 있어 조용히 넘어간다).
+final appMessenger = GlobalKey<ScaffoldMessengerState>();
 
 /// flutter_tts 기반 — 시스템 de-DE voice 사용.
 ///
@@ -10,6 +15,43 @@ class TtsService {
   static final TtsService instance = TtsService._();
 
   static const String locale = 'ar-EG';
+
+  /// 실제로 쓰는 말 — ar-EG 목소리가 없으면 다른 아랍어 목소리(ar-SA 등)로 대신한다(외부 리뷰 12-13).
+  String _lang = locale;
+  bool? _hasAr;
+  bool _warned = false;
+
+  /// 아랍어 목소리를 고른다. 하나도 없으면 false.
+  Future<bool> _checkAr() async {
+    if (_hasAr != null) return _hasAr!;
+    var ok = true;
+    try {
+      final r = await _tts.isLanguageAvailable(locale);
+      if (r is bool && !r) ok = false;
+    } catch (_) {}
+    try {
+      final v = await _tts.getVoices;
+      if (v is List && v.isNotEmpty) {
+        final ar = [for (final e in v) if (e is Map && (e['locale'] ?? '').toString().toLowerCase().startsWith('ar')) (e['locale'] ?? '').toString()];
+        if (ar.isEmpty) {
+          ok = false;
+        } else if (!ok || !ar.any((l) => l.toLowerCase().replaceAll('_', '-') == 'ar-eg')) {
+          _lang = ar.first.replaceAll('_', '-'); // 이집트 목소리가 없으면 있는 아랍어 목소리로
+          ok = true;
+        }
+      }
+    } catch (_) {}
+    return _hasAr = ok;
+  }
+
+  void _warnNoVoice() {
+    if (_warned) return;
+    _warned = true;
+    appMessenger.currentState?.showSnackBar(SnackBar(
+      duration: const Duration(seconds: 8),
+      content: Text(tr('이 기기에 아랍어 음성이 없어 소리가 나지 않아요. 휴대폰 설정 → 텍스트 음성 변환(TTS)에서 아랍어 음성을 내려받아 주세요.')),
+    ));
+  }
 
   final FlutterTts _tts = FlutterTts();
   bool _initialized = false;
@@ -88,10 +130,11 @@ class TtsService {
       String text, Map<String, String>? voice, double pitch, {double? rate}) async {
     await _ensureInit();
     await _tts.stop();
+    if (!await _checkAr()) _warnNoVoice();
     if (voice != null) {
       await _tts.setVoice(voice);
     } else {
-      await _tts.setLanguage(locale);
+      await _tts.setLanguage(_lang);
     }
     await _tts.setPitch(pitch);
     await _tts.setSpeechRate(rate ?? 0.45);

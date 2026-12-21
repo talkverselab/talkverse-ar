@@ -17,6 +17,7 @@ import '../widgets/spanish_decor.dart';
 import 'episode_screen.dart';
 import '../core/platform.dart';
 import '../core/l10n.dart';
+import '../core/app_settings.dart';
 
 /// 단계별 제한 시간(초).
 const _stageSeconds = {1: 10, 2: 5, 3: 2};
@@ -59,7 +60,7 @@ class _SpeakingPracticeScreenState extends State<SpeakingPracticeScreen> {
     final learnedIds = {for (final p in progress) if (p.learned || p.reviewCount > 0) p.turnId};
 
     final items = <_EpItem>[];
-    for (final meta in EpisodeCatalog.instance.all) {
+    for (final meta in EpisodeCatalog.instance.allWithDialogues) {
       final ep = turns.where((t) => t.level == meta.level && t.episodeId == meta.id).toList();
       if (ep.isEmpty) continue;
       final learned = ep.where((t) => learnedIds.contains(t.id)).length;
@@ -212,6 +213,7 @@ class SpeakingTestScreen extends StatefulWidget {
 
 class _SpeakingTestScreenState extends State<SpeakingTestScreen> {
   static const _kHint = 'speak_show_hint';
+  static const _kMicExplained = 'speak_mic_explained';
   static const _batch = 4;
 
   List<TurnRow> _turns = [];
@@ -254,6 +256,26 @@ class _SpeakingTestScreenState extends State<SpeakingTestScreen> {
     if (!mounted) return;
     setState(() {});
     if (_turns.isEmpty) return;
+    // 권한 창 전에 왜 마이크가 필요한지 한 번 알린다(외부 리뷰 12-13)
+    if (!(prefs.getBool(_kMicExplained) ?? false)) {
+      final go = await showDialog<bool>(
+        context: context,
+        builder: (c) => AlertDialog(
+          title: Text(tr('마이크를 써요')),
+          content: Text(tr('문장 말하기는 말한 아랍어를 듣고 맞았는지 알려 줘요. 다음 창에서 마이크와 음성 인식을 허용해 주세요. 녹음은 저장하지 않아요.')),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('취소'))),
+            FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('계속'))),
+          ],
+        ),
+      );
+      if (!mounted) return;
+      if (go != true) {
+        Navigator.maybePop(context);
+        return;
+      }
+      await prefs.setBool(_kMicExplained, true);
+    }
     final ok = await SpeechService.instance.init();
     if (!ok) {
       setState(() {
@@ -384,7 +406,14 @@ class _SpeakingTestScreenState extends State<SpeakingTestScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return PopScope(
+      // 진행 중이면 나가기 전에 묻는다(외부 리뷰 12-13 — 뒤로 가기·쓸어 넘기기로 실수로 끝내지 않게)
+      canPop: !(_phase == _Phase.listening || _phase == _Phase.judged || _phase == _Phase.ready),
+      onPopInvokedWithResult: (didPop, _) async {
+        if (didPop) return;
+        if (await _confirmLeave(context) && context.mounted) Navigator.pop(context);
+      },
+      child: Scaffold(
       backgroundColor: AppColors.cal,
       appBar: AppBar(
         title: Text(trf('{0} · {1}단계', [widget.meta.title, widget.stage])),
@@ -400,7 +429,7 @@ class _SpeakingTestScreenState extends State<SpeakingTestScreen> {
       body: _turns.isEmpty
           ? const Center(child: CircularProgressIndicator())
           : switch (_phase) {
-              _Phase.error => _message(_error ?? tr('오류')),
+              _Phase.error => _errorView(_error ?? tr('오류')),
               _Phase.batchResult => _resultView(
                   _results.sublist(_results.length - _batch.clamp(0, _results.length)),
                   button: tr('계속'),
@@ -409,13 +438,29 @@ class _SpeakingTestScreenState extends State<SpeakingTestScreen> {
                   button: tr('처음부터 다시'), onTap: _restart, summary: true),
               _ => _testView(),
             },
+    ),
     );
   }
 
-  Widget _message(String text) => Center(
+  /// 마이크·음성 인식을 못 쓸 때 — 설정 열기와 다시 시도(거절을 앱이 기억해 막히지 않게)
+  Widget _errorView(String text) => Center(
         child: Padding(
           padding: const EdgeInsets.all(32),
-          child: Text(text, textAlign: TextAlign.center, style: const TextStyle(height: 1.6)),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Text(text, textAlign: TextAlign.center, style: const TextStyle(height: 1.6)),
+            const SizedBox(height: 18),
+            Wrap(spacing: 10, runSpacing: 8, alignment: WrapAlignment.center, children: [
+              OutlinedButton(onPressed: openAppSettings, child: Text(tr('설정 열기'))),
+              FilledButton(
+                onPressed: () {
+                  SpeechService.instance.reset();
+                  setState(() => _phase = _Phase.ready);
+                  _load();
+                },
+                child: Text(tr('다시 시도')),
+              ),
+            ]),
+          ]),
         ),
       );
 
@@ -535,3 +580,17 @@ class _SpeakingTestScreenState extends State<SpeakingTestScreen> {
     );
   }
 }
+
+/// 진행 중 화면에서 나갈지 묻는다.
+Future<bool> _confirmLeave(BuildContext context) async =>
+    await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        content: Text(tr('그만할까요? 지금 하던 것은 저장되지 않아요.')),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('계속하기'))),
+          TextButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('그만하기'))),
+        ],
+      ),
+    ) ==
+    true;

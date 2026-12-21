@@ -14,6 +14,7 @@ import '../services/learner_prefs.dart';
 import '../services/script_sync.dart';
 import '../services/dialogue_audio.dart';
 import '../services/usage.dart';
+import '../widgets/l0_map.dart';
 
 /// L0 — 자주 쓰는 문장 200개, 하루 20문장 × 10일(사용자 12-02 「L0는 리뷰없이 바로 게시」, 베트남어앱 L0 과정과 같은 틀).
 /// 2일째부터 맨 위에 **누적 복습**(전날까지 배운 문장 플래시카드: 한국어 뜻 → 뒤집기 → 아는 문장만 체크).
@@ -44,6 +45,12 @@ class L0Data {
       parse(await ScriptSync.instance.load(asset.substring('assets/data/'.length)), female: LearnerPrefs.gender.value == 'female');   // 서버 원고가 새것이면 그것(없으면 앱 안 것)
 
   static int days(int n) => (n / perDay).ceil();
+
+  /// 날(20문장 묶음)마다 동네 지도의 장소(assets/data/map_places.json id) — 그날 문장이 가장 자주 쓰일 곳(uk 12-13 「주제별 지도」).
+  /// 1 첫 인사 → 공원 · 2 원하는 것·필요한 것 → 구멍가게 · 3 어디·왜 묻기 → 버스 정류장 · 4 말하기·알기 → 학교 · 5 오고 가기 → 지하철역
+  /// 6 어떡하지·도와줘 → 병원 · 7 가족·집 → 우리 집 · 8 기분·감정 → 찻집 · 9 초대·핑계 → 회사 · 10 다시 만나기·같이 가기 → 식당
+  static const dayPlace = ['park', 'store', 'bus', 'school', 'subway', 'hospital', 'home', 'cafe', 'office', 'restaurant'];
+  static String placeOf(int day) => day >= 1 && day <= dayPlace.length ? dayPlace[day - 1] : '';
   static List<L0Item> ofDay(List<L0Item> all, int day) => all.skip((day - 1) * perDay).take(perDay).toList();
 
   /// 누적 복습 = 전날까지 배운 문장 전부.
@@ -113,11 +120,42 @@ class _L0CourseScreenState extends State<L0CourseScreen> {
                   style: const TextStyle(fontSize: 13, color: AppColors.sumiLight, height: 1.5)),
               const SizedBox(height: 4),
               Text(trf('{0}/{1}일 마침', [_done.length, L0Data.days(all.length)]), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
-              const SizedBox(height: 10),
+              const SizedBox(height: 12),
+              _map(all),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+                child: Text(tr('장소를 누르면 그곳의 상황이 펼쳐져요'), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+              ),
+              const SizedBox(height: 14),
               for (var d = 1; d <= L0Data.days(all.length); d++) _dayTile(all, d),
             ]),
     );
   }
+
+  /// 동네 지도 — 장소 핀을 누르면 그곳의 날(하루 20문장)이 열린다. 핀 숫자 = 끝낸 날/날 수.
+  Widget _map(List<L0Item> all) => FutureBuilder<List<L0Place>>(
+        future: L0Place.load(),
+        builder: (context, snap) {
+          final at = <String, List<int>>{};
+          for (var d = 1; d <= L0Data.days(all.length); d++) {
+            final p = L0Data.placeOf(d);
+            if (p.isNotEmpty) (at[p] ??= []).add(d);
+          }
+          final places = [for (final p in snap.data ?? const <L0Place>[]) if (at.containsKey(p.id)) p];
+          return L0PlaceMap(
+            key: const ValueKey('l0-map'),
+            places: places,
+            total: {for (final p in places) p.id: at[p.id]!.length},
+            done: {for (final p in places) p.id: at[p.id]!.where(_done.contains).length},
+            onTap: (p) async {
+              final days = at[p.id]!;
+              final d = days.firstWhere((x) => !_done.contains(x), orElse: () => days.first);
+              await openFull(context, (_) => L0DayScreen(day: d));
+              _load();
+            },
+          );
+        },
+      );
 
   Widget _dayTile(List<L0Item> all, int d) {
     final items = L0Data.ofDay(all, d);
@@ -342,3 +380,7 @@ class _L0ReviewScreenState extends State<L0ReviewScreen> {
         ]),
       ]);
 }
+
+/// 지도 장소 이름 — 번역 추출기가 찾도록 한곳에 적어 둔다(이름은 map_places.json, 화면에는 tr(이름)).
+// ignore: unused_element
+List<String> _placeNames() => [tr('우리 집'), tr('구멍가게'), tr('찻집'), tr('회사'), tr('학교'), tr('지하철역'), tr('식당'), tr('병원'), tr('공원'), tr('버스 정류장')];
