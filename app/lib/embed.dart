@@ -111,7 +111,11 @@ class ArabicUniverseApp extends StatelessWidget {
           if (onOrientation != null) WidgetsBinding.instance.addPostFrameCallback((_) => onOrientation!(mq.size.shortestSide));
           return MediaQuery(
             data: mq.copyWith(textScaler: mq.textScaler.clamp(maxScaleFactor: 1.2)),
-            child: Builder(builder: (c) => avoidDisplayFeatures(c, child ?? const SizedBox.shrink())), // 두 화면 기기·좌우 시스템 여백(core/platform.dart, ko 4525dd6)
+            // 페르시아어 화면은 오른쪽에서 왼쪽으로(12-13) — 대화상자·메뉴도 이 아래라 함께 바뀐다
+            child: Directionality(
+              textDirection: UiLang.rtl ? TextDirection.rtl : TextDirection.ltr,
+              child: Builder(builder: (c) => avoidDisplayFeatures(c, child ?? const SizedBox.shrink())), // 두 화면 기기·좌우 시스템 여백(core/platform.dart, ko 4525dd6)
+            ),
           );
         },
         // 첫 실행 = 내려받기 → 화면 언어 → 홈(공통 기준 12-08). 언어를 고르면 위 key 가 바뀌어 홈으로 넘어간다.
