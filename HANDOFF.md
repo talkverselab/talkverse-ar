@@ -333,3 +333,4 @@ _2026-12-10 맨 위 「지금 상태」 새로 씀. 2026-11-08 전체 다시 씀
 - l2_04·l2_20 은 사용자 결정 대기 그대로.
 - 번역을 다시 할 때: `tools/i18n/content_jobs.py split/check/merge`, 에이전트 지시문은 data/i18n/TRANSLATE_CONTENT_BRIEF.md.
 - **12-12 회화 음성 VoxCPM2 준비(문법 세션)**: 새 회화 110편 감정 계획 `data/tts/plan/l1_*·l2_*·l3_*`(check_plan 0) + `tools/tts` 에 `TTS_ENGINE=vox`(문장도 2060 VoxCPM2, language 칸 없음)·`TTS_POST=2`(후처리 2단계, 목록 줄에 engine·post)·`TTS_EPS=<파일>`(그 편만) 추가 — 기본 동작은 그대로. 실행은 `~/tts_work/ar/run_1212/go.sh`(아직 안 돌림, 참고 음성 39개 새로 만들어야 함).
+- 12-21 20:03 문법 세션(3090 MOSS, 사용자 「모두 진행해」 12-21): 필수 회화 5/5편 음성 만들어 서버에 올림(후처리 2단계). 작업 폴더 ~/tts_work/_moss3090_1221/ar
