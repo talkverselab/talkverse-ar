@@ -39,8 +39,60 @@ def score(f, text):
         return 0.0, d
     if len(w) <= 4:                       # 네 글자까지는 받아쓰기를 믿을 수 없다 — 길이만 본다
         return (1.0 if d <= 2.0 else 0.0), d
-    g = norm(mlx_whisper.transcribe(f, path_or_hf_repo=M, language='ar', condition_on_previous_text=False)['text'])
-    return difflib.SequenceMatcher(None, w, g).ratio(), d
+    raw = mlx_whisper.transcribe(f, path_or_hf_repo=M, language='ar', condition_on_previous_text=False)['text']
+    best = 0.0
+    for g in num_variants(raw):   # 받아쓰기가 숫자(010 · 100 · ٣٠٠٠)로 적으면 아랍 글자만 남길 때 사라져 0점이 됐다 — 읽기 후보 중 가장 가까운 것(12-21, id cefa0c9 와 같은 방식)
+        best = max(best, difflib.SequenceMatcher(None, w, norm(g)).ratio())
+    return best, d
+
+
+ONES = ['صفر', 'واحد', 'اتنين', 'تلاتة', 'اربعة', 'خمسة', 'ستة', 'سبعة', 'تمانية', 'تسعة', 'عشرة',
+        'حداشر', 'اتناشر', 'تلتاشر', 'اربعتاشر', 'خمستاشر', 'ستاشر', 'سبعتاشر', 'تمنتاشر', 'تسعتاشر']
+TENS = ['', '', 'عشرين', 'تلاتين', 'اربعين', 'خمسين', 'ستين', 'سبعين', 'تمانين', 'تسعين']
+HUND = ['', 'مية', 'ميتين', 'تلتمية', 'ربعمية', 'خمسمية', 'ستمية', 'سبعمية', 'تمنمية', 'تسعمية']
+THOU = {1: 'الف', 2: 'الفين', 3: 'تلات تلاف', 4: 'اربع تلاف', 5: 'خمس تلاف', 6: 'ست تلاف', 7: 'سبع تلاف', 8: 'تمن تلاف', 9: 'تسع تلاف', 10: 'عشر تلاف'}
+
+
+def say(n):
+    """수 → 카이로 말 읽기(대본이 쓰는 꼴: مية · تلات تلاف · مليون)."""
+    if n < 20:
+        return ONES[n]
+    if n < 100:
+        return TENS[n // 10] if n % 10 == 0 else f'{ONES[n % 10]} و{TENS[n // 10]}'
+    if n < 1000:
+        return HUND[n // 100] + ('' if n % 100 == 0 else ' و' + say(n % 100))
+    if n < 1000000:
+        k = n // 1000
+        return THOU.get(k, f'{say(k)} الف') + ('' if n % 1000 == 0 else ' و' + say(n % 1000))
+    k = n // 1000000
+    return ('مليون' if k == 1 else f'{say(k)} مليون') + ('' if n % 1000000 == 0 else ' و' + say(n % 1000000))
+
+
+def num_reads(s):
+    """숫자 덩어리 하나 → 읽기 후보(숫자 하나씩 · 수 전체 · 앞/뒤 두 자리로 나눈 시각)."""
+    c = {' '.join(ONES[int(x)] for x in s)}
+    if len(s) <= 7:
+        c.add(say(int(s)))
+        if len(s) in (3, 4):
+            c.add(say(int(s[:-2])) + ' ' + say(int(s[-2:])))
+    return sorted(c)
+
+
+def num_variants(raw):
+    import itertools
+    t = raw.translate(str.maketrans('٠١٢٣٤٥٦٧٨٩', '0123456789'))
+    t = re.sub(r'(?<=\d)[.,:٬٫](?=\d)', '', t)
+    parts = re.split(r'(\d+)', t)
+    nums = [i for i, x in enumerate(parts) if x.isdigit()]
+    if not nums or len(nums) > 4:
+        return [raw]
+    out = []
+    for combo in itertools.product(*[num_reads(parts[i]) for i in nums]):
+        q = list(parts)
+        for i, r in zip(nums, combo):
+            q[i] = ' ' + r + ' '
+        out.append(''.join(q))
+    return out[:256] + [raw]
 
 
 def main():
@@ -58,8 +110,8 @@ def main():
             mt = int(os.path.getmtime(f))
             if q.get('text') != text:                # 대사가 바뀌었으면 옛 점수·횟수는 버린다(한국어앱이 찾은 버그, 11-23: 같은 파일 이름에 옛 점수가 남아 새 녹음을 안 봄)
                 q.pop('sim', None); q['tries'] = 0; q['text'] = text
-            if q.get('mtime') != mt:                  # 파일이 새로 만들어졌으면 다시 채점
-                q.pop('sim', None)
+            if q.get('mtime') != mt or q.get('qv') != 2:   # 파일이 새로 만들어졌거나 채점 판이 바뀌었으면(qv 2 = 숫자 읽기 후보, 12-21) 다시 채점
+                q.pop('sim', None); q['qv'] = 2
             if 'sim' not in q:
                 q['sim'], q['dur'] = score(f, text); q['mtime'] = mt
             for c in sorted(glob.glob(f'{wav}/retake/{k[:-4]}.t*.wav')):          # 받아 온 재생성본 중 더 나은 것을 본 파일로
