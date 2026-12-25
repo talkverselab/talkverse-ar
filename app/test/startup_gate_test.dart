@@ -4,7 +4,9 @@ import 'dart:io';
 import 'package:arabic_universe/core/ui_lang.dart';
 import 'package:arabic_universe/embed.dart';
 import 'package:arabic_universe/main.dart' show StartingScreen;
+import 'package:arabic_universe/screens/dialogue_screen.dart';
 import 'package:arabic_universe/screens/ui_lang_select_screen.dart';
+import 'package:arabic_universe/services/dialogue_service.dart';
 import 'package:arabic_universe/services/script_sync.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -56,6 +58,18 @@ void main() {
     await t.pump();
     expect(find.byType(StartingScreen), findsNothing);
     expect(find.byType(UiLangSelectScreen), findsOneWidget);
+  });
+
+  testWidgets('회화 목록은 원고가 뒤늦게 오면 다시 그려진다', (t) async {
+    UiLang.debugSet('en', {'회화': 'Dialogues'});
+    addTearDown(() => UiLang.debugSet('ko', const {}));
+    await t.pumpWidget(const MaterialApp(home: DialogueListScreen(region: 'R1', island: 'life')));
+    expect(find.textContaining('Daily'), findsNothing);
+    final ko = DialogueService.islandKo['life']!;
+    UiLang.debugSet('en', {ko: 'Daily'});
+    DialogueService.instance.revision.value++;
+    await t.pump();
+    expect(find.textContaining('Daily'), findsOneWidget);
   });
 
   test('서버 원고는 3초까지만 기다린다', () => expect(ScriptSync.startupWait, const Duration(seconds: 3)));

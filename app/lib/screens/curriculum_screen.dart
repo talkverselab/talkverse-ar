@@ -34,6 +34,7 @@ class _CurriculumScreenState extends State<CurriculumScreen> {
   @override
   void initState() {
     super.initState();
+    DialogueService.instance.updates.addListener(_onScript);
     _svc.ensureLoaded().then((_) {
       if (!mounted) return;
       setState(() {
@@ -42,6 +43,17 @@ class _CurriculumScreenState extends State<CurriculumScreen> {
         _picking = _st.level != null && _st.course == null;
       });
     });
+  }
+
+  // 원고·번역이 앱을 연 뒤에 오면 편 목록을 다시 그린다
+  void _onScript() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    DialogueService.instance.updates.removeListener(_onScript);
+    super.dispose();
   }
 
   Future<void> _setLevel(String lv) async {
@@ -687,17 +699,23 @@ class _CurriculumHomeCardState extends State<CurriculumHomeCard> {
   void initState() {
     super.initState();
     _svc.changed.addListener(_refresh);
+    DialogueService.instance.updates.addListener(_onScript);
     _svc.ensureLoaded().then((_) => _refresh());
   }
 
   @override
   void dispose() {
     _svc.changed.removeListener(_refresh);
+    DialogueService.instance.updates.removeListener(_onScript);
     super.dispose();
   }
 
   void _refresh() {
     if (mounted) setState(() => _ready = true);
+  }
+
+  void _onScript() {
+    if (mounted) setState(() {});
   }
 
   @override

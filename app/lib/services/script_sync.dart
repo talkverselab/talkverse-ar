@@ -39,7 +39,8 @@ class ScriptSync {
   Future<String?> Function(String url)? _fetch;
 
   Directory? _dir;
-  bool _ready = false;
+  bool _ready = false; // 다 읽었다
+  Future<void>? _init; // 읽는 중
   int baseRev = 0;
   Map<String, String> _base = {};
 
@@ -58,10 +59,14 @@ class ScriptSync {
   /// 앱 안에 없는 새 파일(새 회화 편).
   Iterable<String> get added => _over.keys.where((p) => !_base.containsKey(p));
 
-  /// 기기 상태만 읽는다(네트워크 없음). 여러 번 불러도 한 번만.
+  /// 기기 상태만 읽는다(네트워크 없음). 여러 번 불러도 한 번만 — 읽는 중이면 그것이 끝나기를 기다린다.
+  /// (읽는 중에 바로 돌아가면 나란히 도는 서버 확인이 「폴더 없음」으로 조용히 빠진다 — uk 12-25)
   Future<void> init() async {
     if (_ready) return;
-    _ready = true;
+    await (_init ??= _readState().whenComplete(() => _ready = true));
+  }
+
+  Future<void> _readState() async {
     try {
       final b = _testBaseline ?? json.decode(utf8.decode((await rootBundle.load(assetPath(_kBaseline))).buffer.asUint8List())) as Map<String, dynamic>;
       baseRev = (b['rev'] as int?) ?? 0;

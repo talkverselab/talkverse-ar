@@ -1,7 +1,7 @@
 import '../core/embed_env.dart';
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart' show ValueNotifier;
+import 'package:flutter/foundation.dart' show Listenable, ValueNotifier;
 import 'package:flutter/services.dart' show AssetManifest, rootBundle;
 import 'script_sync.dart';
 import '../core/prefs.dart';
@@ -219,6 +219,9 @@ class DialogueService {
 
   /// 원고가 서버 판으로 바뀌어 다시 읽힐 때마다 오른다.
   final ValueNotifier<int> revision = ValueNotifier(0);
+
+  /// 편을 늘어놓는 화면이 듣는 신호 — 원고나 번역 묶음이 앱을 연 뒤에 와도 열려 있는 목록이 다시 그려지게(uk 12-25).
+  late final Listenable updates = Listenable.merge([revision, UiLang.contentRev]);
 
   Future<void> _load() async {
     _lastOpened = (await Prefs.getInstance()).getString(_prefLast);

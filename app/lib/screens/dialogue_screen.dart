@@ -45,14 +45,16 @@ class _DialogueHomeScreenState extends State<DialogueHomeScreen> {
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator(color: AppColors.beni))
-          : ListView(
+          : ListenableBuilder(
+              listenable: svc.updates,
+              builder: (context, _) => ListView(
               padding: EdgeInsets.fromLTRB(16, 8, 16, 24 + bottomInset(context)),
               children: [
                 if (svc.essentials.isNotEmpty) ...[
                   _EssentialRow(list: svc.essentials),
                   const SizedBox(height: 12),
                 ],
-                const _TodayCut(),
+                _TodayCut(key: ValueKey('today-${svc.revision.value}-${UiLang.contentRev.value}')), // const 면 새 원고가 와도 다시 그려지지 않는다
                 const SizedBox(height: 10),
                 for (final lv in svc.regions)
                   if (svc.count(lv) > 0) ...[
@@ -67,14 +69,14 @@ class _DialogueHomeScreenState extends State<DialogueHomeScreen> {
                     const SizedBox(height: 10),
                   ],
               ],
-            ),
+            )),
     );
   }
 }
 
 /// 「오늘의 컷」 — 마지막으로 열었던 편(없으면 현재 레벨 첫 편)의 장면 컷 + 읽기 시작(시안 02 홈).
 class _TodayCut extends StatelessWidget {
-  const _TodayCut();
+  const _TodayCut({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -216,7 +218,9 @@ class DialogueListScreen extends StatelessWidget {
   const DialogueListScreen({super.key, required this.region, required this.island});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ListenableBuilder(listenable: DialogueService.instance.updates, builder: (context, _) => _build(context));
+
+  Widget _build(BuildContext context) {
     final list = DialogueService.instance.list(region: region, island: island);
     return Scaffold(
       backgroundColor: AppColors.washi,
