@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/foundation.dart' show debugPrint;
+import 'package:flutter/foundation.dart' show debugPrint, visibleForTesting;
 import '../core/prefs.dart';
 
 import 'content_sync.dart';
@@ -27,17 +27,19 @@ class ArtService {
 
   String _base = '';
   final Map<String, String> _byWord = {}; // word → key_512
-  final Map<int, String> _byRank = {}; // rank → key_512
-  final Map<String, int> _rankByWord = {}; // word → rank
+
+  /// 단어표와 그림 목록의 표기만 다른 같은 낱말(단어표 → 그림 목록). 뜻이 다른 짝(إمام 이맘 / أمام 앞에)은 넣지 않는다.
+  static const _spelling = {'نادي': 'نادى', 'انزل': 'أنزل', 'وقي': 'وقى', 'اضرب': 'إضرب', 'اخرس': 'أخرس'};
   final Map<String, Map<int, String>> _scene = {}; // 편id(:L) → {컷 → url}
   final Map<String, Future<void>> _sceneLoading = {};
   Future<void>? _loading;
   bool get isLoaded => _byWord.isNotEmpty;
 
-  /// 단어(표제어) 또는 빈도 순위로 512px 그림 주소. 없으면 null.
-  Future<String?> urlFor(String word, {int? rank}) async {
+  /// 단어(표제어)로 512px 그림 주소. 없으면 null.
+  /// 순위로는 찾지 않는다 — 그림 목록의 순위가 단어표와 달라 남의 그림이 붙는다(uk 12-26).
+  Future<String?> urlFor(String word) async {
     await _ensure();
-    final key = _byWord[word] ?? (rank != null ? _byRank[rank] : null);
+    final key = _byWord[word] ?? _byWord[_spelling[word]];
     if (key == null || _base.isEmpty) return null;
     return _base.endsWith('/') ? '$_base$key' : '$_base/$key';
   }
@@ -105,13 +107,6 @@ class ArtService {
     return _scene[key] ?? const {};
   }
 
-  /// 로드 없이 즉시 조회(이미 받아 둔 경우만).
-  String? urlForSync(String word, {int? rank}) {
-    final key = _byWord[word] ?? (rank != null ? _byRank[rank] : null);
-    if (key == null || _base.isEmpty) return null;
-    return _base.endsWith('/') ? '$_base$key' : '$_base/$key';
-  }
-
   Future<void> _ensure() => _loading ??= _load();
 
   Future<void> _load() async {
@@ -140,6 +135,13 @@ class ArtService {
     if (cached != null) _apply(cached); // 오래된 캐시라도 쓴다
   }
 
+  /// 시험용 — 그림 목록을 바로 넣는다.
+  @visibleForTesting
+  void setForTest(String manifest) {
+    _apply(manifest);
+    _loading = Future.value();
+  }
+
   bool _apply(String body) {
     try {
       final j = json.decode(body) as Map<String, dynamic>;
@@ -148,20 +150,16 @@ class ArtService {
       if (base.isEmpty || items.isEmpty) return false;
       _base = base;
       _byWord.clear();
-      _byRank.clear();
-      _rankByWord.clear();
       for (final it in items) {
         final m = it as Map<String, dynamic>;
         final key = m['key_512'] as String? ?? m['key_1024'] as String?;
         if (key == null) continue;
         final w = m['word'] as String?;
         if (w != null && w.isNotEmpty) _byWord[w] = key;
-        final r = m['rank'];
-        final rank = r is int ? r : (r is String ? int.tryParse(r) : null);
-        if (rank != null) {
-          _byRank[rank] = key;
-          if (w != null && w.isNotEmpty) _rankByWord[w] = rank;
-        }
+      }
+      // 목록이 이음 알리프(ٱ)로 적은 낱말은 단어표의 ا 표기로도 찾는다(ٱستمتع = استمتع)
+      for (final w in _byWord.keys.where((w) => w.contains('ٱ')).toList()) {
+        _byWord.putIfAbsent(w.replaceAll('ٱ', 'ا'), () => _byWord[w]!);
       }
       return _byWord.isNotEmpty;
     } catch (e) {
