@@ -21,6 +21,8 @@
 "dialogues/R1/culture/l1_29.json": "a049c0f87c08",
 "dialogues/R1/culture/l1_30.json": "5b64f4082c46",
 "dialogues/R1/culture/r1_culture_a1.json": "e6dd0388cc1b",
+"dialogues/R1/culture/tv_06.json": "ed6fbfd051da",
+"dialogues/R1/culture/tv_07.json": "b1f749133543",
 "dialogues/R1/friends/l1_17.json": "a6ef07bce92a",
 "dialogues/R1/friends/l1_18.json": "8920c404df25",
 "dialogues/R1/friends/l1_19.json": "d2c57d40f10a",
@@ -33,6 +35,7 @@
 "dialogues/R1/friends/r1_friends_a2.json": "697406102ead",
 "dialogues/R1/friends/r1_friends_b1.json": "9e3a7842a47e",
 "dialogues/R1/friends/tv_02.json": "5a8d36cfcaf3",
+"dialogues/R1/friends/tv_08.json": "08df6cfb0d74",
 "dialogues/R1/life/l1_36.json": "189484704957",
 "dialogues/R1/life/l1_37.json": "c1e51050a78e",
 "dialogues/R1/life/l1_38.json": "b541acf5c4d7",
@@ -45,6 +48,7 @@
 "dialogues/R1/life/tv_01.json": "dfa0d845ed3b",
 "dialogues/R1/life/tv_03.json": "28c29a43a058",
 "dialogues/R1/life/tv_05.json": "acdc58232952",
+"dialogues/R1/life/tv_09.json": "a391fe728ec0",
 "dialogues/R1/love/l1_09.json": "046b74bc8697",
 "dialogues/R1/love/l1_10.json": "2e361abf602a",
 "dialogues/R1/love/l1_11.json": "62d69ea556d3",
@@ -113,6 +117,7 @@
 "dialogues/R2/love/r2_love_c1.json": "34983530c081",
 "dialogues/R2/love/r2_love_c2.json": "c5d5df35c9d3",
 "dialogues/R2/love/r2_love_c3.json": "ff8b72dc1c80",
+"dialogues/R2/love/tv_10.json": "6d5e68064bf3",
 "dialogues/R2/study/r2_study_c1.json": "ed77da8dba49",
 "dialogues/R2/survival/l2_27.json": "e5b23e3db4c2",
 "dialogues/R2/survival/l2_28.json": "82811ca75141",
@@ -207,5 +212,5 @@
 "i18n/zh-Hant.json": "8b6d476c8892",
 "sentences/ar_l0_sentences.json": "ef6c1a815aa1"
 },
-"rev": 27
+"rev": 28
 }

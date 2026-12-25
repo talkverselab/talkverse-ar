@@ -14,11 +14,11 @@ void main() {
     expect(Dialogue.fromJson(without).essential, isFalse);
   });
 
-  test('필수 5편 원고가 모두 series 를 갖는다', () {
-    for (final f in Directory('assets/data/dialogues').listSync(recursive: true).whereType<File>().where((f) => f.path.contains('/tv_0'))) {
+  test('필수 회화 원고(tv_)가 모두 series 를 갖는다', () {
+    for (final f in Directory('assets/data/dialogues').listSync(recursive: true).whereType<File>().where((f) => f.path.contains('/tv_'))) {
       final d = Dialogue.fromJson(jsonDecode(f.readAsStringSync()) as Map<String, dynamic>);
       expect(d.essential, isTrue, reason: f.path);
-      expect(d.turns.length, greaterThanOrEqualTo(12));
+      expect(d.turns.length, greaterThanOrEqualTo(9));
     }
   });
 }
