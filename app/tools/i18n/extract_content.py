@@ -22,8 +22,15 @@ CTX = ('ar', 'tl', 'es', 'word', 'lemma', 'text', 'ar_f', 'tl_f', 'phrase', 'q',
 AREAS = ['sentences', 'grammar', 'cliff', 'vocab', 'dialogues']
 
 
+def blocked(o):
+    # 화면에서 빼는 욕설·성적인 말(lib/core/blocked_words.dart blockedExcl 과 같은 규칙) — 번역하지 않는다(문화 점검 12-25)
+    e = o.get('excl')
+    return isinstance(e, str) and (e.startswith('욕설') or e.startswith('성적인 말'))
+
+
 def walk(o, out, key=''):
     if isinstance(o, dict):
+        if blocked(o): return
         ctx = next((o[k] for k in CTX if isinstance(o.get(k), str) and VI.search(o[k]) and not HAN.search(o[k])), '')
         for k, v in o.items():
             if k in SKIP: continue
