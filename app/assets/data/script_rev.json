@@ -1,7 +1,7 @@
 {
 "files": {
 "cliff/levels_ar.json": "6ce1f035f655",
-"cliff/words_ar.json": "4d652f1306f8",
+"cliff/words_ar.json": "cde82d4fc748",
 "dialogues/R0/culture/r0_culture_a1.json": "a8c2adf9ecbe",
 "dialogues/R0/friends/r0_friends_a1.json": "a3eacb711c78",
 "dialogues/R0/friends/r0_friends_a2.json": "624612bf287c",
@@ -212,5 +212,5 @@
 "i18n/zh-Hant.json": "7e78cb25feff",
 "sentences/ar_l0_sentences.json": "6c968f51d2ed"
 },
-"rev": 35
+"rev": 36
 }

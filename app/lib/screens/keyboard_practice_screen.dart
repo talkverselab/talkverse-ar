@@ -449,7 +449,7 @@ class _TypingScreenState extends State<TypingScreen> {
         ),
       ),
       if (it.rd.isNotEmpty) Center(child: KoReadingText(it.rd, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.ai))),
-      Center(child: Text(it.ko, textAlign: TextAlign.center, style: const TextStyle(fontSize: 13.5, color: AppColors.sumiLight))),
+      Center(child: Text(widget.set.words ? UiLang.trWord(it.ko) : it.ko, textAlign: TextAlign.center, style: const TextStyle(fontSize: 13.5, color: AppColors.sumiLight))),
       const SizedBox(height: 14),
       TextField(
         key: const ValueKey('kbd-input'),

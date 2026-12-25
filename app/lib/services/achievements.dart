@@ -103,7 +103,7 @@ class Achieve {
   static String _k(String area) => 'ach_$area';
 
   /// 단어표에서 철자를 고친 낱말(옛 → 새) — 옛 글자로 적힌 기록을 새 낱말로 읽는다.
-  static const _renamed = {'هوى': 'هوا'};
+  static const _renamed = {'هوى': 'هوا', 'إنكليزي': 'إنجليزي'};
 
   static Future<Set<String>> marks(String area) async =>
       {for (final w in (await Prefs.getInstance()).getStringList(_k(area)) ?? const <String>[]) area == 'cliff' ? _renamed[w] ?? w : w};

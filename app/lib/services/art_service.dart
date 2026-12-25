@@ -29,7 +29,7 @@ class ArtService {
   final Map<String, String> _byWord = {}; // word → key_512
 
   /// 단어표와 그림 목록의 표기만 다른 같은 낱말(단어표 → 그림 목록). 뜻이 다른 짝(إمام 이맘 / أمام 앞에)은 넣지 않는다.
-  static const _spelling = {'نادي': 'نادى', 'انزل': 'أنزل', 'وقي': 'وقى', 'اضرب': 'إضرب', 'هوا': 'هوى'};
+  static const _spelling = {'نادي': 'نادى', 'انزل': 'أنزل', 'وقي': 'وقى', 'اضرب': 'إضرب', 'هوا': 'هوى', 'إنجليزي': 'إنكليزي'};
   final Map<String, Map<int, String>> _scene = {}; // 편id(:L) → {컷 → url}
   final Map<String, Future<void>> _sceneLoading = {};
   Future<void>? _loading;
