@@ -58,6 +58,7 @@ class UiLang {
   static List<(RegExp, String)> _t = const [];
   static final Map<String, String> _memo = {};
   static final _hangul = RegExp('[가-힣]');
+  static final _icon = RegExp(r'^([^\p{L}\p{N}\s「『“"(«]+\s+)([\s\S]+)$', unicode: true); // 「💡 」「🚆 」 — 뒤가 따옴표·숫자로 시작해도 앞만 뗀다
   static final _lead = RegExp(r'^([^\p{L}\p{N}]+)(\p{L}[\s\S]*)$', unicode: true);
   static Map<String, String> _c = const {}; // 화면 문구와 한국어가 겹치는 낱말 뜻(「나」= Me / I, 「금」= Fri / gold)
 
@@ -238,6 +239,19 @@ class UiLang {
   /// 낱말 뜻(학습 자료)을 고른 화면 언어로 — 같은 한국어가 화면 문구에도 있으면 학습 자료 쪽 번역을 쓴다.
   static String trWord(String ko) => code == 'ko' ? ko : (_c[ko] ?? tr(ko));
 
+  /// 칩에 쓰는 짧은 뜻 — 먼저 옮기고, 괄호 밖의 첫 구분 기호 앞까지만(괄호 안에서 자르면 「마리암 (마리아」가 된다).
+  static String shortWord(String ko) {
+    final s = trWord(ko);
+    var depth = 0;
+    for (var i = 0; i < s.length; i++) {
+      final ch = s[i];
+      if ('(（'.contains(ch)) depth++;
+      if (')）'.contains(ch) && depth > 0) depth--;
+      if (depth == 0 && i > 0 && ',;·/、，；၊'.contains(ch)) return s.substring(0, i).trim();
+    }
+    return s.trim();
+  }
+
   /// 한국어 문장을 고른 화면 언어로. 표에 없으면 그대로.
   static String tr(String ko) {
     if (code == 'ko' || ko.isEmpty || !_hangul.hasMatch(ko)) return ko;
@@ -259,6 +273,9 @@ class UiLang {
       }
       // 「💡 낱말 = 뜻」「☕ 수업 끝나고」처럼 앞에 그림 글자·기호가 붙은 글 — 앞을 떼고 뒤만 옮긴다
       if (identical(out, ko)) {
+        final im = _icon.firstMatch(trimmed);
+        final after = im == null ? null : tr(im[2]!);
+        if (after != null && after != im![2]) return _memo[ko] = ko.replaceFirst(trimmed, '${im[1]}$after');
         final pm = _lead.firstMatch(trimmed);
         if (pm != null) {
           final rest = tr(pm[2]!);

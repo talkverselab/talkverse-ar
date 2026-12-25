@@ -34,7 +34,7 @@ class LemmaChips extends StatelessWidget {
               for (final l in lemmas)
                 _Chip(
                   label: l.base,
-                  gloss: found[l.base] == null ? null : UiLang.trWord(found[l.base]!.ko),
+                  gloss: found[l.base] == null ? null : UiLang.shortWord(found[l.base]!.ko),
                   compact: compact,
                   onTap: found[l.base] == null ? null : () => showLemmaWord(context, found[l.base]!, l),
                 ),
@@ -99,7 +99,7 @@ class _Chip extends StatelessWidget {
           Text(label, style: TextStyle(fontSize: compact ? 12.5 : 14, fontWeight: FontWeight.w800, color: on ? AppColors.sumi : AppColors.muted)),
           if (gloss != null && gloss!.isNotEmpty) ...[
             const SizedBox(width: 5),
-            Text(gloss!.split(RegExp(r'[,;·/]')).first.trim(), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: compact ? 10 : 11, color: AppColors.sumiLight)),
+            Text(gloss!, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: compact ? 10 : 11, color: AppColors.sumiLight)),
           ],
         ]),
       ),

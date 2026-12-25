@@ -11,7 +11,8 @@ String tr(String ko) => UiLang.tr(ko);
 String trf(String template, List<Object?> args) {
   var s = UiLang.exact(template) ?? template;
   for (var i = 0; i < args.length; i++) {
-    s = s.replaceAll('{$i}', '${args[i]}');
+    final v = args[i];
+    s = s.replaceAll('{$i}', v is String ? UiLang.tr(v) : '$v'); // 끼우는 제목·뜻도 옮긴다(이미 옮긴 글은 한글이 없어 그대로)
   }
   return UiLang.code == 'en' ? enSingular(s) : s;
 }

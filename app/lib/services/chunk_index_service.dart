@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart' show visibleForTesting;
+
 import '../embed.dart';
 import '../screens/episode_screen.dart';
 import '../screens/grammar_lesson_screen.dart';
@@ -82,6 +84,31 @@ class ChunkIndexService {
 
   static String _norm(String s) => SpeakMatch.words(s).join(' ');
 
+  static bool _hasArabic(String s) => RegExp(r'[\u0621-\u06FF]').hasMatch(s);
+
+  /// 문장마다 화면에 보이는 뜻(맞춘 꼴) — 화면 언어나 번역 묶음이 바뀌면 다시 만든다.
+  List<String> _shown = const [];
+  (String, int, int)? _shownFor;
+  List<String> _shownMeanings() {
+    final now = (UiLang.code, UiLang.contentRev.value, _all.length);
+    if (_shownFor != now) {
+      _shown = [for (final s in _all) _norm(UiLang.show(s.ko))];
+      _shownFor = now;
+    }
+    return _shown;
+  }
+
+  /// 시험용 — 문장을 직접 넣는다.
+  @visibleForTesting
+  void debugLoad(List<IndexedSentence> list) {
+    _all.clear();
+    _index.clear();
+    _surface.clear();
+    _shownFor = null;
+    list.forEach(_add);
+    _loaded = true;
+  }
+
   static bool _hasHangul(String s) => RegExp(r'[가-힣]').hasMatch(s);
 
   String _display(String key) {
@@ -100,15 +127,17 @@ class ChunkIndexService {
   List<ChunkHit> search(String query) {
     final q = query.trim();
     if (q.isEmpty) return const [];
-    // 한글 → 뜻·독음에서 찾는다.
-    if (_hasHangul(q)) {
-      final hits = [
-        for (final s in _all)
-          if (s.ko.contains(q) || s.rd.contains(q)) s,
-      ];
-      return hits.isEmpty ? const [] : [ChunkHit(q, hits)];
-    }
     final nq = _norm(q);
+    // 아랍 글자가 아니면 → 화면에 보이는 뜻(고른 화면 언어)에서, 한글이면 한국어 뜻·독음에서도 찾는다.
+    if (!_hasArabic(q)) {
+      final ko = _hasHangul(q), shown = _shownMeanings();
+      final hits = [
+        for (var i = 0; i < _all.length; i++)
+          if ((nq.isNotEmpty && shown[i].contains(nq)) || (ko && (_all[i].ko.contains(q) || _all[i].rd.contains(q)))) _all[i],
+      ];
+      if (hits.isNotEmpty) return [ChunkHit(q, hits)];
+      if (ko) return const [];
+    }
     if (nq.isEmpty) return const [];
     final keys = _index.keys.where((k) => k.contains(nq)).toList()
       ..sort((a, b) {
