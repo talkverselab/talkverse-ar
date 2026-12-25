@@ -49,7 +49,7 @@ class WordLookup {
       for (final r in rows.skip(1)) {
         if (r.length < 5) continue;
         final w = '${r[1]}'.trim();
-        if (w.isEmpty) continue;
+        if (w.isEmpty || kBlockedWords.contains(w)) continue;
         _byKey.putIfAbsent(key(w), () => WordEntry(w, '${r[4]}'.trim(), ''));
       }
     } catch (_) {}

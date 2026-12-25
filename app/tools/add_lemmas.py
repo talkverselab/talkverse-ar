@@ -41,6 +41,7 @@ def pick(dw, tok):
 
 def key(w): return re.sub('[أإآ]', 'ا', DIAC.sub('', w)).replace('ى', 'ي').replace('ة', 'ه').strip()
 
+LFIX = json.load(open(ROOT / 'tools/lemma_fix.json', encoding='utf-8'))
 vocab = set()
 with open(ROOT / 'assets/data/freq/lang_es_top.csv', encoding='utf-8') as f:
     for r in csv.DictReader(f): vocab.add(key(r['word']))
@@ -71,7 +72,9 @@ for path, col in files:
             out.append([tok, base, '']); tot += 1
             if key(base) in vocab or key(tok) in vocab: hit += 1  # 앱(WordLookup)도 기본형 → 문장 속 꼴 순으로 찾는다
             else: miss[base] += 1; ex.setdefault(base, t['es_'])
-        t['lemmas'] = out
+        # 문장별 바로잡기(12-26 전수 검토) — [문장, 문장 속 꼴, 분석기의 기본형, 바른 기본형(None = 뺌)]
+        fx = {(x[1], x[2]): x[3] for x in LFIX if x[0] == t['es_']}
+        t['lemmas'] = [[l[0], fx.get((l[0], l[1]), l[1]), *l[2:]] for l in out if fx.get((l[0], l[1]), l[1]) is not None]
         del t['es_']
   open(path, 'w', encoding='utf-8').write(json.dumps(data, ensure_ascii=False, indent=1) + '\n')
 outp = ROOT.parent / 'data/review/write/missing_lemmas.csv'

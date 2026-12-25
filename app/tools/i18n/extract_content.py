@@ -8,6 +8,7 @@
 · 항목 = {"ko": 한국어, "ar": 같은 칸의 아랍어(있으면 — 번역할 때 뜻을 잡는 데 쓴다)}.
 · 번역 원고 data/i18n/content_tr/<코드>/<갈래>.json {한국어: 번역} → tools/i18n/pack_content.py 가 서버 묶음으로.
 """
+import csv
 import glob
 import json
 import re
@@ -19,7 +20,7 @@ HAN = re.compile('[가-힣]')
 VI = re.compile('[\u0600-\u06FF]')   # 아랍 글자
 SKIP = {'rd', 'rd_n', 'rd_f', 'read', 'reading', '_meta', 'lemmas', 'lemmas_f', 'x', 'excl', 'approved'}
 CTX = ('ar', 'tl', 'es', 'word', 'lemma', 'text', 'ar_f', 'tl_f', 'phrase', 'q', 'a')
-AREAS = ['sentences', 'grammar', 'cliff', 'vocab', 'dialogues']
+AREAS = ['sentences', 'grammar', 'cliff', 'vocab', 'dialogues', 'chips']
 
 
 def blocked(o):
@@ -48,6 +49,40 @@ def walk(o, out, key=''):
                 walk(v, out, key)
 
 
+def key(w):   # 앱 WordLookup.key 와 같은 맞춤
+    w = re.sub('[\u064B-\u0652\u0670\u0640]', '', w)
+    return re.sub('[أإآ]', 'ا', w).replace('ى', 'ي').replace('ة', 'ه').strip()
+
+
+def chips():
+    """낱말 칩·「회화」 구간·자판 연습이 옛 표(CSV)에서 가져오는 뜻 — 앱의 찾는 차례(WordLookup) 그대로."""
+    rd = lambda f: csv.DictReader(open(DATA / 'freq' / f, encoding='utf-8'))
+    bad = set(re.findall("'([\u0600-\u06ff]+)'", (ROOT / 'lib/core/blocked_words.dart').read_text(encoding='utf-8')))
+    tab, out = {}, []
+    for w in json.loads((DATA / 'cliff/words_ar.json').read_text(encoding='utf-8'))['words']:
+        if not w.get('excl') and not w['word'].startswith('ـ'): tab.setdefault(key(w['word']), (w['ko'], w['word']))
+    old = [r for r in rd('lang_ar_cliff.csv') if r['word'] and not r['word'].startswith('ـ') and r['word'] not in bad]
+    for r in old + [r for r in rd('lang_es_top.csv') if r['word'] and r['word'] not in bad]:
+        tab.setdefault(key(r['word']), (r['ko'], r['word']))
+    easy = [r for r in old if re.fullmatch('[\u0621-\u063A\u0641-\u064A]{2,4}', r['word']) and r['ko']]
+    out += [(r['ko'], r['word']) for r in easy[:45]]   # 자판 연습 낱말 40개(같은 낱말이 겹칠 때를 봐 조금 넉넉히)
+
+    def lem(o):
+        if isinstance(o, dict):
+            for f in ('lemmas', 'lemmas_f'):
+                for l in o.get(f) or []:
+                    if isinstance(l, list) and len(l) > 1:
+                        g = tab.get(key(l[1])) or tab.get(key(l[0]))
+                        if g: out.append(g)
+            for v in o.values(): lem(v)
+        elif isinstance(o, list):
+            for v in o: lem(v)
+    for a in ('sentences', 'grammar', 'dialogues'):
+        for p in sorted(glob.glob(str(DATA / a / '**/*.json'), recursive=True)): lem(json.loads(Path(p).read_text(encoding='utf-8')))
+    out += [(w['ko'], w['word']) for w in json.loads((DATA / 'freq/conv_words_ar.json').read_text(encoding='utf-8'))['words']]
+    return [(k, w) for k, w in out if HAN.search(k)]
+
+
 def main():
     seen, dst = set(), ROOT / 'data/i18n/content_src'
     dst.mkdir(parents=True, exist_ok=True)
@@ -57,6 +92,7 @@ def main():
         for p in files:
             if p.name.startswith('_'): continue   # 도구 메모(_meta.json)는 화면에 안 나온다
             walk(json.loads(p.read_text(encoding='utf-8')), out)
+        if a == 'chips': out = chips()
         rows = []
         for ko, vi in out:
             if ko in seen: continue

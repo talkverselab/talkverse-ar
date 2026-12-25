@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 I18N = ROOT / 'data/i18n'
-AREAS = ['sentences', 'grammar', 'cliff', 'vocab', 'dialogues']
+AREAS = ['sentences', 'grammar', 'cliff', 'vocab', 'dialogues', 'chips']
 HAN = re.compile('[가-힣ㄱ-ㅎㅏ-ㅣ]')
 PH = re.compile(r'\{[^{}]*\}')
 SIZE = 400
@@ -32,9 +32,9 @@ def ph(x):
 
 
 def missing(code):
-    out = []
+    out, done = [], set()   # 번역은 갈래를 가리지 않고 한 벌로 묶이므로(pack_content) 어느 갈래에든 있으면 된 것
+    for a in AREAS: done |= set(load(I18N / f'content_tr/{code}/{a}.json', {}))
     for a in AREAS:
-        done = load(I18N / f'content_tr/{code}/{a}.json', {})
         out += [{'area': a, **r} for r in load(I18N / f'content_src/{a}.json', []) if r['ko'] not in done]
     return out
 

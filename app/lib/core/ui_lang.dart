@@ -118,29 +118,37 @@ class UiLang {
       _c = const {};
       return;
     }
-    final c = <String, String>{};
-    final s = <String, String>{};
-    final t = <(RegExp, String)>[];
     // 화면 문구 묶음(앱 안 + 서버 원고) → 학습 자료 뜻풀이 묶음(기기에 받아 둔 것, 고른 언어 것만)
-    final texts = <String>[];
+    String? ui;
     try {
-      texts.add(await ScriptSync.instance.load('i18n/$code.json'));
+      ui = await ScriptSync.instance.load('i18n/$code.json');
     } catch (_) {}
     // 고른 언어의 뜻풀이가 아직 없으면 영어 뜻풀이라도 — 그 위에 고른 언어 것을 얹는다
-    var content = false;
+    final contents = <String>[];
     for (final c in {'en', code}) {
       try {
         final f = await _contentFile(c);
-        if (f.existsSync()) {
-          texts.add(await f.readAsString());
-          content = true;
-        }
+        if (f.existsSync()) contents.add(await f.readAsString());
       } catch (_) {}
     }
     if (code != UiLang.code) return; // 읽는 사이에 다른 말을 골랐다
     // 표는 다 읽은 뒤에 한 번에 바꾼다 — 읽는 동안 그려진 화면이 한국어로 나오지 않게
-    _content = content;
-    for (final text in texts) {
+    _content = contents.isNotEmpty;
+    _apply(ui, contents);
+    if (fetch) {
+      if (code != 'en') _fetchContent('en').ignore();
+      _fetchContent(code).ignore();
+    }
+  }
+
+  /// 묶음들을 표로 — 낱말·문장(s·c)은 나중 것이 이기고, 이름 틀(t)은 먼저 맞는 것을 쓰므로
+  /// 화면 문구 → 고른 언어 뜻풀이 → 영어 뜻풀이 차례로 쌓는다(12-26: 영어가 먼저라 이름 든 문장이 영어로 나왔다).
+  static void _apply(String? ui, List<String> contents) {
+    final c = <String, String>{};
+    final s = <String, String>{};
+    final uiT = <(RegExp, String)>[], t = <(RegExp, String)>[];
+    for (final text in [?ui, ...contents]) {
+      final one = <(RegExp, String)>[];
       try {
         final j = json.decode(text) as Map<String, dynamic>;
         (j['s'] as Map<String, dynamic>? ?? const {}).forEach((k, v) {
@@ -160,18 +168,22 @@ class UiLang {
           for (var i = 0; i < order.length; i++) {
             out = out.replaceAll('{${order[i]}}', '\u0001$i\u0002');
           }
-          t.add((re, out));
+          one.add((re, out));
         }
       } catch (_) {/* 묶음이 없으면 한국어 그대로 */}
+      identical(text, ui) ? uiT.addAll(one) : t.insertAll(0, one);
     }
     _memo.clear();
     _s = s;
-    _t = t;
+    _t = [...uiT, ...t];
     _c = c;
-    if (fetch) {
-      if (code != 'en') _fetchContent('en').ignore();
-      _fetchContent(code).ignore();
-    }
+  }
+
+  /// 시험용 — 묶음 글을 앱과 같은 차례로 얹는다.
+  @visibleForTesting
+  static void debugApply(String lang, String? ui, List<String> contents) {
+    code = lang;
+    _apply(ui, contents);
   }
 
   /// 학습 자료 뜻풀이 묶음 — 언어마다 크므로(수만 문장) 고른 언어 것만, 서버 자리

@@ -15,6 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 HAN = re.compile('[가-힣]')
 PH = re.compile(r'\{\d+\}')
+ANY = re.compile(r'\{[^{}]*\}')
 
 
 def main():
@@ -39,9 +40,17 @@ def main():
                 bad += 1; continue
             t.append([k, v])
         t.sort(key=lambda x: -len(PH.sub('', x[0])))
+        # 학습 자료의 이름 틀({name} 문장)도 함께 — 빌드 111 까지는 영어 뜻풀이의 틀을 먼저 써서, 화면 문구 묶음에 있어야 고른 언어로 나온다(12-26)
+        have, names = {x[0] for x in t}, []
+        for q in sorted((ROOT / f'data/i18n/content_tr/{code}').glob('*.json')):
+            for k, v in json.loads(q.read_text(encoding='utf-8')).items():
+                k0, v0 = k.replace('{name}', '{0}'), v.replace('{name}', '{0}')
+                if '{name}' not in k or not v or k0 in have or HAN.search(v) or sorted(ANY.findall(k)) != sorted(ANY.findall(v)): continue
+                have.add(k0); names.append([k0, v0])
+        t += names
         han = sum(1 for k, v in d.get('s', {}).items() if k in S and v and HAN.search(v))
         (out_dir / f'{code}.json').write_text(json.dumps({'s': s, 't': t}, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
-        print(f'{code}: 문장 {len(s)}/{len(S)} · 틀 {len(t)}/{len(T)} · 뺀 틀 {bad} · 자리표 달라 뺀 문장 {badp} · 한글 남아 뺀 문장 {han}')
+        print(f'{code}: 문장 {len(s)}/{len(S)} · 틀 {len(t) - len(names)}/{len(T)} · 이름 틀 {len(names)} · 뺀 틀 {bad} · 자리표 달라 뺀 문장 {badp} · 한글 남아 뺀 문장 {han}')
 
 
 if __name__ == '__main__':
