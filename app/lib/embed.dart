@@ -2,6 +2,7 @@ import 'services/curriculum_service.dart';
 import 'services/script_sync.dart';
 import 'services/usage.dart';
 import 'services/tts_service.dart' show appMessenger;
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 
 import 'core/embed_env.dart';
@@ -29,7 +30,9 @@ export 'core/embed_env.dart' show embedded;
 
 late final AppDatabase appDb;
 bool _inited = false;
-bool _syncFirst = false;
+
+/// 켤 때 오래 걸리는 일(기본 자료·서버 원고·그림 목록)의 결과 — null 이면 하는 중(시작 화면), 끝나면 내려받기 화면을 띄울지.
+final ValueNotifier<bool?> _startup = ValueNotifier(null);
 
 /// 시작 때 기본 자료 넣기가 실패했으면 그 내용(첫 화면에서 안내·다시 시도).
 String? startupError;
@@ -44,12 +47,6 @@ Future<void> embedInit({bool standalone = false}) async {
   embedded = !standalone;
   WidgetsFlutterBinding.ensureInitialized();
   appDb = AppDatabase();
-  // 기본 자료 넣기가 실패해도 첫 화면에서 멈추지 않게 — 안내 화면에서 다시 시도(외부 리뷰 12-13)
-  try {
-    await SeedLoader(appDb).seedIfNeeded();
-  } catch (e) {
-    startupError = '$e';
-  }
   for (final f in [KoReadingPrefs.load, LearnerPrefs.load, AchievementService.instance.load]) {
     try {
       await f();
@@ -63,34 +60,69 @@ Future<void> embedInit({bool standalone = false}) async {
   Entitlement.configure();
   // 무료/유료 경계(커리큘럼 JSON 의 free·freeSteps·freeSenseLevels)를 앱 시작 때부터 쓰므로 미리 읽음(기다리지 않음)
   CurriculumService.instance.loadPlan();
-  // 회화 원고는 켤 때마다 무조건 서버 판을 확인해 받는다 — 그림·음성 내려받기와 따로(일본어앱 빌드 113·114 와 같음).
-  // 느린 망에서는 startupWait 까지만 기다리고 앱을 연다(받기는 뒤에서 이어지고, 끝나면 회화 목록을 다시 읽는다).
-  try {
-    // 앱에 든 원고로 바로 열 수 있으니 오래 기다리지 않는다(외부 리뷰 12-13) — 못 끝내면 뒤에서 마저 받는다
-    await ScriptSync.instance.refresh().timeout(const Duration(seconds: 4));
-  } catch (_) {}
-  await UiLang.init(); // 화면 언어(설명 언어) — 번역 묶음은 서버 원고로도 받으므로 원고 확인 뒤에 읽는다
-  // 그림(장면 컷·단어 그림) 기기 내려받기: 버전이 다르면 로딩 화면에서 받고 시작(사용자 지시 2026-11-04)
-  final v = WidgetsBinding.instance.platformDispatcher.views.first;
-  final wide = v.physicalSize.shortestSide / v.devicePixelRatio >= 600;
-  try {
-    _syncFirst = await ContentSync.instance.init(large: wide).timeout(const Duration(seconds: 6));
-  } catch (_) {
-    _syncFirst = false; // 그림 목록을 못 받으면 묻지 않고 연다(그림은 볼 때 받음)
+  await UiLang.init(); // 화면 언어(설명 언어) — 기기에 있는 번역 묶음으로 먼저. 서버 원고가 바뀌면 아래에서 다시 읽는다
+  _startupWork().then((v) => _startup.value = v); // 기다리지 않는다 — 첫 화면을 먼저 그린다(uk 12-25, ko 8c71c99 와 같은 구조)
+}
+
+/// 시간이 걸리는 시작 일 — 시작 화면을 띄운 채 셋을 함께 한다. 하나가 실패해도 앱은 열린다.
+Future<bool> _startupWork() async {
+  // 기본 자료 넣기가 실패해도 첫 화면에서 멈추지 않게 — 안내 화면에서 다시 시도(외부 리뷰 12-13)
+  Future<void> seed() async {
+    try {
+      await SeedLoader(appDb).seedIfNeeded();
+    } catch (e) {
+      startupError = '$e';
+    }
   }
+
+  // 회화 원고는 켤 때마다 무조건 서버 판을 확인해 받는다 — 그림·음성 내려받기와 따로(일본어앱 빌드 113·114 와 같음).
+  // 앱에 든 원고로 바로 열 수 있으니 startupWait 까지만 기다린다. 못 끝내면 뒤에서 마저 받고 번역 묶음·회화 목록을 다시 읽는다.
+  Future<void> script() async {
+    try {
+      await ScriptSync.instance.refresh().then((changed) async {
+        if (changed) await UiLang.reload();
+      }).timeout(ScriptSync.startupWait);
+    } catch (_) {}
+  }
+
+  // 그림(장면 컷·단어 그림) 기기 내려받기: 버전이 다르면 로딩 화면에서 받고 시작(사용자 지시 2026-11-04)
+  Future<bool> art() async {
+    final v = WidgetsBinding.instance.platformDispatcher.views.first;
+    final wide = v.physicalSize.shortestSide / v.devicePixelRatio >= 600;
+    try {
+      return await ContentSync.instance.init(large: wide).timeout(const Duration(seconds: 6));
+    } catch (_) {
+      return false; // 그림 목록을 못 받으면 묻지 않고 연다(그림은 볼 때 받음)
+    }
+  }
+
+  final (_, _, syncFirst) = await (seed(), script(), art()).wait;
+  return syncFirst;
 }
 
 /// runApp 에 넘기는 위젯(통합 앱은 이 언어 화면으로). [onSwitchLanguage] 가 있으면 프로필 · 설정에 「다른 언어 배우기」.
 /// [onOrientation] = 단독 앱이 화면 방향을 다시 계산할 때(통합 앱은 넘기지 않는다).
 Widget embedApp({VoidCallback? onSwitchLanguage, void Function(double shortest)? onOrientation}) {
   switchLanguage = onSwitchLanguage;
-  return ArabicUniverseApp(syncFirst: _syncFirst, onOrientation: onOrientation);
+  return ArabicUniverseApp(startup: _startup, onOrientation: onOrientation);
 }
 
 class ArabicUniverseApp extends StatelessWidget {
   final bool syncFirst;
+
+  /// 켤 때 할 일의 결과(null = 하는 중 → 시작 화면). 없으면 [syncFirst] 를 그대로 쓴다.
+  final ValueListenable<bool?>? startup;
   final void Function(double shortest)? onOrientation;
-  const ArabicUniverseApp({super.key, this.syncFirst = false, this.onOrientation});
+  const ArabicUniverseApp({super.key, this.syncFirst = false, this.startup, this.onOrientation});
+
+  // 첫 실행 = 내려받기 → 화면 언어 → 홈(공통 기준 12-08). 언어를 고르면 아래 key 가 바뀌어 홈으로 넘어간다.
+  Widget _first(bool sync) => startupError != null
+      ? const _StartupErrorScreen()
+      : sync && !SyncScreen.passed
+          ? SyncScreen(next: UiLang.chosen ? const MainScreen() : UiLangSelectScreen(onDone: () {}))
+          : !UiLang.chosen
+              ? UiLangSelectScreen(onDone: () {})
+              : const MainScreen();
 
   @override
   Widget build(BuildContext context) {
@@ -114,17 +146,33 @@ class ArabicUniverseApp extends StatelessWidget {
             child: Builder(builder: (c) => avoidDisplayFeatures(c, child ?? const SizedBox.shrink())), // 두 화면 기기·좌우 시스템 여백(core/platform.dart, ko 4525dd6)
           );
         },
-        // 첫 실행 = 내려받기 → 화면 언어 → 홈(공통 기준 12-08). 언어를 고르면 위 key 가 바뀌어 홈으로 넘어간다.
-        home: startupError != null
-            ? const _StartupErrorScreen()
-            : syncFirst && !SyncScreen.passed
-            ? SyncScreen(next: UiLang.chosen ? const MainScreen() : UiLangSelectScreen(onDone: () {}))
-            : !UiLang.chosen
-                ? UiLangSelectScreen(onDone: () {})
-                : const MainScreen(),
+        home: startup == null
+            ? _first(syncFirst)
+            : ValueListenableBuilder<bool?>(valueListenable: startup!, builder: (_, sync, _) => sync == null ? const StartingScreen() : _first(sync)),
       ),
     );
   }
+}
+
+/// 켤 때 할 일을 하는 동안 바로 보이는 화면. 화면 언어를 읽기 전에도 뜨므로 글자는 언어 이름(아랍어)만.
+class StartingScreen extends StatelessWidget {
+  const StartingScreen({super.key});
+  @override
+  Widget build(BuildContext context) => const Directionality(
+        textDirection: TextDirection.ltr,
+        child: ColoredBox(
+          color: AppColors.washi,
+          child: Center(
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Text('العربية',
+                  textDirection: TextDirection.rtl,
+                  style: TextStyle(fontSize: 40, fontWeight: FontWeight.w800, color: AppColors.sumi, decoration: TextDecoration.none)),
+              SizedBox(height: 24),
+              SizedBox(width: 28, height: 28, child: CircularProgressIndicator(strokeWidth: 3, color: AppColors.rojo)),
+            ]),
+          ),
+        ),
+      );
 }
 
 /// 기본 자료를 넣지 못했을 때 — 멈춘 첫 화면 대신 안내와 다시 시도(외부 리뷰 12-13).

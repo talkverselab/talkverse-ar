@@ -103,12 +103,21 @@ class UiLang {
 
   static Future<void> _load() => _load0();
 
+  /// 서버 원고를 새로 받은 뒤 화면 문구 묶음을 다시 읽는다(embed.dart — 첫 화면이 이미 떠 있을 수 있다).
+  static Future<void> reload() async {
+    await _load0(fetch: false);
+    contentRev.value++;
+  }
+
   static Future<void> _load0({bool fetch = true}) async {
-    _memo.clear();
-    _s = const {};
-    _t = const [];
-    _c = const {};
-    if (code == 'ko') return;
+    final code = UiLang.code;
+    if (code == 'ko') {
+      _memo.clear();
+      _s = const {};
+      _t = const [];
+      _c = const {};
+      return;
+    }
     final c = <String, String>{};
     final s = <String, String>{};
     final t = <(RegExp, String)>[];
@@ -128,6 +137,8 @@ class UiLang {
         }
       } catch (_) {}
     }
+    if (code != UiLang.code) return; // 읽는 사이에 다른 말을 골랐다
+    // 표는 다 읽은 뒤에 한 번에 바꾼다 — 읽는 동안 그려진 화면이 한국어로 나오지 않게
     _content = content;
     for (final text in texts) {
       try {
@@ -153,6 +164,7 @@ class UiLang {
         }
       } catch (_) {/* 묶음이 없으면 한국어 그대로 */}
     }
+    _memo.clear();
     _s = s;
     _t = t;
     _c = c;
