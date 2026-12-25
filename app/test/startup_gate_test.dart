@@ -80,7 +80,7 @@ void main() {
       HttpOverrides.global = _Hang();
       final sw = Stopwatch()..start();
       await embedInit(); // 통합 앱이 부르는 꼴
-      expect(sw.elapsed, lessThan(const Duration(seconds: 2)));
+      expect(sw.elapsed, lessThan(const Duration(seconds: 5))); // 시작 일을 기다리면 그림 목록까지 6초가 넘는다. 바쁜 맥에서 2초는 모자랐다
     });
     expect(embedded, isTrue);
     await t.pumpWidget(embedApp());

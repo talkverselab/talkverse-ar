@@ -14,7 +14,7 @@ class SeedLoader {
 
   /// 번들 `assets/data/version.json` 의 번호와 저장된 번호를 비교해 바뀐 것만 다시 채운다(사용자 지시 2026-11-04, 일본어앱과 같은 규칙).
   /// - `db` = 단어·동사 표 번호: 다르면 단어·동사만 다시(순위가 기본키라 덮어쓰기, 학습 기록은 그대로).
-  /// - `turns` = 회화 턴 표 번호: 다르면 턴을 다시 넣는다 — ⚠ 이때 학습 진행(userProgress)이 지워지니 정말 회화가 바뀔 때만 올린다.
+  /// - `turns` = 회화 턴 표 번호: 다르면 턴을 다시 넣는다. 학습 기록은 같은 턴(단계·편·턴 번호)에 되붙인다(사용자 결정 2026-12-26).
   static const _kDbVersion = 'db_version';
   static const _kTurnsVersion = 'turns_version';
   static const _kLegacySeeded = 'db_seeded_v2'; // 옛 키 — 이미 설치된 기기는 번호 1 로 본다(진행 기록 보존)
@@ -134,12 +134,41 @@ class SeedLoader {
       }
     }
     if (batch.isNotEmpty) {
-      // 재시딩: 이전 버전 턴·진행 기록 제거 후 삽입 (turnId 재발급)
-      await db.delete(db.userProgress).go();
-      await db.delete(db.turns).go();
-      await db.batch((b) => b.insertAll(db.turns, batch));
+      // 재시딩: turnId 가 새로 발급되므로 학습 기록을 (단계·편·턴 번호)로 빼 두었다가 새 turnId 에 되붙인다.
+      // 한 트랜잭션이라 중간에 앱이 꺼지면 옛 턴·옛 기록이 그대로 남고 다음에 켤 때 다시 한다.
+      final prefs = await Prefs.getInstance();
+      final oldIds = await db.transaction(() async {
+        final old = await db.select(db.turns).get();
+        final progress = {for (final p in await db.select(db.userProgress).get()) p.turnId: p};
+        final oldByKey = {for (final t in old) _turnKey(t): t.id};
+
+        await db.delete(db.userProgress).go();
+        await db.delete(db.turns).go();
+        await db.batch((b) => b.insertAll(db.turns, batch));
+
+        final restored = <UserProgressCompanion>[];
+        for (final t in await db.select(db.turns).get()) {
+          final oldId = oldByKey[_turnKey(t)];
+          final p = progress[oldId];
+          if (p != null) restored.add(p.toCompanion(false).copyWith(turnId: Value(t.id)));
+          // 문장 말하기 최고 단계는 DB 밖(Prefs)에 turnId 로 적혀 있다. 번호는 겹치지 않으므로 새 번호로 먼저 베낀다.
+          final best = oldId == null ? null : prefs.getInt('$speakBestPrefix$oldId');
+          if (best != null) await prefs.setInt('$speakBestPrefix${t.id}', best);
+        }
+        await db.batch((b) => b.insertAll(db.userProgress, restored));
+        return [for (final t in old) t.id];
+      });
+      // 옛 번호의 말하기 기록은 DB 가 확정된 뒤에 지운다.
+      for (final id in oldIds) {
+        if (prefs.getInt('$speakBestPrefix$id') != null) await prefs.remove('$speakBestPrefix$id');
+      }
     }
   }
+
+  /// 문장 말하기에서 통과한 최고 단계 — `speak_best_<turnId>`.
+  static const speakBestPrefix = 'speak_best_';
+
+  static String _turnKey(TurnRow t) => '${t.level}/${t.episodeId}/${t.num}';
 
   Future<int> turnCount() => db.turns.count().getSingle();
   Future<int> verbCount() => db.verbs.count().getSingle();
