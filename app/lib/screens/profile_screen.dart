@@ -6,6 +6,7 @@ import '../widgets/usage_rate_tile.dart';
 import 'account_screen.dart';
 import 'about_screen.dart';
 import 'progress_screen.dart';
+import 'sync_screen.dart';
 
 import '../core/theme.dart';
 import '../widgets/spanish_decor.dart';
@@ -14,6 +15,7 @@ import '../core/pane.dart';
 import '../embed.dart';
 import '../services/achievement_service.dart';
 import '../services/achievements.dart';
+import '../services/content_sync.dart';
 import '../services/memorized_store.dart';
 import '../widgets/reading_toggle.dart';
 import '../services/learner_prefs.dart';
@@ -43,6 +45,21 @@ class ProfileScreen extends StatelessWidget {
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('학습 기록을 지웠습니다')), backgroundColor: AppColors.sumi));
     }
+  }
+
+  /// 첫 화면에서 「나중에」를 골랐거나 받다 멈춘 그림을 이어 받는 줄 — 남은 장수·크기를 보인다(사용자 승인 12-25).
+  static _SettingItem _artItem(BuildContext context) {
+    final sync = ContentSync.instance;
+    final (n, mb) = sync.estimate;
+    final done = sync.listed && n == 0;
+    return _SettingItem(
+      icon: Icons.download_outlined,
+      title: tr('그림 내려받기'),
+      subtitle: !sync.listed ? '…' : done ? tr('모두 받았어요') : trf('그림 {0}장 · 약 {1}MB', [n, mb]),
+      onTap: done
+          ? null
+          : () => Navigator.of(context, rootNavigator: true).push(MaterialPageRoute<void>(builder: (_) => const SyncScreen())),
+    );
   }
 
   @override
@@ -91,9 +108,9 @@ class ProfileScreen extends StatelessWidget {
           const SizedBox(height: 18),
           _SectionTitle(tr('설정')),
           const SizedBox(height: 8),
-          ValueListenableBuilder<bool>(
-            valueListenable: LearnerPrefs.reading,
-            builder: (context, on, _) => _SettingsGroup(items: [
+          ListenableBuilder(
+            listenable: Listenable.merge([LearnerPrefs.reading, ContentSync.instance.progress]),
+            builder: (context, _) => _SettingsGroup(items: [
               if (switchLanguage != null)
                 _SettingItem(icon: Icons.swap_horiz, title: tr('다른 언어 배우기'), subtitle: tr('Talkverse 의 다른 언어로 이동'), onTap: switchLanguage!),
               _SettingItem(
@@ -106,8 +123,9 @@ class ProfileScreen extends StatelessWidget {
               _SettingItem(
                   icon: Icons.record_voice_over_outlined,
                   title: tr('독음'),
-                  subtitle: on ? tr('표시 — 탭하면 숨김') : tr('숨김 — 탭하면 표시'),
+                  subtitle: LearnerPrefs.reading.value ? tr('표시 — 탭하면 숨김') : tr('숨김 — 탭하면 표시'),
                   onTap: () => ReadingToggleAction.toggle(context)),
+              _artItem(context),
             ]),
           ),
           const SizedBox(height: 16),

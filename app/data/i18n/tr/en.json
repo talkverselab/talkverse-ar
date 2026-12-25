@@ -1,5 +1,12 @@
 {
 "s": {
+"그림 내려받기": "Download pictures",
+"그림을 내려받는 중": "Downloading pictures",
+"그림 {0}장을 받지 못했어요.": "Couldn't download {0} of the pictures.",
+"나중에 프로필의 「그림 내려받기」에서 이어 받을 수 있어요.": "You can continue later from “Download pictures” in the Profile tab.",
+"다시 받기": "Download again",
+"앱 열기": "Open app",
+"모두 받았어요": "All downloaded",
 "토크버스 필수 회화": "Talkverse Essential Dialogues",
 "필수": "Essential",
 "1단계": "Stage 1",

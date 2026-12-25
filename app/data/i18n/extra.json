@@ -21,5 +21,28 @@
   "it": "Do",
   "nl": "Zo",
   "vi": "CN"
+ },
+ "그림 준비 중": {
+  "de": "Bild in Vorbereitung",
+  "en": "Pictures coming soon",
+  "es": "Imagen en preparación",
+  "fil": "Inihahanda ang larawan",
+  "fr": "Image en préparation",
+  "hi": "चित्र तैयार हो रहे हैं",
+  "id": "Gambar sedang disiapkan",
+  "it": "Immagine in preparazione",
+  "ja": "画像準備中",
+  "kk": "Сурет дайындалуда",
+  "km": "កំពុងរៀបចំរូបភាព",
+  "lo": "ກຳລັງກຽມຮູບ",
+  "mn": "Зураг бэлтгэгдэж байна",
+  "ms": "Gambar sedang disediakan",
+  "my": "ပုံ ပြင်ဆင်နေသည်",
+  "nl": "Afbeelding in voorbereiding",
+  "pt": "Imagem em preparação",
+  "th": "กำลังเตรียมรูปภาพ",
+  "uz": "Rasmlar tayyorlanmoqda",
+  "vi": "Hình đang chuẩn bị",
+  "zh-Hant": "圖片準備中"
  }
 }

@@ -29,7 +29,7 @@ def main():
         # 문장에도 자리표가 있다(trf 틀) — 원문과 다르면 뺀다
         s = {k: v for k, v in d.get('s', {}).items()
              if k in S and v and not HAN.search(v) and v != k and sorted(PH.findall(k)) == sorted(PH.findall(v))}
-        for k, m in EXTRA.items():   # 코드 식 안에 있어 뽑히지 않는 문구(data/i18n/extra.json)
+        for k, m in EXTRA.items():   # 코드 식 안에 있어 뽑히지 않는 문구(data/i18n/extra.json) + 지금 코드에는 없지만 깔린 옛 앱이 쓰는 문구(「그림 준비 중」 = 빌드 111 까지) — 빼면 옛 앱에 한국어로 나온다
             if code in m: s[k] = m[code]
         badp = sum(1 for k, v in d.get('s', {}).items() if k in S and v and sorted(PH.findall(k)) != sorted(PH.findall(v)))
         t, bad = [], 0

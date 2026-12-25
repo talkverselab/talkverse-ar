@@ -6,11 +6,12 @@ import '../core/theme.dart';
 import '../services/content_sync.dart';
 import '../widgets/spanish_decor.dart';
 
-/// 시작 화면 — 그림(장면 컷·단어 그림) 내려받기. 용량을 먼저 보이고 「받기」를 눌렀을 때만 받는다(외부 리뷰 12-13 — 모바일 데이터 보호).
-/// 「나중에」·「멈추기」 = 정말 멈추고 앱을 연다(그림은 화면에서 필요할 때 하나씩 받음). 다음 실행 때 다시 묻는다.
+/// 그림(장면 컷·단어 그림) 내려받기. 장수·용량을 먼저 보이고 「받기」를 눌렀을 때만 받는다(외부 리뷰 12-13 — 모바일 데이터 보호).
+/// 「나중에」·「멈추기」 = 정말 멈춘다(그림은 화면에서 필요할 때 하나씩 받음). 같은 그림 버전이면 켤 때 다시 묻지 않고,
+/// 이어 받기는 프로필 → 설정 → 「그림 내려받기」 — 그때는 [next] 없이 열고, 끝나면 닫는다(사용자 승인 12-25).
 class SyncScreen extends StatefulWidget {
-  final Widget next;
-  const SyncScreen({super.key, required this.next});
+  final Widget? next;
+  const SyncScreen({super.key, this.next});
 
   /// 이번 실행에서 이 화면을 지났는가 — 화면 언어를 골라 앱이 다시 그려져도 내려받기 화면으로 돌아가지 않게.
   static bool passed = false;
@@ -20,84 +21,169 @@ class SyncScreen extends StatefulWidget {
 }
 
 class _SyncScreenState extends State<SyncScreen> {
+  final _sync = ContentSync.instance;
   bool _left = false;
   bool _started = false;
+  bool _listing = false; // 설정에서 열었을 때 그림 목록을 받는 중
+  int _failed = 0;
+  late (int, int) _size = _sync.estimate; // 받는 동안 줄어들지 않게 시작할 때 값
 
-  void _start() {
-    setState(() => _started = true);
-    ContentSync.instance.download().then((_) {
-      if (mounted && !_left) _go();
+  bool get _settings => widget.next == null;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!_sync.listed) _list();
+  }
+
+  @override
+  void dispose() {
+    if (_started && !_left) _sync.later(); // 뒤로 가기로 나가도 뒤에서 계속 받지 않는다
+    super.dispose();
+  }
+
+  Future<void> _list() async {
+    setState(() => _listing = true);
+    await _sync.ensureListed();
+    if (!mounted) return;
+    setState(() {
+      _listing = false;
+      _size = _sync.estimate;
     });
   }
 
+  Future<void> _start() async {
+    setState(() {
+      _started = true;
+      _failed = 0;
+      _size = _sync.estimate;
+    });
+    await _sync.download();
+    if (!mounted || _left) return;
+    final left = _sync.missing;
+    if (left == 0) {
+      _go();
+    } else {
+      setState(() => _failed = left);
+    }
+  }
+
+  void _later() {
+    _sync.later();
+    _go();
+  }
+
   void _go() {
-    if (_started) ContentSync.instance.cancel(); // 뒤에서 계속 받지 않는다
+    if (_left) return;
     _left = true;
+    final next = widget.next;
+    if (next == null) {
+      Navigator.of(context).pop();
+      return;
+    }
     SyncScreen.passed = true;
     Navigator.of(context).pushReplacement(PageRouteBuilder(
-      pageBuilder: (_, _, _) => widget.next,
+      pageBuilder: (_, _, _) => next,
       transitionsBuilder: (_, a, _, child) => FadeTransition(opacity: a, child: child),
       transitionDuration: const Duration(milliseconds: 350),
     ));
   }
 
+  static const _body = TextStyle(fontSize: 13, color: AppColors.sumiLight, height: 1.5);
+
+  Widget _primary(String t, VoidCallback f) => FilledButton(
+        onPressed: f,
+        style: FilledButton.styleFrom(backgroundColor: AppColors.beni, minimumSize: const Size.fromHeight(48), shape: const StadiumBorder()),
+        child: Text(t, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w800)),
+      );
+
+  Widget _secondary(String t, VoidCallback f) => OutlinedButton(
+        onPressed: f,
+        style: OutlinedButton.styleFrom(foregroundColor: AppColors.sumi, side: const BorderSide(color: AppColors.line), shape: const StadiumBorder()),
+        child: Text(t, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w700)),
+      );
+
+  List<Widget> _ask() {
+    if (_listing) return const [Center(child: CircularProgressIndicator(color: AppColors.beni))];
+    if (!_sync.listed) {
+      return [
+        Text(tr('네트워크에 연결하지 못했습니다. 와이파이·데이터를 확인해 주세요.'), textAlign: TextAlign.center, style: _body),
+        const SizedBox(height: 22),
+        _primary(tr('다시 받기'), _list),
+        const SizedBox(height: 10),
+        _secondary(_settings ? tr('닫기') : tr('앱 열기'), _go),
+      ];
+    }
+    final (n, mb) = _size;
+    if (n == 0) {
+      return [
+        Text(tr('모두 받았어요'), textAlign: TextAlign.center, style: _body),
+        const SizedBox(height: 22),
+        _secondary(_settings ? tr('닫기') : tr('앱 열기'), _go),
+      ];
+    }
+    return [
+      if (!_settings) ...[
+        Text(tr('처음 한 번만 그림을 내려받습니다. 다음부터는 바로 열립니다.'), textAlign: TextAlign.center, style: _body),
+        const SizedBox(height: 18),
+      ],
+      Text(trf('그림 {0}장 · 약 {1}MB', [n, mb]), textAlign: TextAlign.center, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.sumi)),
+      const SizedBox(height: 6),
+      Text(tr('모바일 데이터라면 Wi-Fi 에서 받기를 권해요.'), textAlign: TextAlign.center, style: _body),
+      if (!_settings) ...[
+        const SizedBox(height: 6),
+        Text(tr('나중에 프로필의 「그림 내려받기」에서 이어 받을 수 있어요.'), textAlign: TextAlign.center, style: _body),
+      ],
+      const SizedBox(height: 22),
+      _primary(tr('받기'), _start),
+      const SizedBox(height: 10),
+      _settings ? _secondary(tr('닫기'), _go) : _secondary(tr('나중에 — 그림은 볼 때 받기'), _later),
+    ];
+  }
+
+  List<Widget> _progress(SyncProgress p) {
+    final (n, mb) = _size;
+    return [
+      ClipRRect(
+        borderRadius: BorderRadius.circular(8),
+        child: LinearProgressIndicator(value: p.total == 0 ? null : p.ratio, minHeight: 10, backgroundColor: AppColors.washiDeep, color: AppColors.beni),
+      ),
+      const SizedBox(height: 10),
+      Text('${p.done} / ${p.total}   ·   ${trf('그림 {0}장 · 약 {1}MB', [n, mb])}', textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+      const SizedBox(height: 28),
+      if (_failed > 0) ...[
+        Text(trf('그림 {0}장을 받지 못했어요.', [_failed]), textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.beni)),
+        const SizedBox(height: 10),
+        _primary(tr('다시 받기'), _start),
+        const SizedBox(height: 10),
+        _secondary(_settings ? tr('닫기') : tr('앱 열기'), _later),
+      ] else
+        _secondary(_settings ? tr('멈추기') : tr('멈추고 앱 열기'), _later),
+    ];
+  }
+
   @override
-  Widget build(BuildContext context) {
-    final (n, mb) = ContentSync.instance.estimate;
-    return Scaffold(
-      backgroundColor: AppColors.washi,
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 420),
-            child: Padding(
+  Widget build(BuildContext context) => Scaffold(
+        backgroundColor: AppColors.washi,
+        body: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
               padding: const EdgeInsets.all(28),
-              child: ValueListenableBuilder<SyncProgress>(
-                valueListenable: ContentSync.instance.progress,
-                builder: (context, p, _) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  Center(child: GradText(tr('아랍어유니버스'), style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900))),
-                  const SizedBox(height: 28),
-                  Text(tr('그림 준비 중'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.sumi)),
-                  const SizedBox(height: 8),
-                  Text(tr('처음 한 번만 그림을 내려받습니다. 다음부터는 바로 열립니다.'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, color: AppColors.sumiLight, height: 1.5)),
-                  if (!_started) ...[
-                    const SizedBox(height: 18),
-                    Text(trf('그림 {0}장 · 약 {1}MB', [n, mb]), textAlign: TextAlign.center, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.sumi)),
-                    const SizedBox(height: 6),
-                    Text(tr('모바일 데이터라면 Wi-Fi 에서 받기를 권해요.'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 12.5, color: AppColors.sumiLight)),
-                    const SizedBox(height: 22),
-                    FilledButton(
-                      onPressed: _start,
-                      style: FilledButton.styleFrom(backgroundColor: AppColors.beni, minimumSize: const Size.fromHeight(48), shape: const StadiumBorder()),
-                      child: Text(tr('받기'), style: const TextStyle(fontWeight: FontWeight.w800)),
-                    ),
-                    const SizedBox(height: 10),
-                    OutlinedButton(
-                      onPressed: _go,
-                      style: OutlinedButton.styleFrom(foregroundColor: AppColors.sumi, side: const BorderSide(color: AppColors.line), shape: const StadiumBorder()),
-                      child: Text(tr('나중에 — 그림은 볼 때 받기'), style: const TextStyle(fontWeight: FontWeight.w700)),
-                    ),
-                  ] else ...[
-                  const SizedBox(height: 22),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: LinearProgressIndicator(value: p.total == 0 ? null : p.ratio, minHeight: 10, backgroundColor: AppColors.washiDeep, color: AppColors.beni),
-                  ),
-                  const SizedBox(height: 10),
-                  Text('${p.done} / ${p.total}   ·   ${trf('그림 {0}장 · 약 {1}MB', [n, mb])}', textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
-                  const SizedBox(height: 28),
-                  OutlinedButton(
-                    onPressed: _go,
-                    style: OutlinedButton.styleFrom(foregroundColor: AppColors.sumi, side: const BorderSide(color: AppColors.line), shape: const StadiumBorder()),
-                    child: Text(tr('멈추고 앱 열기'), style: const TextStyle(fontWeight: FontWeight.w700)),
-                  ),
-                  ],
-                ]),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 420),
+                child: ValueListenableBuilder<SyncProgress>(
+                  valueListenable: _sync.progress,
+                  builder: (context, p, _) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    Center(child: GradText(tr('아랍어유니버스'), style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900))),
+                    const SizedBox(height: 28),
+                    Text(_started && _failed == 0 ? tr('그림을 내려받는 중') : tr('그림 내려받기'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.sumi)),
+                    const SizedBox(height: 14),
+                    ...(_started ? _progress(p) : _ask()),
+                  ]),
+                ),
               ),
             ),
           ),
         ),
-      ),
-    );
-  }
+      );
 }

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' show max;
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/widgets.dart';
@@ -13,7 +14,7 @@ import '../core/prefs.dart';
 /// - 시작 때 매니페스트 둘(단어 그림 `/art/ar/manifest`, 장면 컷 `/art/ar/scene/manifest`)을 받아
 ///   기기에 맞는 크기(폰 584·512, 태블릿 1168·512)의 파일 목록을 만들고, 그 목록의 `?v=` 해시로 **그림 버전**을 계산한다.
 /// - 저장된 버전과 다르면(처음 설치 포함) 로딩 화면(`SyncScreen`)에서 바뀐 파일만 내려받는다(같은 `?v=` 는 건너뜀).
-///   「나중에」를 누르면 앱을 먼저 열고 뒤에서 계속 받는다 — 아직 없는 그림은 네트워크로 바로 보인다.
+///   「나중에」를 누르면 받지 않고 앱을 열며 같은 그림 버전은 켤 때 다시 묻지 않는다(프로필 → 설정 → 「그림 내려받기」에서 이어 받음, 사용자 승인 12-25) — 아직 없는 그림은 네트워크로 바로 보인다.
 /// - 파일은 앱 지원 폴더 `art/<키>` 에 두고, 색인 `art/index.json`(키 → v) 으로 관리한다.
 /// - 그림을 그리는 쪽은 `artProvider(url)` 로 — 기기에 있으면 파일, 없으면 네트워크.
 /// - 회화·단어 DB 버전은 번들 `assets/data/version.json` 의 `db` 번호(SeedLoader 가 비교).
@@ -32,6 +33,7 @@ class ContentSync {
   static const wordsManifestUrl = 'https://auth.talkverse.uk/art/ar/manifest';
   static const sceneManifestUrl = 'https://auth.talkverse.uk/art/ar/scene/manifest';
   static const _prefVersion = 'art_version_v1';
+  static const _prefLater = 'art_later_v1'; // 「나중에」를 고른 그림 버전
   static const _prefScene = 'art_scene_manifest_v1';
   static const _concurrency = 6;
 
@@ -43,6 +45,7 @@ class ContentSync {
   String? _wantedVersion;
   bool _large = false;
   bool _cancel = false;
+  int _stops = 0; // 멈춘 횟수 — 옛 작업이 정리되기를 기다리는 사이 또 멈췄는지 본다
   Map<String, Map<int, String>> sceneIndex = {}; // 편id → {컷 → 키(?v 포함)} — ArtService 가 네트워크 전에 본다
   String get base => _base;
 
@@ -72,7 +75,28 @@ class ContentSync {
     final need = missing > 0 && stored != _wantedVersion;
     progress.value = SyncProgress(need ? 'download' : 'done', _wanted.length - missing, _wanted.length, false);
     if (!need && stored != _wantedVersion) await prefs.setString(_prefVersion, _wantedVersion!);
-    return need;
+    return need && prefs.getString(_prefLater) != _wantedVersion;
+  }
+
+  /// 그림 목록을 받아 두었는가(없으면 몇 장 남았는지 모른다).
+  bool get listed => _wantedVersion != null;
+
+  Iterable<String> get _missingKeys => _wanted.entries.where((e) => _index[e.key] != e.value).map((e) => e.key);
+
+  /// 아직 받지 않은 그림 수.
+  int get missing => _missingKeys.length;
+
+  /// 설정에서 열었는데 켤 때 목록을 못 받았으면 다시 받는다. 받았으면 true.
+  Future<bool> ensureListed() async {
+    if (!listed) await init(large: _large);
+    return listed;
+  }
+
+  /// 「나중에」·「멈추기」 — 받기를 멈추고, 이 그림 버전은 켤 때 다시 묻지 않는다.
+  Future<void> later() async {
+    cancel();
+    final v = _wantedVersion;
+    if (v != null) await (await Prefs.getInstance()).setString(_prefLater, v);
   }
 
   Future<bool> _fetchManifests(Prefs prefs) async {
@@ -126,7 +150,16 @@ class ContentSync {
 
   /// 모자란 파일을 내려받는다(여러 번 불러도 한 번만 돈다). 끝나면 버전을 저장.
   Future<void>? _running;
-  Future<void> download() => _running ??= _download().whenComplete(() => _running = null);
+  Future<void> download() async {
+    final r = _running;
+    if (r != null) {
+      if (!_cancel) return r;
+      final stops = _stops;
+      await r; // 멈추는 중이면 다 멈춘 뒤 새로 받는다(mn 066de6d)
+      if (stops != _stops) return; // 기다리는 사이 또 멈췄다
+    }
+    await (_running ??= _download().whenComplete(() => _running = null));
+  }
 
   Future<void> _download() async {
     _cancel = false;
@@ -159,7 +192,10 @@ class ContentSync {
     progress.value = SyncProgress(left == 0 ? 'done' : 'download', _wanted.length - left, _wanted.length, false);
   }
 
-  void cancel() => _cancel = true;
+  void cancel() {
+    _cancel = true;
+    _stops++;
+  }
 
   Future<bool> _fetchFile(String key, String v) async {
     try {
@@ -173,7 +209,7 @@ class ContentSync {
         if (res.statusCode != 200) return false;
         final tmp = File('${f.path}.part');
         final sink = tmp.openWrite();
-        await res.pipe(sink);
+        await res.pipe(sink).timeout(const Duration(seconds: 60)); // 끊긴 파일 하나가 이어 받기를 붙잡지 않게
         await tmp.rename(f.path);
         return true;
       } finally {
@@ -223,12 +259,13 @@ class ContentSync {
     }
   }
 
-  /// 이번 버전 그림 수·대략 크기(MB) — 로딩 화면 안내용.
+  /// 앞으로 받을 그림 수·대략 크기(MB, 적어도 1) — 받기 전에 묻는 화면·설정 줄용.
+  /// 한 장 크기는 서버 파일을 재서 정함(12-25: 단어 그림 150장 평균 17KB, 장면 컷 66장 평균 폰 39KB·태블릿 119KB).
   (int, int) get estimate {
-    final n = _wanted.length;
-    final cuts = _wanted.keys.where((k) => k.startsWith('scene/')).length;
-    final mb = (cuts * (_large ? 120 : 44) + (n - cuts) * 27) ~/ 1024;
-    return (n, mb);
+    final keys = _missingKeys.toList();
+    final cuts = keys.where((k) => k.startsWith('scene/')).length;
+    final mb = (cuts * (_large ? 119 : 39) + (keys.length - cuts) * 17) / 1024;
+    return (keys.length, keys.isEmpty ? 0 : max(1, mb.round()));
   }
 }
 

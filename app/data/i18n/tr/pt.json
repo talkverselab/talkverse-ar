@@ -1,5 +1,12 @@
 {
 "s": {
+"그림 내려받기": "Baixar imagens",
+"그림을 내려받는 중": "Baixando imagens",
+"그림 {0}장을 받지 못했어요.": "Não foi possível baixar {0} imagens.",
+"나중에 프로필의 「그림 내려받기」에서 이어 받을 수 있어요.": "Você pode continuar depois em “Baixar imagens” na aba Perfil.",
+"다시 받기": "Baixar novamente",
+"앱 열기": "Abrir o app",
+"모두 받았어요": "Tudo baixado",
 "토크버스 필수 회화": "Diálogos essenciais do Talkverse",
 "필수": "Essencial",
 "1단계": "Etapa 1",
