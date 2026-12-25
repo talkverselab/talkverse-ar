@@ -102,7 +102,11 @@ class Achieve {
   static const _markAreas = ['grammar', 'cliff'];
   static String _k(String area) => 'ach_$area';
 
-  static Future<Set<String>> marks(String area) async => {...?(await Prefs.getInstance()).getStringList(_k(area))};
+  /// 단어표에서 철자를 고친 낱말(옛 → 새) — 옛 글자로 적힌 기록을 새 낱말로 읽는다.
+  static const _renamed = {'هوى': 'هوا'};
+
+  static Future<Set<String>> marks(String area) async =>
+      {for (final w in (await Prefs.getInstance()).getStringList(_k(area)) ?? const <String>[]) area == 'cliff' ? _renamed[w] ?? w : w};
 
   /// [area] 의 [id] 를 했다고 적는다(이미 있으면 그대로). 오늘도 공부한 날로 센다.
   static Future<void> mark(String area, String id) async {

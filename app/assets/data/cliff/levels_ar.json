@@ -24,8 +24,8 @@
    "from": 279,
    "to": 420,
    "words": 142,
-   "learn": 140,
-   "excl": 2,
+   "learn": 138,
+   "excl": 4,
    "cum": 81.1
   },
   {
@@ -42,8 +42,8 @@
    "from": 693,
    "to": 1544,
    "words": 852,
-   "learn": 783,
-   "excl": 69,
+   "learn": 775,
+   "excl": 77,
    "cum": 92.8
   }
  ]
