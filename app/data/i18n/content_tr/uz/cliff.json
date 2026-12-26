@@ -1167,7 +1167,7 @@
 "금요일": "juma",
 "아름다움": "go‘zallik",
 "연속극": "serial",
-"~을(대명사 받침)": "~ni (olmosh qo‘shimchasi)",
+"~을(대명사 받침)": "~ni (olmoshga tayanch so‘z)",
 "보물": "xazina",
 "세 번째": "uchinchi",
 "대답": "javob",
@@ -1424,5 +1424,6 @@
 "일어났다(사건)·달렸다": "sodir bo‘ldi · yugurdi",
 "전화(기)": "telefon",
 "얼마나(수·양)": "qancha, nechta",
-"직원(일하는 사람)": "xodim"
+"직원(일하는 사람)": "xodim",
+"확실해지다, 굳어지다": "aniq bo‘lmoq, mustahkam bo‘lmoq"
 }
