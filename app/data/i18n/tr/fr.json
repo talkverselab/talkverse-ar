@@ -1007,7 +1007,9 @@
 "🔤 미얀마 알파벳": "🔤 Alphabet birman",
 "🔤 사알투무니하": "🔤 Sa'altumūnīhā",
 "🔤 자음 (33)": "🔤 Consonnes (33)",
-"🔥 {0}일 연속": "🔥 {0} jours d'affilée"
+"🔥 {0}일 연속": "🔥 {0} jours d'affilée",
+"새 단어 {0} / {1}": "Nouveaux mots {0} / {1}",
+"누적 단어 포함": "Inclure les mots cumulés"
 },
 "t": {
 "Achievement: load 실패 {0}": "",

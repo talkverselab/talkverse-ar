@@ -6,6 +6,8 @@ import 'package:flutter/services.dart' show rootBundle;
 import '../core/embed_env.dart';
 import '../core/l10n.dart';
 import '../core/prefs.dart';
+import '../data/db/app_database.dart' show TurnRow;
+import '../data/db/seed_loader.dart';
 import '../embed.dart' show appDb;
 import '../screens/grammar_lesson_screen.dart' show GrammarLesson;
 import '../screens/l0_course_screen.dart' show L0Data, L0Item;
@@ -145,7 +147,7 @@ class Achieve {
       await p.remove(_k(a));
     }
     await p.remove(_kDays);
-    for (final k in p.getKeys().where((k) => k.startsWith('speak_best_')).toList()) {
+    for (final k in p.getKeys().where((k) => k.startsWith(SeedLoader.speakBestPrefix)).toList()) {
       await p.remove(k);
     }
     tick.value++;
@@ -228,14 +230,11 @@ class Achieve {
     ];
 
     // 이야기 문장(턴 DB) — 「익힘」 과 문장 말하기 통과
-    final turnIds = await _safe(() async => {for (final t in await appDb.select(appDb.turns).get()) t.id}, const <int>{});
+    final turns = await _safe(() => appDb.select(appDb.turns).get(), const <TurnRow>[]);
+    final turnIds = {for (final t in turns) t.id};
     final turnsLearned = await _safe(
         () async => (await appDb.select(appDb.userProgress).get()).where((x) => x.learned && turnIds.contains(x.turnId)).length, 0);
-    var speakDone = 0;
-    for (final k in p.getKeys()) {
-      if (!k.startsWith('speak_best_') || (p.getInt(k) ?? 0) < 1) continue;
-      if (turnIds.contains(int.tryParse(k.substring('speak_best_'.length)))) speakDone++;
-    }
+    final speakDone = turns.where((t) => (p.getInt(SeedLoader.speakKey(t)) ?? 0) >= 1).length;
 
     // 절벽 단어 — 눌러 들은 낱말
     final cliff = await _safe(() async => cliffWordsOf(await ScriptSync.instance.load('cliff/words_ar.json')), const <String>{});

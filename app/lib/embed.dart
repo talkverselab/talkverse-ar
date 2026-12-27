@@ -1,4 +1,5 @@
 import 'services/curriculum_service.dart';
+import 'services/episode_words.dart';
 import 'services/script_sync.dart';
 import 'services/usage.dart';
 import 'services/tts_service.dart' show TtsService, appMessenger;
@@ -64,21 +65,29 @@ Future<void> embedInit({bool standalone = false}) async {
   Entitlement.configure();
   // 무료/유료 경계(커리큘럼 JSON 의 free·freeSteps·freeSenseLevels)를 앱 시작 때부터 쓰므로 미리 읽음(기다리지 않음)
   CurriculumService.instance.loadPlan();
+  EpisodeWords.init(); // 편마다의 새 낱말(기다리지 않음)
   await UiLang.init(); // 화면 언어(설명 언어) — 기기에 있는 번역 묶음으로 먼저. 서버 원고가 바뀌면 아래에서 다시 읽는다
   _startupWork().then((v) => _startup.value = v); // 기다리지 않는다 — 첫 화면을 먼저 그린다(uk 12-25, ko 8c71c99 와 같은 구조)
 }
 
+/// 기본 자료 넣기. 실패하면 안내 화면에서 다시 시도한다([startupError], 외부 리뷰 12-13).
+/// 앞서 넣은 자료가 남아 있으면 그대로 열고 다음 실행 때 다시 넣는다 — 업데이트 때 실패한 사람이 안내대로 앱을 지워 기록을 잃지 않게(12-27).
+Future<void> seedOrExplain(SeedLoader s) async {
+  try {
+    await s.seedIfNeeded();
+    startupError = null;
+  } catch (e) {
+    debugPrint('기본 자료 넣기 실패 $e');
+    var usable = false;
+    try {
+      usable = await s.turnCount() > 0 && await s.wordCount() > 0;
+    } catch (_) {}
+    startupError = usable ? null : '$e';
+  }
+}
+
 /// 시간이 걸리는 시작 일 — 시작 화면을 띄운 채 셋을 함께 한다. 하나가 실패해도 앱은 열린다.
 Future<bool> _startupWork() async {
-  // 기본 자료 넣기가 실패해도 첫 화면에서 멈추지 않게 — 안내 화면에서 다시 시도(외부 리뷰 12-13)
-  Future<void> seed() async {
-    try {
-      await SeedLoader(appDb).seedIfNeeded();
-    } catch (e) {
-      startupError = '$e';
-    }
-  }
-
   // 회화 원고는 켤 때마다 무조건 서버 판을 확인해 받는다 — 그림·음성 내려받기와 따로(일본어앱 빌드 113·114 와 같음).
   // 앱에 든 원고로 바로 열 수 있으니 startupWait 까지만 기다린다. 못 끝내면 뒤에서 마저 받고 번역 묶음·회화 목록을 다시 읽는다.
   Future<void> script() async {
@@ -100,7 +109,7 @@ Future<bool> _startupWork() async {
     }
   }
 
-  final (_, _, syncFirst) = await (seed(), script(), art()).wait;
+  final (_, _, syncFirst) = await (seedOrExplain(SeedLoader(appDb)), script(), art()).wait;
   return syncFirst;
 }
 
@@ -209,13 +218,8 @@ class _StartupErrorScreenState extends State<_StartupErrorScreen> {
 
   Future<void> _retry() async {
     setState(() => _busy = true);
-    try {
-      await SeedLoader(appDb).seedIfNeeded();
-      startupError = null;
-      UiLang.epoch.value++; // 앱을 다시 그려 홈으로
-    } catch (e) {
-      startupError = '$e';
-    }
+    await seedOrExplain(SeedLoader(appDb));
+    if (startupError == null) UiLang.epoch.value++; // 앱을 다시 그려 홈으로
     if (mounted) setState(() => _busy = false);
   }
 

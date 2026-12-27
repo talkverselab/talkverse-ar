@@ -61,6 +61,12 @@ class WordLookup {
     } catch (_) {}
   }
 
+  /// 절벽 단어 표에 적힌 철자 그대로 찾는다(「새 단어」용 — 읽기·뜻이 표와 늘 같다). 없으면 null.
+  Future<WordEntry?> exact(String word) async {
+    await (_loading ??= _load());
+    return _exact[word];
+  }
+
   /// 레마들 → 단어장 항목(기본형으로 찾고, 없으면 문장 속 꼴로; 없는 것은 빠짐).
   Future<Map<String, WordEntry>> byLemmas(Iterable<Lemma> lemmas) async {
     await (_loading ??= _load());

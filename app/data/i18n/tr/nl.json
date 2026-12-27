@@ -1007,7 +1007,9 @@
 "🔤 미얀마 알파벳": "🔤 Birmaans alfabet",
 "🔤 사알투무니하": "🔤 Saaltumuniha",
 "🔤 자음 (33)": "🔤 Medeklinkers (33)",
-"🔥 {0}일 연속": "🔥 {0} dagen op rij"
+"🔥 {0}일 연속": "🔥 {0} dagen op rij",
+"새 단어 {0} / {1}": "Nieuwe woorden {0} / {1}",
+"누적 단어 포함": "Inclusief cumulatieve woorden"
 },
 "t": {
 "Achievement: load 실패 {0}": "",

@@ -1007,7 +1007,9 @@
 "🔤 미얀마 알파벳": "🔤 Alfabet Myanmar",
 "🔤 사알투무니하": "🔤 Sa’altumūnīhā",
 "🔤 자음 (33)": "🔤 Konsonan (33)",
-"🔥 {0}일 연속": "🔥 {0} hari beruntun"
+"🔥 {0}일 연속": "🔥 {0} hari beruntun",
+"새 단어 {0} / {1}": "Kata baru {0} / {1}",
+"누적 단어 포함": "Termasuk kata kumulatif"
 },
 "t": {
 "Achievement: load 실패 {0}": "",

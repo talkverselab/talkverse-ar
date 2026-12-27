@@ -8,6 +8,9 @@ import '../core/pane.dart';
 import '../core/theme.dart';
 import '../services/usage.dart';
 import '../services/dialogue_service.dart';
+import '../services/episode_words.dart';
+import '../widgets/episode_intro.dart';
+import '../widgets/glyph_sheet.dart';
 import '../services/dialogue_audio.dart';
 import '../services/learner_prefs.dart';
 import '../widgets/episode_play_pane.dart';
@@ -271,6 +274,7 @@ class DialogueScreen extends StatefulWidget {
 class _DialogueScreenState extends State<DialogueScreen> {
   Dialogue get d => widget.dialogue;
   bool _logged = false;
+  bool _intro = true; // 회화 앞 「새 단어」 — 새 낱말이 없는 편은 저절로 넘어간다
 
   @override
   void initState() {
@@ -287,7 +291,7 @@ class _DialogueScreenState extends State<DialogueScreen> {
   void _openPlay({int at = 0}) => openFull(context, (_) => _PlayFull(dialogue: d, at: at));
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(listenable: Entitlement.changed, builder: (context, _) => _build(context));
+  Widget build(BuildContext context) => ListenableBuilder(listenable: Listenable.merge([Entitlement.changed, EpisodeWords.changes]), builder: (context, _) => _build(context));
 
   /// 다른 입구(이어서 읽기 등)로 유료 편이 열려도 이용권이 없으면 잠금 안내.
   Widget _locked(BuildContext context) => Scaffold(
@@ -331,7 +335,9 @@ class _DialogueScreenState extends State<DialogueScreen> {
           ),
         ],
       ),
-      body: wide
+      body: _intro
+          ? EpisodeWordIntro(dialogue: d, onDone: () => setState(() => _intro = false))
+          : wide
           ? EpisodePlayPane(key: ValueKey(d.id), dialogue: d, autoPlay: false)
           : Column(children: [
               Padding(
@@ -418,7 +424,7 @@ class _Bubble extends StatelessWidget {
                   InkWell(onTap: onPlayFrom, child: const Icon(Icons.play_circle_outline, size: 16, color: AppColors.ai)),
                 ]),
                 const SizedBox(height: 4),
-                Text(LearnerPrefs.fill(t.tl), textDirection: TextDirection.rtl, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.sumi, height: 1.4)),
+                TappableArabicText(LearnerPrefs.fill(t.tl), lemmas: t.lemmas, fresh: EpisodeWords.freshOf(d.id), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.sumi, height: 1.4)),
                 if (t.gloss.isNotEmpty) Text(t.gloss, style: const TextStyle(fontSize: 11.5, color: AppColors.ai, fontWeight: FontWeight.w600)),
                 if (t.rd.isNotEmpty && LearnerPrefs.reading.value) Text(LearnerPrefs.fill(t.rd, ko: true), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
                 const SizedBox(height: 3),

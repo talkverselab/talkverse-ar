@@ -1007,7 +1007,9 @@
 "🔤 미얀마 알파벳": "🔤 Birma alifbosi",
 "🔤 사알투무니하": "🔤 Saaltumuniha",
 "🔤 자음 (33)": "🔤 Undoshlar (33)",
-"🔥 {0}일 연속": "🔥 Ketma-ket {0} kun"
+"🔥 {0}일 연속": "🔥 Ketma-ket {0} kun",
+"새 단어 {0} / {1}": "Yangi so‘zlar {0} / {1}",
+"누적 단어 포함": "Avvalgi so‘zlar bilan birga"
 },
 "t": {
 "Achievement: load 실패 {0}": "",

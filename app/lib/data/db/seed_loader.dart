@@ -29,6 +29,7 @@ class SeedLoader {
       await _seedWords();
       await _seedVerbs();
     }
+    await _moveSpeakKeys(prefs); // 턴을 다시 넣기 전에 — 옛 키의 턴 번호는 지금 표에서만 찾을 수 있다
     if (storedTurns != v.turns) await _seedTurns();
     await prefs.setInt(_kDbVersion, v.db);
     await prefs.setInt(_kTurnsVersion, v.turns);
@@ -136,8 +137,8 @@ class SeedLoader {
     if (batch.isNotEmpty) {
       // 재시딩: turnId 가 새로 발급되므로 학습 기록을 (단계·편·턴 번호)로 빼 두었다가 새 turnId 에 되붙인다.
       // 한 트랜잭션이라 중간에 앱이 꺼지면 옛 턴·옛 기록이 그대로 남고 다음에 켤 때 다시 한다.
-      final prefs = await Prefs.getInstance();
-      final oldIds = await db.transaction(() async {
+      // 문장 말하기 기록은 (단계·편·턴 번호)로 적으므로([speakKey]) 손댈 것이 없다.
+      await db.transaction(() async {
         final old = await db.select(db.turns).get();
         final progress = {for (final p in await db.select(db.userProgress).get()) p.turnId: p};
         final oldByKey = {for (final t in old) _turnKey(t): t.id};
@@ -148,27 +149,42 @@ class SeedLoader {
 
         final restored = <UserProgressCompanion>[];
         for (final t in await db.select(db.turns).get()) {
-          final oldId = oldByKey[_turnKey(t)];
-          final p = progress[oldId];
+          final p = progress[oldByKey[_turnKey(t)]];
           if (p != null) restored.add(p.toCompanion(false).copyWith(turnId: Value(t.id)));
-          // 문장 말하기 최고 단계는 DB 밖(Prefs)에 turnId 로 적혀 있다. 번호는 겹치지 않으므로 새 번호로 먼저 베낀다.
-          final best = oldId == null ? null : prefs.getInt('$speakBestPrefix$oldId');
-          if (best != null) await prefs.setInt('$speakBestPrefix${t.id}', best);
         }
         await db.batch((b) => b.insertAll(db.userProgress, restored));
-        return [for (final t in old) t.id];
       });
-      // 옛 번호의 말하기 기록은 DB 가 확정된 뒤에 지운다.
-      for (final id in oldIds) {
-        if (prefs.getInt('$speakBestPrefix$id') != null) await prefs.remove('$speakBestPrefix$id');
-      }
     }
   }
 
-  /// 문장 말하기에서 통과한 최고 단계 — `speak_best_<turnId>`.
   static const speakBestPrefix = 'speak_best_';
 
   static String _turnKey(TurnRow t) => '${t.level}/${t.episodeId}/${t.num}';
+
+  /// 문장 말하기에서 통과한 최고 단계의 키 — 턴 id 는 자료를 다시 넣으면 바뀌므로 (단계/편/턴 번호)로 적는다.
+  static String speakKey(TurnRow t) => '$speakBestPrefix${_turnKey(t)}';
+
+  /// 옛 키 `speak_best_<턴 id>` 를 [speakKey] 로 한 번 옮긴다. 새 키를 적은 뒤에 옛 키를 지우므로 중간에 꺼져도 다음에 이어진다.
+  /// 지금 표에 없는 턴의 옛 키는 그대로 둔다(세지 않음).
+  Future<void> _moveSpeakKeys(Prefs prefs) async {
+    const moved = 'speak_keys_v2';
+    if (prefs.getBool(moved) == true) return;
+    final old = {
+      for (final k in prefs.getKeys())
+        if (k.startsWith(speakBestPrefix))
+          if (int.tryParse(k.substring(speakBestPrefix.length)) case final id?) id: k,
+    };
+    if (old.isNotEmpty) {
+      for (final t in await db.select(db.turns).get()) {
+        final k = old[t.id];
+        if (k == null) continue;
+        final best = prefs.getInt(k) ?? 0;
+        if (best > (prefs.getInt(speakKey(t)) ?? 0)) await prefs.setInt(speakKey(t), best);
+        await prefs.remove(k);
+      }
+    }
+    await prefs.setBool(moved, true);
+  }
 
   Future<int> turnCount() => db.turns.count().getSingle();
   Future<int> verbCount() => db.verbs.count().getSingle();

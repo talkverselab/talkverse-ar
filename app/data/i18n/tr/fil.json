@@ -1007,7 +1007,9 @@
 "🔤 미얀마 알파벳": "🔤 Alpabetong Burmese",
 "🔤 사알투무니하": "🔤 سألتمونيها",
 "🔤 자음 (33)": "🔤 Mga katinig (33)",
-"🔥 {0}일 연속": "🔥 {0} araw na sunod-sunod"
+"🔥 {0}일 연속": "🔥 {0} araw na sunod-sunod",
+"새 단어 {0} / {1}": "Bagong salita {0} / {1}",
+"누적 단어 포함": "Kasama ang mga naipong salita"
 },
 "t": {
 "Achievement: load 실패 {0}": "",

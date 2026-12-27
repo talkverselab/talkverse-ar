@@ -9,6 +9,7 @@ import '../services/achievement_service.dart';
 import '../services/arabic_script.dart';
 import '../services/dialogue_service.dart' show Lemma;
 import '../services/tts_service.dart';
+import '../services/episode_words.dart';
 import '../services/word_lookup.dart';
 import 'lemma_chips.dart';
 
@@ -148,7 +149,16 @@ class TappableArabicText extends StatelessWidget {
   final TextStyle style;
   final int? maxLines;
   final List<Lemma> lemmas;
-  const TappableArabicText(this.text, {super.key, required this.style, this.maxLines, this.lemmas = const []});
+  /// 이 편의 새 낱말(단어장 철자). null 이면 새 낱말을 가르지 않고 단어장에 있는 낱말 모두에 줄을 긋는다(맞춤 회화 등).
+  final Set<String>? fresh;
+  const TappableArabicText(this.text, {super.key, required this.style, this.maxLines, this.lemmas = const [], this.fresh});
+
+  /// 줄 색 — 새 낱말은 파란 줄, 앞에서 배운 낱말은 「누적 단어 포함」이 켜져 있을 때만 노란 줄, 그 밖은 null(줄 없음).
+  static Color? lineColor(WordEntry? e, Set<String>? fresh, {required bool cumulative}) {
+    if (e == null) return null;
+    if (fresh == null || fresh.contains(e.word)) return AppColors.ai;
+    return cumulative ? AppColors.gualdaBright : null;
+  }
 
   static final _word = RegExp(r'[\u0621-\u0652\u0670-\u06D3\u200C]+');
   static final _prefix = RegExp('^(و|ف)?(ب|ل|ك)?(ال)?');
@@ -192,12 +202,13 @@ class TappableArabicText extends StatelessWidget {
     final token = _word.firstMatch(part)!.group(0)!;
     final l = lemmaFor(token, lemmas);
     final e = l == null ? null : found[l.base];
+    final line = lineColor(e, fresh, cumulative: EpisodeWords.cumulative.value); // 줄이 없어도 누르면 단어창은 열린다
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () => e != null ? showLemmaWord(context, e, l!) : GlyphSheet.show(context, token),
       onLongPress: () => GlyphSheet.show(context, token),
       child: Text(part,
-          style: e == null ? style : style.copyWith(decoration: TextDecoration.underline, decorationColor: AppColors.ai, decorationThickness: 1.4)),
+          style: line == null ? style : style.copyWith(decoration: TextDecoration.underline, decorationColor: line, decorationThickness: line == AppColors.ai ? 1.4 : 2)),
     );
   }
 }

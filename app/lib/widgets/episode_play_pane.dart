@@ -14,6 +14,7 @@ import '../services/dialogue_service.dart';
 import '../services/learner_prefs.dart';
 import '../services/content_sync.dart';
 import '../services/dialogue_audio.dart';
+import '../services/episode_words.dart';
 import 'learner_setup_dialog.dart';
 import 'lemma_chips.dart';
 import 'glyph_sheet.dart';
@@ -59,6 +60,8 @@ class _EpisodePlayPaneState extends State<EpisodePlayPane> {
   void initState() {
     super.initState();
     LearnerPrefs.reading.addListener(_onReading);
+    EpisodeWords.changes.addListener(_onReading);
+    EpisodeWords.init();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
       // 대사에 {name} 자리가 있는데 이름이 없으면 먼저 묻는다(앱 켠 뒤 한 번, 사용자 지시 2026-11-04)
@@ -71,6 +74,7 @@ class _EpisodePlayPaneState extends State<EpisodePlayPane> {
   @override
   void dispose() {
     LearnerPrefs.reading.removeListener(_onReading);
+    EpisodeWords.changes.removeListener(_onReading);
     _session++;
     DialogueAudio.instance.stop();
     super.dispose();
@@ -147,6 +151,7 @@ class _EpisodePlayPaneState extends State<EpisodePlayPane> {
       showKo: _showKo,
       hasRd: d.turns.any((t) => t.rd.isNotEmpty),
       hasCol: d.turns.any((t) => t.gloss.isNotEmpty),
+      hasWords: EpisodeWords.freshOf(d.id) != null,
       onPlay: _playing ? _pause : _play,
       onSeek: (v) => _goto(v),
       onRate: () => setState(() => _rate = _rate >= 1.25 ? 0.75 : (_rate + 0.25)),
@@ -248,7 +253,7 @@ class _Script extends StatelessWidget {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        TappableArabicText(LearnerPrefs.fill(t.tl), lemmas: t.lemmas, style: TextStyle(fontSize: on ? 16.5 : 15, fontWeight: FontWeight.w800, color: AppColors.sumi, height: 1.35)),
+                        TappableArabicText(LearnerPrefs.fill(t.tl), lemmas: t.lemmas, fresh: EpisodeWords.freshOf(d.id), style: TextStyle(fontSize: on ? 16.5 : 15, fontWeight: FontWeight.w800, color: AppColors.sumi, height: 1.35)),
                         if (showGloss && t.gloss.isNotEmpty && t.gloss != t.tl) Text(t.gloss, textDirection: TextDirection.rtl, style: const TextStyle(fontSize: 11, color: AppColors.ai, fontWeight: FontWeight.w600)),
                         if (showRd && t.rd.isNotEmpty) Text(LearnerPrefs.fill(t.rd, ko: true), style: const TextStyle(fontSize: 11.5, color: AppColors.muted)),
                         if (showKo) Text(LearnerPrefs.fill(t.ko, ko: true), style: const TextStyle(fontSize: 12.5, color: AppColors.sumiLight, height: 1.35)),
@@ -339,7 +344,7 @@ class _Caption extends StatelessWidget {
         child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              TappableArabicText(LearnerPrefs.fill(turn.tl), lemmas: turn.lemmas, style: TextStyle(fontSize: wide ? 20 : 17, fontWeight: FontWeight.w800, color: AppColors.sumi, height: 1.35)),
+              TappableArabicText(LearnerPrefs.fill(turn.tl), lemmas: turn.lemmas, fresh: EpisodeWords.freshOf(d.id), style: TextStyle(fontSize: wide ? 20 : 17, fontWeight: FontWeight.w800, color: AppColors.sumi, height: 1.35)),
               if (showGloss && turn.gloss.isNotEmpty && turn.gloss != turn.tl) Text(turn.gloss, textDirection: TextDirection.rtl, style: const TextStyle(fontSize: 12, color: AppColors.ai, fontWeight: FontWeight.w600)),
               if (showRd && turn.rd.isNotEmpty) Text(LearnerPrefs.fill(turn.rd, ko: true), style: const TextStyle(fontSize: 12.5, color: AppColors.muted)),
               if (showKo) Padding(padding: const EdgeInsets.only(top: 2), child: Text(LearnerPrefs.fill(turn.ko, ko: true), style: const TextStyle(fontSize: 13.5, color: AppColors.sumiLight, height: 1.35))),
@@ -355,7 +360,7 @@ class _Caption extends StatelessWidget {
 
 /// 하단 고정 컨트롤: ▶ 재생 · 진행 슬라이더 · 속도 · 자막 단계.
 class _ControlBar extends StatelessWidget {
-  final bool playing, showGloss, showRd, showKo, hasRd, hasCol;
+  final bool playing, showGloss, showRd, showKo, hasRd, hasCol, hasWords;
   final int index, total;
   final double rate;
   final VoidCallback onPlay, onRate, onGloss, onRd, onKo;
@@ -370,6 +375,7 @@ class _ControlBar extends StatelessWidget {
     required this.showKo,
     required this.hasRd,
     this.hasCol = false,
+    this.hasWords = false,
     required this.onPlay,
     required this.onSeek,
     required this.onRate,
@@ -424,6 +430,7 @@ class _ControlBar extends StatelessWidget {
       if (hasCol) chip('입말', showGloss, onGloss),
       if (hasRd) chip('독음', showRd, onRd),
       chip('한국어', showKo, onKo),
+      if (hasWords) chip('누적 단어 포함', EpisodeWords.cumulative.value, EpisodeWords.toggle),
     ]);
     final speed = Row(mainAxisSize: MainAxisSize.min, children: [
       Text(tr('속도'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.sumi)),

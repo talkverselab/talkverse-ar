@@ -10,7 +10,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final p = await Prefs.getInstance();
     await p.setInt('speak_best_12', 3);
-    await p.setInt('speak_best_7', 1);
+    await p.setInt('speak_best_L1/ep01/7', 1); // 새 키(단계/편/줄)
     await p.setString('ui_lang', 'en');
     await Achieve.mark('grammar', 's1');
     await Achieve.clear();
