@@ -138,13 +138,16 @@ class Achieve {
   /// 다른 저장소에 기록을 남긴 뒤 부른다 — 오늘을 세고 화면을 다시 그리게 한다.
   static Future<void> changed() => touch(changed: true);
 
-  /// 프로필 「학습 기록 초기화」 — 여기 적은 것(문법 스텝·절벽 단어·공부한 날)을 지운다.
+  /// 프로필 「학습 기록 초기화」 — 여기 적은 것(문법 스텝·절벽 단어·공부한 날)과 문장 말하기 최고 단계를 지운다(사용자 12-27).
   static Future<void> clear() async {
     final p = await Prefs.getInstance();
     for (final a in _markAreas) {
       await p.remove(_k(a));
     }
     await p.remove(_kDays);
+    for (final k in p.getKeys().where((k) => k.startsWith('speak_best_')).toList()) {
+      await p.remove(k);
+    }
     tick.value++;
   }
 

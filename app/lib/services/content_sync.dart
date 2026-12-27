@@ -45,6 +45,7 @@ class ContentSync {
   String? _wantedVersion;
   bool _large = false;
   bool _cancel = false;
+  final Set<HttpClient> _clients = {}; // 받는 중인 연결 — 멈출 때 끊는다(fa 에서 옮김)
   int _stops = 0; // 멈춘 횟수 — 옛 작업이 정리되기를 기다리는 사이 또 멈췄는지 본다
   Map<String, Map<int, String>> sceneIndex = {}; // 편id → {컷 → 키(?v 포함)} — ArtService 가 네트워크 전에 본다
   String get base => _base;
@@ -171,7 +172,9 @@ class ContentSync {
     Future<void> worker() async {
       while (q.isNotEmpty && !_cancel) {
         final e = q.removeAt(0);
-        if (await _fetchFile(e.key, e.value)) {
+        final ok = await _fetchFile(e.key, e.value);
+        if (_cancel && !ok) break;
+        if (ok) {
           _index[e.key] = e.value;
           since++;
         }
@@ -192,9 +195,13 @@ class ContentSync {
     progress.value = SyncProgress(left == 0 ? 'done' : 'download', _wanted.length - left, _wanted.length, false);
   }
 
+  /// 받던 파일도 끊고 멈춘다. 다 받은 파일은 남아서 다음에 이어 받는다.
   void cancel() {
     _cancel = true;
     _stops++;
+    for (final c in _clients.toList()) {
+      c.close(force: true);
+    }
   }
 
   Future<bool> _fetchFile(String key, String v) async {
@@ -202,6 +209,7 @@ class ContentSync {
       final f = File('${_dir!.path}/$key');
       await f.parent.create(recursive: true);
       final client = HttpClient()..connectionTimeout = const Duration(seconds: 10);
+      _clients.add(client);
       try {
         final req = await client.getUrl(Uri.parse('$_base/$key${v == '0' ? '' : '?v=$v'}'));
         req.headers.set(HttpHeaders.userAgentHeader, 'talkverse-ar/0.1');
@@ -213,6 +221,7 @@ class ContentSync {
         await tmp.rename(f.path);
         return true;
       } finally {
+        _clients.remove(client);
         client.close(force: true);
       }
     } catch (e) {

@@ -26,6 +26,8 @@ fi
 if [ -f ios/Runner/Runner.entitlements ]; then
   codesign --force --deep -s - --entitlements ios/Runner/Runner.entitlements "$ARCHIVE/Products/Applications/Runner.app" && echo "entitlements 심음(ad-hoc)"
 fi
+# --no-build 때는 아카이브에 박힌 빌드 번호를 쓴다(백업 파일명·안내가 실제와 어긋나지 않게, fa 에서 옮김)
+BUILD="$(/usr/libexec/PlistBuddy -c 'Print :ApplicationProperties:CFBundleVersion' "$ARCHIVE/Info.plist" 2>/dev/null || echo "$BUILD")"
 
 plist() {  # $1 = export|upload
   cat <<P
@@ -41,9 +43,12 @@ plist() {  # $1 = export|upload
 P
 }
 plist export > build/ios/ExportOptions_export.plist
+rm -f "$OUT"/*.ipa # 지난번 IPA 가 남아 실패를 가리지 않게
 xcodebuild -exportArchive -allowProvisioningUpdates -archivePath "$ARCHIVE" \
   -exportOptionsPlist build/ios/ExportOptions_export.plist -exportPath "$OUT" | grep -E "error|EXPORT" || true
-[ -f "$OUT/$APP.ipa" ] || { echo "export 실패" >&2; exit 1; }
+# IPA 파일명은 Xcode PRODUCT_NAME 이라 이름으로 찾지 않는다
+IPA="$(ls "$OUT"/*.ipa 2>/dev/null | head -1)" || true
+[ -n "$IPA" ] || { echo "export 실패($OUT 에 .ipa 없음)" >&2; exit 1; }
 
 VER="$(grep '^version:' pubspec.yaml | awk '{print $2}' | cut -d+ -f1)"
 REV="$(git rev-parse --short HEAD)"
@@ -52,16 +57,19 @@ NAME="${APP}_${VER}_${BUILD}_${STAMP}_${REV}_appstore.ipa"
 if [[ " $* " == *" --no-pc "* ]]; then
   echo "PC 백업 건너뜀(--no-pc)"
 elif ssh -o ConnectTimeout=10 "$PC" "powershell -NoProfile -Command \"New-Item -ItemType Directory -Force -Path 'D:\\OneDrive\\app project\\$APP\\ios' | Out-Null\"" \
-   && scp -q "$OUT/$APP.ipa" "$PC:D:/OneDrive/app project/$APP/ios/$NAME"; then
+   && scp -q "$IPA" "$PC:D:/OneDrive/app project/$APP/ios/$NAME"; then
   echo "백업 완료: OneDrive/app project/$APP/ios/$NAME"
 else
-  echo "PC 백업 실패(PC 꺼짐?) — $OUT/$APP.ipa 는 남아 있다. 나중에 다시 복사할 것." >&2
+  echo "PC 백업 실패(PC 꺼짐?) — $IPA 는 남아 있다. 나중에 다시 복사할 것." >&2
 fi
 
 if [[ " $* " != *" --no-upload "* ]]; then
   plist upload > build/ios/ExportOptions_upload.plist
-  if xcodebuild -exportArchive -allowProvisioningUpdates -archivePath "$ARCHIVE" \
-      -exportOptionsPlist build/ios/ExportOptions_upload.plist -exportPath build/ios/upload_log 2>&1 | grep -E "error|EXPORT|Upload"; then
+  # 성공은 「** EXPORT SUCCEEDED **」로만 판단한다 — 실패 때도 Upload·error 줄이 나와 「업로드 끝」으로 잘못 알렸다(uk 12-25, el 89e4a859).
+  UPLOG="build/ios/upload.log"
+  xcodebuild -exportArchive -allowProvisioningUpdates -archivePath "$ARCHIVE" \
+    -exportOptionsPlist build/ios/ExportOptions_upload.plist -exportPath build/ios/upload_log 2>&1 | tee "$UPLOG" | grep -E "error|EXPORT|Upload" || true
+  if grep -qF '** EXPORT SUCCEEDED **' "$UPLOG"; then
     echo "App Store Connect 업로드 끝(빌드 $BUILD) — 처리(5~15분) 뒤 TestFlight 에 나타난다."
   else
     echo "업로드 실패 — App Store Connect 에 앱 레코드(번들 ID com.talkverse.arabicUniverse)가 있는지 확인. 상세: 최신 /var/folders/**/Runner_*.xcdistributionlogs/IDEDistribution.standard.log" >&2

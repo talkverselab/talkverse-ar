@@ -99,22 +99,22 @@ void main() {
     await until(() => images >= 6);
     expect(images, 6); // 한 번에 여섯 장
     await t.runAsync(() => t.tap(find.text('멈추기')));
-    await settle();
-    gate.complete();
-    await until(() => sync.missing <= total - 6 && find.byType(SyncScreen).evaluate().isEmpty);
+    // 서버가 아직 답하지 않았어도 받던 연결을 끊고 바로 멈춘다
+    await until(() => !sync.progress.value.running && find.byType(SyncScreen).evaluate().isEmpty);
     expect(find.text('SET'), findsOneWidget);
     expect(images, 6, reason: '그만두면 더 받지 않는다');
-    expect(sync.missing, total - 6);
+    expect(sync.missing, total, reason: '끊긴 여섯 장은 받은 것으로 치지 않는다');
+    gate.complete();
 
-    // 이어 받으면 나머지만 받고 저절로 닫힌다
+    // 다시 받으면 모자란 것을 받고 저절로 닫힌다
     gate = Completer<void>()..complete();
     unawaited(nav.currentState!.push(MaterialPageRoute<void>(builder: (_) => const SyncScreen())));
-    await until(() => find.textContaining('그림 34장').evaluate().isNotEmpty);
-    expect(find.textContaining('그림 34장'), findsOneWidget);
+    await until(() => find.textContaining('그림 40장').evaluate().isNotEmpty);
+    expect(find.textContaining('그림 40장'), findsOneWidget);
     await t.runAsync(() => t.tap(find.text('받기')));
     await until(() => sync.missing == 0 && find.byType(SyncScreen).evaluate().isEmpty);
     expect(sync.missing, 0);
-    expect(images, total);
+    expect(images, total + 6);
     expect(find.text('SET'), findsOneWidget);
     expect(find.byType(SyncScreen), findsNothing);
   });
@@ -157,9 +157,9 @@ void main() {
     sync.cancel();
     final b = sync.download(); // 멈추는 중에 다시 누름
     sync.cancel(); // 그사이 또 멈춤
-    gate.complete();
-    await Future.wait([a, b]);
+    await Future.wait([a, b]); // 서버가 답하지 않은 채로도 끝난다
     expect(images, 6);
+    gate.complete();
 
     gate = Completer<void>();
     final c = sync.download();
@@ -168,7 +168,7 @@ void main() {
     final d = sync.download();
     gate.complete();
     await Future.wait([c, d]);
-    expect(images, 30);
+    expect(images, 12 + 30);
     expect(sync.missing, 0);
   });
 

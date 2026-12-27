@@ -1,7 +1,7 @@
 import 'services/curriculum_service.dart';
 import 'services/script_sync.dart';
 import 'services/usage.dart';
-import 'services/tts_service.dart' show appMessenger;
+import 'services/tts_service.dart' show TtsService, appMessenger;
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 
@@ -18,9 +18,12 @@ import 'screens/main_screen.dart';
 import 'screens/ui_lang_select_screen.dart';
 import 'screens/sync_screen.dart';
 import 'services/achievement_service.dart';
+import 'services/audio_service.dart';
 import 'services/content_sync.dart';
+import 'services/dialogue_audio.dart';
 import 'services/ko_reading.dart';
 import 'services/learner_prefs.dart';
+import 'services/speech_service.dart';
 
 export 'core/embed_env.dart' show embedded;
 
@@ -47,6 +50,7 @@ Future<void> embedInit({bool standalone = false}) async {
   embedded = !standalone;
   WidgetsFlutterBinding.ensureInitialized();
   appDb = AppDatabase();
+  WidgetsBinding.instance.addObserver(PauseMedia()); // 앱이 뒤로 가면 소리·마이크 멈춤
   for (final f in [KoReadingPrefs.load, LearnerPrefs.load, AchievementService.instance.load]) {
     try {
       await f();
@@ -151,6 +155,24 @@ class ArabicUniverseApp extends StatelessWidget {
             : ValueListenableBuilder<bool?>(valueListenable: startup!, builder: (_, sync, _) => sync == null ? const StartingScreen() : _first(sync)),
       ),
     );
+  }
+}
+
+/// 앱이 뒤로 갈 때(전화·홈 단추) 재생 중인 소리와 듣고 있는 마이크를 멈춘다(페르시아어앱에서 옮김, 12-27).
+class PauseMedia with WidgetsBindingObserver {
+  PauseMedia({this.stopAll = _stopAll});
+  final void Function() stopAll;
+
+  static void _stopAll() {
+    TtsService.instance.stop().ignore();
+    AudioService.instance.stop().ignore();
+    DialogueAudio.instance.stop().ignore();
+    SpeechService.instance.cancel().ignore();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused || state == AppLifecycleState.hidden) stopAll();
   }
 }
 

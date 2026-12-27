@@ -93,7 +93,8 @@ class Purchase {
     }
     if (ownStream) _sub ??= InAppPurchase.instance.purchaseStream.listen(onPurchaseUpdates, onError: (_) => status.value = 'error');
     await reloadProducts();
-    if (ownStream) unawaited(_refreshSubs());
+    // 안드로이드만 — 아이폰은 복원을 부르면 Apple 계정 암호 창이 뜰 수 있어 거래 자동 수신과 「구매 복원」 단추만 쓴다(uk 11-23 기준, fa 와 같음).
+    if (ownStream && isAndroid) unawaited(_refreshSubs());
   }
 
   /// 기기 기한(거래 시각 + 기간 + 3일)은 어림값이다 — 구독 기한이 지났거나 3일 안에 닿으면 스토어에 조용히 다시 묻는다.
