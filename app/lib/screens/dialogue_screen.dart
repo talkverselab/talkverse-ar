@@ -49,7 +49,7 @@ class _DialogueHomeScreenState extends State<DialogueHomeScreen> {
       body: _loading
           ? const Center(child: CircularProgressIndicator(color: AppColors.beni))
           : ListenableBuilder(
-              listenable: svc.updates,
+              listenable: Listenable.merge([svc.updates, Entitlement.changed]),
               builder: (context, _) => ListView(
               padding: EdgeInsets.fromLTRB(16, 8, 16, 24 + bottomInset(context)),
               children: [
@@ -84,13 +84,12 @@ class _TodayCut extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final svc = DialogueService.instance;
-    final last = svc.lastOpenedId != null ? svc.byId(svc.lastOpenedId!) : null;
-    final d = last ?? (svc.all.isNotEmpty ? svc.all.first : null);
+    final d = Access.cardDialogue(svc.all, svc.lastOpenedId);
     if (d == null) return const SizedBox.shrink();
     final wide = isWide(context);
     final t = d.turns.first;
     final info = Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-      Text(tr(last == null ? '오늘의 컷' : '이어서 읽기'), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: AppColors.beni, letterSpacing: 1)),
+      Text(tr(d.id == svc.lastOpenedId ? '이어서 읽기' : '오늘의 컷'), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: AppColors.beni, letterSpacing: 1)),
       const SizedBox(height: 4),
       Text('${d.emoji} ${d.title}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: AppColors.sumi)),
       const SizedBox(height: 2),
@@ -277,12 +276,6 @@ class _DialogueScreenState extends State<DialogueScreen> {
   bool _intro = true; // 회화 앞 「새 단어」 — 새 낱말이 없는 편은 저절로 넘어간다
 
   @override
-  void initState() {
-    super.initState();
-    DialogueService.instance.setLastOpened(d.id);
-  }
-
-  @override
   void dispose() {
     DialogueAudio.instance.stop();
     super.dispose();
@@ -314,6 +307,7 @@ class _DialogueScreenState extends State<DialogueScreen> {
   Widget _build(BuildContext context) {
     if (!Access.open(Access.dialogueFree(d))) return _locked(context);
     if (!_logged) {
+      DialogueService.instance.setLastOpened(d.id); // 잠긴 편은 「마지막으로 연 편」으로 남기지 않는다(12-29)
       _logged = true;
       Usage.dialogue(d.id); // 열람 기록 — 잠긴 편은 위에서 막혀 세지 않는다
     }

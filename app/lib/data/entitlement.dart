@@ -76,4 +76,19 @@ class Access {
   static bool senseLevelFree(int level) => level <= (_plan?.freeSenseLevels ?? 5);
 
   static bool open(bool free) => free || Entitlement.premium;
+
+  static bool canDialogue(Dialogue d) => open(dialogueFree(d));
+
+  /// 회화 첫 화면 카드(첫 대사와 그림이 보인다)에 올릴 편 — 마지막으로 연 편, 그 편이 잠겼으면 열려 있는 첫 편(12-29).
+  static Dialogue? cardDialogue(List<Dialogue> all, String? lastId) {
+    final open = all.where(canDialogue);
+    return open.where((d) => d.id == lastId).firstOrNull ?? open.firstOrNull;
+  }
+
+  /// 턴 DB 의 한 줄을 보여도 되나 — 옛 이야기(L1~L3)는 무료, 그 밖은 그 편의 잠금대로. 목록에서 빠진 편은 이용권이 있을 때만.
+  static bool canTurn(String level, String? episodeId) {
+    if (Entitlement.premium || RegExp(r'^L[1-3]$').hasMatch(level)) return true;
+    final d = episodeId == null ? null : DialogueService.instance.byId(episodeId);
+    return d != null && dialogueFree(d);
+  }
 }

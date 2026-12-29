@@ -80,13 +80,16 @@ class _CurriculumScreenState extends State<CurriculumScreen> {
   }
 
   Future<void> _practice(Dialogue d) async {
-    Usage.dialogue(d.id); // 열람 기록 — 잠긴 단계는 단계 고르기에서 막힌다
+    // 단계 고르기에서도 막지만, 유료 단계를 고른 뒤 이용권이 끝났을 수 있다(12-29)
+    if (!await Entitlement.gate(context, Access.canDialogue(d)) || !mounted) return;
+    Usage.dialogue(d.id); // 열람 기록
     await openFull(context, (_) => CurriculumPracticeScreen(dialogue: d));
     if (mounted) setState(() {});
   }
 
   Future<void> _exam() async {
     final c = _st.course!;
+    if (!await Entitlement.gate(context, Access.stageFree(_st.level)) || !mounted) return;
     final ds = [for (final id in c.dialogueIds) DialogueService.instance.byId(id)].whereType<Dialogue>().toList();
     final per = examPerDialogue(ds.length);
     final seed = DateTime.now().millisecondsSinceEpoch;
@@ -117,7 +120,16 @@ class _CurriculumScreenState extends State<CurriculumScreen> {
   }
 
   Future<void> _review() async {
-    final due = _st.dueReview(_svc.today).take(20).toList();
+    // 잠긴 편의 복습은 이용권이 있을 때만 — 대기열에는 그대로 둔다(12-29)
+    final waiting = _st.dueReview(_svc.today);
+    final due = waiting.where((r) {
+      final d = DialogueService.instance.byId(r.dialogueId);
+      return d == null || Access.canDialogue(d);
+    }).take(20).toList();
+    if (due.isEmpty && waiting.isNotEmpty) {
+      if (await Entitlement.gate(context, false) && mounted) await _review();
+      return;
+    }
     final qs = <CurQuestion>[];
     final seed = DateTime.now().millisecondsSinceEpoch;
     for (final r in due) {

@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:audioplayers/audioplayers.dart';
-import 'package:flutter/foundation.dart' show debugPrint;
+import 'package:flutter/foundation.dart' show debugPrint, visibleForTesting;
 
 import 'dialogue_service.dart';
 import 'learner_prefs.dart';
@@ -30,6 +30,10 @@ class DialogueAudio {
   AudioPlayer? _player;
   Completer<void>? _wait;
   int _gen = 0;
+
+  /// 시험용 — 서버 목록 대신 한 편의 항목을 직접 넣는다.
+  @visibleForTesting
+  void debugLines(String ep, List<Map<String, dynamic>> items) => _lines[ep] = {for (final it in items) '${it['turn']}:${it['voice']}': it};
 
   Future<void> _load(String ep) {
     if (_lines.containsKey(ep)) return Future.value();
@@ -147,6 +151,15 @@ Future<void> speakTurn(Dialogue d, DialogueTurn t, {double rate = 1.0, double? t
   if (await DialogueAudio.instance.play(d, t, rate: rate)) return;
   final s = t.tl.replaceAll(RegExp(r'\([^)]*\)'), '').replaceAll(RegExp(r'\{[a-z_]+\}'), '').trim();
   await TtsService.instance.speakAs(s, gender: d.voiceGender(t.speaker), rate: ttsRate);
+}
+
+/// 문장 카드·문장 말하기·청크 검색의 듣기 — 그 편의 녹음이 있고 글이 화면과 같으면 녹음, 아니면 기기 음성(12-29).
+Future<void> speakSaved(String? episode, int num, String text, {required String gender}) async {
+  await DialogueAudio.instance.stop();
+  final d = episode == null ? null : DialogueService.instance.byId(episode);
+  final t = d?.turns.where((x) => x.num == num && x.tl == text).firstOrNull;
+  if (d != null && t != null) return speakTurn(d, t);
+  await TtsService.instance.speakAs(text, gender: gender);
 }
 
 /// L0 문장 읽기: 녹음(음성 목록 `l0_day<날>`)이 있으면 녹음, 없으면 기기 음성.

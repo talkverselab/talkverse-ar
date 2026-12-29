@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
+import '../data/entitlement.dart';
 import '../embed.dart';
 import '../screens/episode_screen.dart';
 import '../screens/grammar_lesson_screen.dart';
@@ -13,7 +14,10 @@ class IndexedSentence {
   final String ko; // 뜻
   final String source; // '회화 · 제목' | '문법 · 강의'
   final String gender; // TTS 음성
-  const IndexedSentence(this.tl, this.rd, this.ko, this.source, this.gender);
+  final String? level, episodeId; // 회화 줄이면 그 편(문법 예문은 null) — 잠금 판정과 녹음 찾기에 쓴다
+  final int num;
+  final int? step; // 문법 예문이면 그 스텝
+  const IndexedSentence(this.tl, this.rd, this.ko, this.source, this.gender, {this.level, this.episodeId, this.num = 0, this.step});
 }
 
 /// 청크 = 단어 1개 또는 이어진 단어 2~3개. 검색어가 들어간 청크별로 문장을 모은다.
@@ -49,15 +53,18 @@ class ChunkIndexService {
         t.ko ?? '',
         trf('회화 · {0}', [titles['${t.level}/${t.episodeId}'] ?? t.level]),
         EpisodeCatalog.instance.speaker(t.level, t.speaker).gender,
+        level: t.level,
+        episodeId: t.episodeId,
+        num: t.num,
       ));
     }
-    for (final l in await GrammarLesson.loadAll()) {
+    for (final (i, l) in (await GrammarLesson.loadAll()).indexed) {
       for (final p in l.patterns) {
         for (final ex in (p['examples'] as List? ?? const []).whereType<Map>()) {
           final tl = '${ex['tl'] ?? ''}';
           if (tl.isEmpty) continue;
           _add(IndexedSentence(tl, '${ex['rd'] ?? ''}', '${ex['ko'] ?? ''}',
-              trf('문법 · {0}', [l.title]), 'female'));
+              trf('문법 · {0}', [l.title]), 'female', step: i + 1)); // 문법 목록과 같은 번호(차례)
         }
       }
     }
@@ -117,23 +124,37 @@ class ChunkIndexService {
     return (sf.entries.toList()..sort((a, b) => b.value.compareTo(a.value))).first.key;
   }
 
+  /// 지금 보여도 되는 문장인가 — 이용권이 없으면 잠긴 회화의 문장과 잠긴 문법 스텝의 예문은 뺀다(12-29). 이용권은 바뀌므로 찾을 때마다 새로 본다.
+  bool Function(IndexedSentence) _openCheck() {
+    final memo = <String, bool>{};
+    return (s) => s.step != null ? Access.open(Access.grammarStepFree(s.step!)) : s.episodeId == null || (memo['${s.level}/${s.episodeId}'] ??= Access.canTurn(s.level ?? '', s.episodeId));
+  }
+
+  /// 지금 찾을 수 있는 문장 수.
+  int get openCount => _all.where(_openCheck()).length;
+
   /// 자주 나오는 단어 (검색 전 추천 칩).
   List<String> topWords(int n) {
-    final singles = _index.entries.where((e) => !e.key.contains(' ') && e.key.length > 1).toList()
-      ..sort((a, b) => b.value.length.compareTo(a.value.length));
-    return [for (final e in singles.take(n)) _display(e.key)];
+    final open = _openCheck();
+    final singles = [
+      for (final e in _index.entries)
+        if (!e.key.contains(' ') && e.key.length > 1) (e.key, e.value.where((i) => open(_all[i])).length),
+    ]..removeWhere((e) => e.$2 == 0);
+    singles.sort((a, b) => b.$2.compareTo(a.$2));
+    return [for (final e in singles.take(n)) _display(e.$1)];
   }
 
   List<ChunkHit> search(String query) {
     final q = query.trim();
     if (q.isEmpty) return const [];
     final nq = _norm(q);
+    final open = _openCheck();
     // 아랍 글자가 아니면 → 화면에 보이는 뜻(고른 화면 언어)에서, 한글이면 한국어 뜻·독음에서도 찾는다.
     if (!_hasArabic(q)) {
       final ko = _hasHangul(q), shown = _shownMeanings();
       final hits = [
         for (var i = 0; i < _all.length; i++)
-          if ((nq.isNotEmpty && shown[i].contains(nq)) || (ko && (_all[i].ko.contains(q) || _all[i].rd.contains(q)))) _all[i],
+          if ((nq.isNotEmpty && shown[i].contains(nq)) || (ko && (_all[i].ko.contains(q) || _all[i].rd.contains(q)))) if (open(_all[i])) _all[i],
       ];
       if (hits.isNotEmpty) return [ChunkHit(q, hits)];
       if (ko) return const [];
@@ -147,9 +168,12 @@ class ChunkIndexService {
         final c = _index[b]!.length.compareTo(_index[a]!.length);
         return c != 0 ? c : a.length.compareTo(b.length);
       });
-    return [
-      for (final k in keys.take(40))
-        ChunkHit(_display(k), [for (final i in _index[k]!) _all[i]]),
-    ];
+    final out = <ChunkHit>[];
+    for (final k in keys) {
+      final list = [for (final i in _index[k]!) if (open(_all[i])) _all[i]];
+      if (list.isNotEmpty) out.add(ChunkHit(_display(k), list));
+      if (out.length == 40) break;
+    }
+    return out;
   }
 }

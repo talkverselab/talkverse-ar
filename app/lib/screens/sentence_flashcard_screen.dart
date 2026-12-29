@@ -5,10 +5,11 @@ import '../core/prefs.dart';
 
 import '../core/theme.dart';
 import '../data/db/app_database.dart';
+import '../data/entitlement.dart';
 import '../embed.dart';
 import '../services/achievements.dart';
 import '../services/ko_reading.dart';
-import '../services/tts_service.dart';
+import '../services/dialogue_audio.dart';
 import '../widgets/spanish_decor.dart';
 import 'episode_screen.dart';
 import '../core/platform.dart';
@@ -67,7 +68,12 @@ class _SentenceFlashcardScreenState extends State<SentenceFlashcardScreen> {
       q.where((t) => t.episodeId.equals(widget.episodeId!));
     }
     q.orderBy([(t) => OrderingTerm(expression: t.id)]);
-    final turns = await q.get();
+    // 잠긴 편의 문장은 카드에 넣지 않는다(12-29)
+    final open = <String, bool>{};
+    final turns = [
+      for (final t in await q.get())
+        if (open['${t.level}/${t.episodeId}'] ??= Access.canTurn(t.level, t.episodeId)) t,
+    ];
 
     final progress = await appDb.select(appDb.userProgress).get();
     final byId = {for (final p in progress) p.turnId: p};
@@ -127,11 +133,12 @@ class _SentenceFlashcardScreenState extends State<SentenceFlashcardScreen> {
     await prefs.setBool(_kShowHint, _showHint);
   }
 
-  void _speak(TurnRow t) {
-    final gender = EpisodeCatalog.instance
-        .speaker(t.level, t.speaker)
-        .gender;
-    TtsService.instance.speakAs(t.es, gender: gender);
+  void _speak(TurnRow t) => speakSaved(t.episodeId, t.num, t.es, gender: EpisodeCatalog.instance.speaker(t.level, t.speaker).gender);
+
+  @override
+  void dispose() {
+    DialogueAudio.instance.stop();
+    super.dispose();
   }
 
   @override

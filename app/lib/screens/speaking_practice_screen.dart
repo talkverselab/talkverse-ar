@@ -8,12 +8,13 @@ import '../core/prefs.dart';
 import '../core/theme.dart';
 import '../data/db/app_database.dart';
 import '../data/db/seed_loader.dart';
+import '../data/entitlement.dart';
 import '../embed.dart';
 import '../services/achievements.dart';
 import '../services/ko_reading.dart';
 import '../services/speak_match.dart';
 import '../services/speech_service.dart';
-import '../services/tts_service.dart';
+import '../services/dialogue_audio.dart';
 import '../widgets/spanish_decor.dart';
 import 'episode_screen.dart';
 import '../core/platform.dart';
@@ -138,8 +139,9 @@ class _SpeakingPracticeScreenState extends State<SpeakingPracticeScreen> {
                       subtitle: Text(
                           trf('{0}문장 · 3단계 통과 {1}', [e.total, e.passed3]),
                           style: const TextStyle(fontSize: 12)),
-                      trailing: const Icon(Icons.mic, color: AppColors.rojo),
+                      trailing: Icon(Access.canTurn(e.meta.level, e.meta.id) ? Icons.mic : Icons.lock_outline, color: AppColors.rojo),
                       onTap: () async {
+                        if (!await Entitlement.gate(context, Access.canTurn(e.meta.level, e.meta.id)) || !context.mounted) return;
                         await Navigator.push(
                           context,
                           MaterialPageRoute(
@@ -244,6 +246,7 @@ class _SpeakingTestScreenState extends State<SpeakingTestScreen> {
     _timer?.cancel();
     _delay?.cancel();
     SpeechService.instance.cancel();
+    DialogueAudio.instance.stop();
     super.dispose();
   }
 
@@ -290,6 +293,7 @@ class _SpeakingTestScreenState extends State<SpeakingTestScreen> {
 
   void _startTurn() {
     if (_disposed) return;
+    DialogueAudio.instance.stop(); // 듣던 소리가 마이크에 들어가지 않게
     setState(() {
       _phase = _Phase.ready;
       _heard = '';
@@ -400,10 +404,7 @@ class _SpeakingTestScreenState extends State<SpeakingTestScreen> {
     await prefs.setBool(_kHint, _showHint);
   }
 
-  void _say(TurnRow t) {
-    final g = EpisodeCatalog.instance.speaker(t.level, t.speaker).gender;
-    TtsService.instance.speakAs(t.es, gender: g);
-  }
+  void _say(TurnRow t) => speakSaved(t.episodeId, t.num, t.es, gender: EpisodeCatalog.instance.speaker(t.level, t.speaker).gender);
 
   @override
   Widget build(BuildContext context) {
